@@ -22,3 +22,10 @@ coverage/
 
 # Reqnroll generates these at build time
 **/*.feature.cs
+
+# Week 6: never commit logs, memory dumps or local telemetry data
+logs/
+**/logs/
+*.dmp
+*.dump
+core_*

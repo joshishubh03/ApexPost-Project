@@ -5,6 +5,7 @@
       "ApexPost.Domain/ApexPost.Domain.csproj",
       "ApexPost.Application/ApexPost.Application.csproj",
       "ApexPost.Infrastructure/ApexPost.Infrastructure.csproj",
+      "ApexPost.Observability/ApexPost.Observability.csproj",
       "ApexPost.Web/ApexPost.Web.csproj",
       "ApexPost.Api/ApexPost.Api.csproj",
       "ApexPost.Client/ApexPost.Client.csproj",

@@ -4,6 +4,8 @@ using ApexPost.Api.ErrorHandling;
 using ApexPost.Api.OpenApi;
 using ApexPost.Api.Routing;
 using ApexPost.Api.Security;
+using ApexPost.Application.Diagnostics;
+using ApexPost.Observability;
 using Asp.Versioning;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.Tokens;
@@ -14,6 +16,10 @@ using Microsoft.EntityFrameworkCore;
 
 // Week 4 ApexPost.Api - minimal hosting (no Startup.cs). Reuses the Week 3 SQL Server / EF Core composition.
 var builder = WebApplication.CreateBuilder(args);
+
+// Week 6 A5: Serilog structured logging (Console + rolling JSON file, masking) and OpenTelemetry traces/metrics,
+// including the custom "ApexPost.Application" span and scan metrics. See OBSERVABILITY.md.
+builder.AddApexPostObservability("ApexPost.Api", ApexPostDiagnostics.SourceName);
 
 // The connection string comes from User Secrets (Development) or the environment - never from appsettings.json.
 var connectionString = builder.Configuration.GetConnectionString("ApexPostDb")
@@ -144,6 +150,9 @@ builder.Services.AddApexPostOpenApi();
 
 var app = builder.Build();
 
+// Correlation ID first, so every later log line (including the request summary) carries it.
+app.UseMiddleware<CorrelationIdMiddleware>();
+app.UseApexPostRequestLogging();
 app.UseExceptionHandler();
 app.UseStatusCodePages();
 
@@ -164,6 +173,7 @@ app.UseRouting();
 app.UseWhen(context => PartnerApiKeyMiddleware.IsPartnerPath(context.Request.Path),
     partner => partner.UseMiddleware<PartnerApiKeyMiddleware>());
 app.UseAuthentication();
+app.UseMiddleware<UserLogContextMiddleware>();
 app.UseAuthorization();
 
 if (app.Environment.IsDevelopment())

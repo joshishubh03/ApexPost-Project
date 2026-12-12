@@ -1,4 +1,6 @@
+using System.Diagnostics;
 using ApexPost.Application.Abstractions;
+using ApexPost.Application.Diagnostics;
 using ApexPost.Application.Exceptions;
 using ApexPost.Domain.Courier;
 
@@ -118,6 +120,12 @@ public sealed class CourierShipmentService(
         ArgumentNullException.ThrowIfNull(scans);
         var normalized = Normalize(trackingNumber);
 
+        // Custom span (Week 6 A5): appears inside the API request span and around the SQL spans in the trace view.
+        // Tags carry IDs and counts only - no personal data such as recipient or signature names.
+        using var activity = ApexPostDiagnostics.ActivitySource.StartActivity("UploadScans");
+        activity?.SetTag("apexpost.tracking_number", normalized);
+        activity?.SetTag("apexpost.scans.batch_size", scans.Count);
+
         if (authenticatedCourierId is not null &&
             scans.FirstOrDefault(scan => !string.Equals(scan.CourierId?.Trim(), authenticatedCourierId, StringComparison.Ordinal))
                 is { } foreign)
@@ -125,7 +133,7 @@ public sealed class CourierShipmentService(
             throw new ScanOwnershipException(authenticatedCourierId, foreign.CourierId);
         }
 
-        return await unitOfWork.ExecuteUseCaseAsync(async () =>
+        var summary = await unitOfWork.ExecuteUseCaseAsync(async () =>
         {
             var shipment = await LoadAsync(normalized, cancellationToken);
             var alreadyStored = await repository.FindExistingScanIdsAsync(
@@ -173,6 +181,21 @@ public sealed class CourierShipmentService(
 
             return new ScanUploadSummary(accepted, duplicates, rejected);
         }, cancellationToken);
+
+        RecordUploadTelemetry(activity, scans.Count, summary);
+        return summary;
+    }
+
+    private static void RecordUploadTelemetry(Activity? activity, int batchSize, ScanUploadSummary summary)
+    {
+        activity?.SetTag("apexpost.scans.accepted", summary.Accepted);
+        activity?.SetTag("apexpost.scans.duplicates", summary.DuplicatesSkipped);
+        activity?.SetTag("apexpost.scans.rejected", summary.Rejected.Count);
+
+        ApexPostDiagnostics.ScanBatchSize.Record(batchSize);
+        ApexPostDiagnostics.ScansUploaded.Add(summary.Accepted, new KeyValuePair<string, object?>("outcome", "accepted"));
+        ApexPostDiagnostics.ScansUploaded.Add(summary.DuplicatesSkipped, new KeyValuePair<string, object?>("outcome", "duplicate"));
+        ApexPostDiagnostics.ScansUploaded.Add(summary.Rejected.Count, new KeyValuePair<string, object?>("outcome", "rejected"));
     }
 
     public async Task<IReadOnlyList<CourierScan>> GetScanHistoryAsync(string trackingNumber, CancellationToken cancellationToken = default)
