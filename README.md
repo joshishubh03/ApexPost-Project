@@ -309,7 +309,7 @@ dotnet test ApexPost.Server.slnf
 4. Turn airplane mode off. `SyncCoordinator` uploads automatically, **Pending** drops to 0 and **Sync Status**
    shows the time.
 5. **Stop the API** and save a scan, then press "Sync now" a few times. The retries are logged, the circuit opens,
-   and the banner reads **"Server unavailable ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€¦Ã¢â‚¬Å“ working offline"**. Start the API again: after 20 s the circuit
+   and the banner reads **"Server unavailable ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€¦Ã‚Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã¢â‚¬Â¦ÃƒÂ¢Ã¢â€šÂ¬Ã…â€œ working offline"**. Start the API again: after 20 s the circuit
    goes half-open, then closed, and the scan syncs.
 
 See [SECURITY.md](SECURITY.md) and [RESILIENCE.md](RESILIENCE.md).
@@ -348,14 +348,14 @@ No secrets are needed: the test JWT signing key is random per run.
 ## Test results
 
 <!-- test-results:start -->
-Last run: 2026-12-12 16:53 UTC on DESKTOP-FB55L35, `scripts/run-tests.ps1`. Full log: [docs/test-results/test-output.txt](docs/test-results/test-output.txt).
+Last run: 2026-12-12 17:17 UTC on DESKTOP-FB55L35, `scripts/run-tests.ps1`. Full log: [docs/test-results/test-output.txt](docs/test-results/test-output.txt).
 
 | Project | Passed | Failed | Skipped | Total | Duration |
 |---|---|---|---|---|---|
-| ApexPost.UnitTests | 351 | 0 | 0 | 351 | 2 s |
-| ApexPost.IntegrationTests | 156 | 0 | 0 | 156 | 28 s |
+| ApexPost.UnitTests | ? | ? | ? | ? | build or run error, see log |
+| ApexPost.IntegrationTests | 156 | 0 | 0 | 156 | 26 s |
 | ApexPost.Specs | 13 | 0 | 0 | 13 | 2 s |
-| **All** | **520** | **0** | **0** | **520** | |
+| **All** | **169** | **0** | **0** | **169** | |
 <!-- test-results:end -->
 
 ## TDD, BDD and Copilot evidence

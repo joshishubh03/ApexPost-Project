@@ -12,36 +12,40 @@
   Executing file 'nswag.json' with variables ''...
   Done.
   
-  Duration: 00:00:01.1069206
-  Sonar: (ApexPost.Client.csproj) The analysis targets file not found: E:\Lab_Project2_Assignment\.sonarqube\bin\targets\SonarQube.Integration.targets
-  ApexPost.Client -> E:\Lab_Project2_Assignment\ApexPost.Client\bin\Debug\net10.0\ApexPost.Client.dll
-  Sonar: (ApexPost.Courier.Offline.Domain.csproj) The analysis targets file not found: E:\Lab_Project2_Assignment\.sonarqube\bin\targets\SonarQube.Integration.targets
-  ApexPost.Courier.Offline.Domain -> E:\Lab_Project2_Assignment\ApexPost.Courier.Offline.Domain\bin\Debug\net10.0\ApexPost.Courier.Offline.Domain.dll
+  Duration: 00:00:01.1499481
   Sonar: (ApexPost.Domain.csproj) The analysis targets file not found: E:\Lab_Project2_Assignment\.sonarqube\bin\targets\SonarQube.Integration.targets
   Sonar: (ApexPost.Observability.csproj) The analysis targets file not found: E:\Lab_Project2_Assignment\.sonarqube\bin\targets\SonarQube.Integration.targets
+  Sonar: (ApexPost.Client.csproj) The analysis targets file not found: E:\Lab_Project2_Assignment\.sonarqube\bin\targets\SonarQube.Integration.targets
   ApexPost.Observability -> E:\Lab_Project2_Assignment\ApexPost.Observability\bin\Debug\net10.0\ApexPost.Observability.dll
+  ApexPost.Client -> E:\Lab_Project2_Assignment\ApexPost.Client\bin\Debug\net10.0\ApexPost.Client.dll
   ApexPost.Domain -> E:\Lab_Project2_Assignment\ApexPost.Domain\bin\Debug\net10.0\ApexPost.Domain.dll
+  Sonar: (ApexPost.Courier.Offline.Domain.csproj) The analysis targets file not found: E:\Lab_Project2_Assignment\.sonarqube\bin\targets\SonarQube.Integration.targets
+  ApexPost.Courier.Offline.Domain -> E:\Lab_Project2_Assignment\ApexPost.Courier.Offline.Domain\bin\Debug\net10.0\ApexPost.Courier.Offline.Domain.dll
+  Sonar: (ApexPost.Application.csproj) The analysis targets file not found: E:\Lab_Project2_Assignment\.sonarqube\bin\targets\SonarQube.Integration.targets
   Sonar: (ApexPost.Courier.Offline.csproj) The analysis targets file not found: E:\Lab_Project2_Assignment\.sonarqube\bin\targets\SonarQube.Integration.targets
   ApexPost.Courier.Offline -> E:\Lab_Project2_Assignment\ApexPost.Courier.Offline\bin\Debug\net10.0\ApexPost.Courier.Offline.dll
+  Sonar: (ApexPost.Admin.csproj) The analysis targets file not found: E:\Lab_Project2_Assignment\.sonarqube\bin\targets\SonarQube.Integration.targets
+  ApexPost.Application -> E:\Lab_Project2_Assignment\ApexPost.Application\bin\Debug\net10.0\ApexPost.Application.dll
+C:\Program Files\dotnet\sdk\11.0.101\Microsoft.Common.CurrentVersion.targets(5131,5): warning MSB3026: Could not copy "E:\Lab_Project2_Assignment\ApexPost.Client\bin\Debug\net10.0\ApexPost.Client.dll" to "bin\Debug\net10.0\ApexPost.Client.dll". Beginning retry 1 in 1000ms. The process cannot access the file 'E:\Lab_Project2_Assignment\ApexPost.Admin\bin\Debug\net10.0\ApexPost.Client.dll' because it is being used by another process. The file is locked by: "ApexPost.Admin (14540)" [E:\Lab_Project2_Assignment\ApexPost.Admin\ApexPost.Admin.csproj]
   Sonar: (ApexPost.Courier.Core.csproj) The analysis targets file not found: E:\Lab_Project2_Assignment\.sonarqube\bin\targets\SonarQube.Integration.targets
   ApexPost.Courier.Core -> E:\Lab_Project2_Assignment\ApexPost.Courier.Core\bin\Debug\net10.0\ApexPost.Courier.Core.dll
-  Sonar: (ApexPost.Application.csproj) The analysis targets file not found: E:\Lab_Project2_Assignment\.sonarqube\bin\targets\SonarQube.Integration.targets
-  ApexPost.Application -> E:\Lab_Project2_Assignment\ApexPost.Application\bin\Debug\net10.0\ApexPost.Application.dll
-  Sonar: (ApexPost.Admin.csproj) The analysis targets file not found: E:\Lab_Project2_Assignment\.sonarqube\bin\targets\SonarQube.Integration.targets
-  ApexPost.Admin -> E:\Lab_Project2_Assignment\ApexPost.Admin\bin\Debug\net10.0\ApexPost.Admin.dll
+C:\Program Files\dotnet\sdk\11.0.101\Microsoft.Common.CurrentVersion.targets(5131,5): warning MSB3026: Could not copy "E:\Lab_Project2_Assignment\ApexPost.Client\bin\Debug\net10.0\ApexPost.Client.dll" to "bin\Debug\net10.0\ApexPost.Client.dll". Beginning retry 2 in 1000ms. The process cannot access the file 'E:\Lab_Project2_Assignment\ApexPost.Admin\bin\Debug\net10.0\ApexPost.Client.dll' because it is being used by another process. The file is locked by: "ApexPost.Admin (14540)" [E:\Lab_Project2_Assignment\ApexPost.Admin\ApexPost.Admin.csproj]
+C:\Program Files\dotnet\sdk\11.0.101\Microsoft.Common.CurrentVersion.targets(5131,5): warning MSB3026: Could not copy "E:\Lab_Project2_Assignment\ApexPost.Client\bin\Debug\net10.0\ApexPost.Client.dll" to "bin\Debug\net10.0\ApexPost.Client.dll". Beginning retry 3 in 1000ms. The process cannot access the file 'E:\Lab_Project2_Assignment\ApexPost.Admin\bin\Debug\net10.0\ApexPost.Client.dll' because it is being used by another process. The file is locked by: "ApexPost.Admin (14540)" [E:\Lab_Project2_Assignment\ApexPost.Admin\ApexPost.Admin.csproj]
+C:\Program Files\dotnet\sdk\11.0.101\Microsoft.Common.CurrentVersion.targets(5131,5): warning MSB3026: Could not copy "E:\Lab_Project2_Assignment\ApexPost.Client\bin\Debug\net10.0\ApexPost.Client.dll" to "bin\Debug\net10.0\ApexPost.Client.dll". Beginning retry 4 in 1000ms. The process cannot access the file 'E:\Lab_Project2_Assignment\ApexPost.Admin\bin\Debug\net10.0\ApexPost.Client.dll' because it is being used by another process. The file is locked by: "ApexPost.Admin (14540)" [E:\Lab_Project2_Assignment\ApexPost.Admin\ApexPost.Admin.csproj]
+C:\Program Files\dotnet\sdk\11.0.101\Microsoft.Common.CurrentVersion.targets(5131,5): warning MSB3026: Could not copy "E:\Lab_Project2_Assignment\ApexPost.Client\bin\Debug\net10.0\ApexPost.Client.dll" to "bin\Debug\net10.0\ApexPost.Client.dll". Beginning retry 5 in 1000ms. The process cannot access the file 'E:\Lab_Project2_Assignment\ApexPost.Admin\bin\Debug\net10.0\ApexPost.Client.dll' because it is being used by another process. The file is locked by: "ApexPost.Admin (14540)" [E:\Lab_Project2_Assignment\ApexPost.Admin\ApexPost.Admin.csproj]
+C:\Program Files\dotnet\sdk\11.0.101\Microsoft.Common.CurrentVersion.targets(5131,5): warning MSB3026: Could not copy "E:\Lab_Project2_Assignment\ApexPost.Client\bin\Debug\net10.0\ApexPost.Client.dll" to "bin\Debug\net10.0\ApexPost.Client.dll". Beginning retry 6 in 1000ms. The process cannot access the file 'E:\Lab_Project2_Assignment\ApexPost.Admin\bin\Debug\net10.0\ApexPost.Client.dll' because it is being used by another process. The file is locked by: "ApexPost.Admin (14540)" [E:\Lab_Project2_Assignment\ApexPost.Admin\ApexPost.Admin.csproj]
+C:\Program Files\dotnet\sdk\11.0.101\Microsoft.Common.CurrentVersion.targets(5131,5): warning MSB3026: Could not copy "E:\Lab_Project2_Assignment\ApexPost.Client\bin\Debug\net10.0\ApexPost.Client.dll" to "bin\Debug\net10.0\ApexPost.Client.dll". Beginning retry 7 in 1000ms. The process cannot access the file 'E:\Lab_Project2_Assignment\ApexPost.Admin\bin\Debug\net10.0\ApexPost.Client.dll' because it is being used by another process. The file is locked by: "ApexPost.Admin (14540)" [E:\Lab_Project2_Assignment\ApexPost.Admin\ApexPost.Admin.csproj]
+C:\Program Files\dotnet\sdk\11.0.101\Microsoft.Common.CurrentVersion.targets(5131,5): warning MSB3026: Could not copy "E:\Lab_Project2_Assignment\ApexPost.Client\bin\Debug\net10.0\ApexPost.Client.dll" to "bin\Debug\net10.0\ApexPost.Client.dll". Beginning retry 8 in 1000ms. The process cannot access the file 'E:\Lab_Project2_Assignment\ApexPost.Admin\bin\Debug\net10.0\ApexPost.Client.dll' because it is being used by another process. The file is locked by: "ApexPost.Admin (14540)" [E:\Lab_Project2_Assignment\ApexPost.Admin\ApexPost.Admin.csproj]
+C:\Program Files\dotnet\sdk\11.0.101\Microsoft.Common.CurrentVersion.targets(5131,5): warning MSB3026: Could not copy "E:\Lab_Project2_Assignment\ApexPost.Client\bin\Debug\net10.0\ApexPost.Client.dll" to "bin\Debug\net10.0\ApexPost.Client.dll". Beginning retry 9 in 1000ms. The process cannot access the file 'E:\Lab_Project2_Assignment\ApexPost.Admin\bin\Debug\net10.0\ApexPost.Client.dll' because it is being used by another process. The file is locked by: "ApexPost.Admin (14540)" [E:\Lab_Project2_Assignment\ApexPost.Admin\ApexPost.Admin.csproj]
+C:\Program Files\dotnet\sdk\11.0.101\Microsoft.Common.CurrentVersion.targets(5131,5): warning MSB3026: Could not copy "E:\Lab_Project2_Assignment\ApexPost.Client\bin\Debug\net10.0\ApexPost.Client.dll" to "bin\Debug\net10.0\ApexPost.Client.dll". Beginning retry 10 in 1000ms. The process cannot access the file 'E:\Lab_Project2_Assignment\ApexPost.Admin\bin\Debug\net10.0\ApexPost.Client.dll' because it is being used by another process. The file is locked by: "ApexPost.Admin (14540)" [E:\Lab_Project2_Assignment\ApexPost.Admin\ApexPost.Admin.csproj]
+C:\Program Files\dotnet\sdk\11.0.101\Microsoft.Common.CurrentVersion.targets(5131,5): error MSB3027: Could not copy "E:\Lab_Project2_Assignment\ApexPost.Client\bin\Debug\net10.0\ApexPost.Client.dll" to "bin\Debug\net10.0\ApexPost.Client.dll". Exceeded retry count of 10. Failed. The file is locked by: "ApexPost.Admin (14540)" [E:\Lab_Project2_Assignment\ApexPost.Admin\ApexPost.Admin.csproj]
+C:\Program Files\dotnet\sdk\11.0.101\Microsoft.Common.CurrentVersion.targets(5131,5): error MSB3021: Unable to copy file "E:\Lab_Project2_Assignment\ApexPost.Client\bin\Debug\net10.0\ApexPost.Client.dll" to "bin\Debug\net10.0\ApexPost.Client.dll". The process cannot access the file 'E:\Lab_Project2_Assignment\ApexPost.Admin\bin\Debug\net10.0\ApexPost.Client.dll' because it is being used by another process. [E:\Lab_Project2_Assignment\ApexPost.Admin\ApexPost.Admin.csproj]
   Sonar: (ApexPost.Infrastructure.csproj) The analysis targets file not found: E:\Lab_Project2_Assignment\.sonarqube\bin\targets\SonarQube.Integration.targets
   ApexPost.Infrastructure -> E:\Lab_Project2_Assignment\ApexPost.Infrastructure\bin\Debug\net10.0\ApexPost.Infrastructure.dll
   Sonar: (ApexPost.Api.csproj) The analysis targets file not found: E:\Lab_Project2_Assignment\.sonarqube\bin\targets\SonarQube.Integration.targets
   Sonar: (ApexPost.Web.csproj) The analysis targets file not found: E:\Lab_Project2_Assignment\.sonarqube\bin\targets\SonarQube.Integration.targets
   ApexPost.Api -> E:\Lab_Project2_Assignment\ApexPost.Api\bin\Debug\net10.0\ApexPost.Api.dll
   ApexPost.Web -> E:\Lab_Project2_Assignment\ApexPost.Web\bin\Debug\net10.0\ApexPost.Web.dll
-  Sonar: (ApexPost.UnitTests.csproj) The analysis targets file not found: E:\Lab_Project2_Assignment\.sonarqube\bin\targets\SonarQube.Integration.targets
-  ApexPost.UnitTests -> E:\Lab_Project2_Assignment\ApexPost.UnitTests\bin\Debug\net10.0\ApexPost.UnitTests.dll
-Test run for E:\Lab_Project2_Assignment\ApexPost.UnitTests\bin\Debug\net10.0\ApexPost.UnitTests.dll (.NETCoreApp,Version=v10.0)
-A total of 1 test files matched the specified pattern.
-Results File: E:\Lab_Project2_Assignment\docs\test-results\ApexPost.UnitTests\ApexPost.UnitTests.trx
-
-Passed!  - Failed:     0, Passed:   351, Skipped:     0, Total:   351, Duration: 2 s - ApexPost.UnitTests.dll (net10.0)
 
 ==== ApexPost.IntegrationTests
   Determining projects to restore...
@@ -70,21 +74,21 @@ Test run for E:\Lab_Project2_Assignment\ApexPost.IntegrationTests\bin\Debug\net1
 A total of 1 test files matched the specified pattern.
 Results File: E:\Lab_Project2_Assignment\docs\test-results\ApexPost.IntegrationTests\ApexPost.IntegrationTests.trx
 
-Passed!  - Failed:     0, Passed:   156, Skipped:     0, Total:   156, Duration: 28 s - ApexPost.IntegrationTests.dll (net10.0)
+Passed!  - Failed:     0, Passed:   156, Skipped:     0, Total:   156, Duration: 26 s - ApexPost.IntegrationTests.dll (net10.0)
 
 ==== ApexPost.Specs
   Determining projects to restore...
   All projects are up-to-date for restore.
   Sonar: (ApexPost.Domain.csproj) The analysis targets file not found: E:\Lab_Project2_Assignment\.sonarqube\bin\targets\SonarQube.Integration.targets
   ApexPost.Domain -> E:\Lab_Project2_Assignment\ApexPost.Domain\bin\Debug\net10.0\ApexPost.Domain.dll
-  Sonar: (ApexPost.Observability.csproj) The analysis targets file not found: E:\Lab_Project2_Assignment\.sonarqube\bin\targets\SonarQube.Integration.targets
-  ApexPost.Observability -> E:\Lab_Project2_Assignment\ApexPost.Observability\bin\Debug\net10.0\ApexPost.Observability.dll
   Sonar: (ApexPost.Courier.Offline.Domain.csproj) The analysis targets file not found: E:\Lab_Project2_Assignment\.sonarqube\bin\targets\SonarQube.Integration.targets
   ApexPost.Courier.Offline.Domain -> E:\Lab_Project2_Assignment\ApexPost.Courier.Offline.Domain\bin\Debug\net10.0\ApexPost.Courier.Offline.Domain.dll
-  Sonar: (ApexPost.Application.csproj) The analysis targets file not found: E:\Lab_Project2_Assignment\.sonarqube\bin\targets\SonarQube.Integration.targets
+  Sonar: (ApexPost.Observability.csproj) The analysis targets file not found: E:\Lab_Project2_Assignment\.sonarqube\bin\targets\SonarQube.Integration.targets
+  ApexPost.Observability -> E:\Lab_Project2_Assignment\ApexPost.Observability\bin\Debug\net10.0\ApexPost.Observability.dll
   Sonar: (ApexPost.Courier.Offline.csproj) The analysis targets file not found: E:\Lab_Project2_Assignment\.sonarqube\bin\targets\SonarQube.Integration.targets
-  ApexPost.Application -> E:\Lab_Project2_Assignment\ApexPost.Application\bin\Debug\net10.0\ApexPost.Application.dll
   ApexPost.Courier.Offline -> E:\Lab_Project2_Assignment\ApexPost.Courier.Offline\bin\Debug\net10.0\ApexPost.Courier.Offline.dll
+  Sonar: (ApexPost.Application.csproj) The analysis targets file not found: E:\Lab_Project2_Assignment\.sonarqube\bin\targets\SonarQube.Integration.targets
+  ApexPost.Application -> E:\Lab_Project2_Assignment\ApexPost.Application\bin\Debug\net10.0\ApexPost.Application.dll
   Sonar: (ApexPost.Infrastructure.csproj) The analysis targets file not found: E:\Lab_Project2_Assignment\.sonarqube\bin\targets\SonarQube.Integration.targets
   ApexPost.Infrastructure -> E:\Lab_Project2_Assignment\ApexPost.Infrastructure\bin\Debug\net10.0\ApexPost.Infrastructure.dll
   Sonar: (ApexPost.Api.csproj) The analysis targets file not found: E:\Lab_Project2_Assignment\.sonarqube\bin\targets\SonarQube.Integration.targets

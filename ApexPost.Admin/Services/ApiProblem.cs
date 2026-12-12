@@ -25,6 +25,7 @@ public sealed record ApiProblem(
     public string UserMessage => StatusCode switch
     {
         0 => UnreachableMessage,
+        >= 200 and < 300 => "The API accepted the request, but the panel could not read its answer. Refresh the page to see the current data.",
         400 => "Some values are not valid. Correct the highlighted fields and try again.",
         401 => "Your session has expired. Sign in again.",
         403 => "Your account is not allowed to do this.",

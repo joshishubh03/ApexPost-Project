@@ -1,23 +1,21 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
-<TestRun id="166f3185-bc59-4441-84ea-d03b103debc3" name="Administrator@DESKTOP-FB55L35 2026-12-12 22:23:05" runUser="DESKTOP-FB55L35\Administrator" xmlns="http://microsoft.com/schemas/VisualStudio/TeamTest/2010">
-  <Times creation="2026-12-12T22:23:05.9629777+05:30" queuing="2026-12-12T22:23:05.9629782+05:30" start="2026-12-12T22:22:56.7098087+05:30" finish="2026-12-12T22:23:06.8236496+05:30" />
-  <TestSettings name="default" id="6937d74c-eadc-4dda-979b-33f3ce223568">
-    <Deployment runDeploymentRoot="Administrator_DESKTOP-FB55L35_2026-12-12_22_23_05" />
+<TestRun id="25ad6680-bb5c-431d-a0d9-56d409ea11c9" name="Administrator@DESKTOP-FB55L35 2026-12-12 22:47:08" runUser="DESKTOP-FB55L35\Administrator" xmlns="http://microsoft.com/schemas/VisualStudio/TeamTest/2010">
+  <Times creation="2026-12-12T22:47:08.5679299+05:30" queuing="2026-12-12T22:47:08.5679304+05:30" start="2026-12-12T22:46:57.8077050+05:30" finish="2026-12-12T22:47:09.4020083+05:30" />
+  <TestSettings name="default" id="2670e022-c29f-4678-a2f4-ac8bc0798830">
+    <Deployment runDeploymentRoot="Administrator_DESKTOP-FB55L35_2026-12-12_22_47_08" />
   </TestSettings>
   <Results>
-    <UnitTestResult executionId="d377e981-09df-4041-9c78-246bdc697250" testId="b0b3ac4d-339c-2f57-3f6f-af4aeaa51211" testName="Parcels outside the weight limits are refused with a reason(trackingNumber: &quot;APX-50000013&quot;, weight: &quot;120&quot;, case: &quot;pallet, not a parcel&quot;, __pickleIndex: &quot;5&quot;, exampleTags: [])" computerName="DESKTOP-FB55L35" duration="00:00:00.0144531" startTime="2026-12-12T22:23:06.4391904+05:30" endTime="2026-12-12T22:23:06.4548683+05:30" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="d377e981-09df-4041-9c78-246bdc697250">
+    <UnitTestResult executionId="dc59267f-3315-46ca-bb17-b2d4aeb4d0e3" testId="b9d62d75-9442-5e13-abfd-b836c8868ca5" testName="Parcels exactly at the weight limits are accepted(trackingNumber: &quot;APX-50000020&quot;, weight: &quot;0.1&quot;, __pickleIndex: &quot;6&quot;, exampleTags: [])" computerName="DESKTOP-FB55L35" duration="00:00:01.6680850" startTime="2026-12-12T22:47:07.0375107+05:30" endTime="2026-12-12T22:47:08.8771328+05:30" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="dc59267f-3315-46ca-bb17-b2d4aeb4d0e3">
       <Output>
         <StdOut>Given I am signed in to the shipment API as an administrator&#xD;
--&gt; done: ShipmentCreationSteps.GivenIAmSignedInAsAnAdministrator() (0.0s)&#xD;
-When I create a shipment with tracking number "APX-50000013" weighing 120 kg for "Jordan Example" in "Maplewood"&#xD;
--&gt; done: ShipmentCreationSteps.WhenICreateAShipment("APX-50000013", 120, "Jordan Example", "Maplewood") (0.0s)&#xD;
-Then the shipment is refused because "Weight must be between 0.1 and 70 kg."&#xD;
--&gt; done: ShipmentCreationSteps.ThenTheShipmentIsRefusedBecause("Weight must be be...") (0.0s)&#xD;
-And no shipment "APX-50000013" exists&#xD;
--&gt; done: ShipmentCreationSteps.ThenNoShipmentExists("APX-50000013") (0.0s)</StdOut>
+-&gt; done: ShipmentCreationSteps.GivenIAmSignedInAsAnAdministrator() (0.1s)&#xD;
+When I create a shipment with tracking number "APX-50000020" weighing 0.1 kg for "Jordan Example" in "Maplewood"&#xD;
+-&gt; done: ShipmentCreationSteps.WhenICreateAShipment("APX-50000020", 0.1, "Jordan Example", "Maplewood") (1.5s)&#xD;
+Then the shipment is created&#xD;
+-&gt; done: ShipmentCreationSteps.ThenTheShipmentIsCreated() (0.0s)</StdOut>
       </Output>
     </UnitTestResult>
-    <UnitTestResult executionId="50a4f361-54d3-49ec-90ed-730aec710747" testId="e3488d43-e4db-6a8b-5df5-be890c9e96b9" testName="Parcels outside the weight limits are refused with a reason(trackingNumber: &quot;APX-50000010&quot;, weight: &quot;0.05&quot;, case: &quot;lighter than a letter&quot;, __pickleIndex: &quot;2&quot;, exampleTags: [])" computerName="DESKTOP-FB55L35" duration="00:00:00.0160000" startTime="2026-12-12T22:23:06.4214052+05:30" endTime="2026-12-12T22:23:06.4389468+05:30" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="50a4f361-54d3-49ec-90ed-730aec710747">
+    <UnitTestResult executionId="584a9d2a-a91e-42ad-b4fa-161fbbbdeb79" testId="e3488d43-e4db-6a8b-5df5-be890c9e96b9" testName="Parcels outside the weight limits are refused with a reason(trackingNumber: &quot;APX-50000010&quot;, weight: &quot;0.05&quot;, case: &quot;lighter than a letter&quot;, __pickleIndex: &quot;2&quot;, exampleTags: [])" computerName="DESKTOP-FB55L35" duration="00:00:00.0193381" startTime="2026-12-12T22:47:09.0274277+05:30" endTime="2026-12-12T22:47:09.0468400+05:30" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="584a9d2a-a91e-42ad-b4fa-161fbbbdeb79">
       <Output>
         <StdOut>Given I am signed in to the shipment API as an administrator&#xD;
 -&gt; done: ShipmentCreationSteps.GivenIAmSignedInAsAnAdministrator() (0.0s)&#xD;
@@ -29,69 +27,53 @@ And no shipment "APX-50000010" exists&#xD;
 -&gt; done: ShipmentCreationSteps.ThenNoShipmentExists("APX-50000010") (0.0s)</StdOut>
       </Output>
     </UnitTestResult>
-    <UnitTestResult executionId="9e9a6ccc-d0db-4dfe-855f-89ce614aef60" testId="3e9af8b4-ec87-e66a-bf26-c60472a09293" testName="A scan that breaks the delivery order is rejected and kept on the phone for review(scanType: &quot;InTransit&quot;, whyItIsWrong: &quot;the parcel was never picked up&quot;, __pickleIndex: &quot;3&quot;, exampleTags: [])" computerName="DESKTOP-FB55L35" duration="00:00:00.4136954" startTime="2026-12-12T22:23:04.4216687+05:30" endTime="2026-12-12T22:23:04.9847258+05:30" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="9e9a6ccc-d0db-4dfe-855f-89ce614aef60">
+    <UnitTestResult executionId="8679a02a-b01d-491e-8d01-9b386fa5884f" testId="77c67ec5-3758-795f-2a97-e064ba13f736" testName="A scan that breaks the delivery order is rejected and kept on the phone for review(scanType: &quot;Delivered&quot;, whyItIsWrong: &quot;cannot deliver a parcel never picked up&quot;, __pickleIndex: &quot;4&quot;, exampleTags: [])" computerName="DESKTOP-FB55L35" duration="00:00:00.0976669" startTime="2026-12-12T22:47:07.5038999+05:30" endTime="2026-12-12T22:47:07.6105810+05:30" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="8679a02a-b01d-491e-8d01-9b386fa5884f">
       <Output>
         <StdOut>Given shipment "APX-60000001" has been registered&#xD;
 -&gt; done: ScanSyncSteps.GivenShipmentHasBeenRegistered("APX-60000001") (0.0s)&#xD;
 And courier "courier-007" is working without a network connection&#xD;
 -&gt; done: ScanSyncSteps.GivenCourierIsOffline("courier-007") (0.0s)&#xD;
-When the courier records a "InTransit" scan for "APX-60000001" at "Front door"&#xD;
--&gt; done: ScanSyncSteps.WhenTheCourierRecordsAScan("InTransit", "APX-60000001", "Front door") (0.0s)&#xD;
+When the courier records a "Delivered" scan for "APX-60000001" at "Front door"&#xD;
+-&gt; done: ScanSyncSteps.WhenTheCourierRecordsAScan("Delivered", "APX-60000001", "Front door") (0.0s)&#xD;
 And the connection comes back and the phone syncs&#xD;
--&gt; done: ScanSyncSteps.WhenTheConnectionComesBackAndThePhoneSyncs() (0.1s)&#xD;
+-&gt; done: ScanSyncSteps.WhenTheConnectionComesBackAndThePhoneSyncs() (0.0s)&#xD;
 Then the phone marks the scan as failed because "Invalid status transition"&#xD;
 -&gt; done: ScanSyncSteps.ThenThePhoneMarksTheScanAsFailed("Invalid status tr...") (0.0s)&#xD;
 And shipment "APX-60000001" is still "Created"&#xD;
 -&gt; done: ScanSyncSteps.ThenShipmentIsInStatus("APX-60000001", "Created") (0.0s)</StdOut>
       </Output>
     </UnitTestResult>
-    <UnitTestResult executionId="7b25089d-8f25-49fe-9299-8a6e8762889c" testId="c9262069-89db-7cad-d8fa-56e4d9b349bd" testName="Parcels outside the weight limits are refused with a reason(trackingNumber: &quot;APX-50000012&quot;, weight: &quot;70.01&quot;, case: &quot;just over the 70 kg cap&quot;, __pickleIndex: &quot;4&quot;, exampleTags: [])" computerName="DESKTOP-FB55L35" duration="00:00:00.0452007" startTime="2026-12-12T22:23:06.4551106+05:30" endTime="2026-12-12T22:23:06.5021385+05:30" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="7b25089d-8f25-49fe-9299-8a6e8762889c">
+    <UnitTestResult executionId="563cc473-0f1e-475b-94c9-20abfd4de5de" testId="5a6cea43-b1ee-5243-3f80-d6c69f707b98" testName="While the server is unreachable nothing is lost" computerName="DESKTOP-FB55L35" duration="00:00:00.0548827" startTime="2026-12-12T22:47:07.6148053+05:30" endTime="2026-12-12T22:47:07.6821318+05:30" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="563cc473-0f1e-475b-94c9-20abfd4de5de">
       <Output>
-        <StdOut>Given I am signed in to the shipment API as an administrator&#xD;
--&gt; done: ShipmentCreationSteps.GivenIAmSignedInAsAnAdministrator() (0.0s)&#xD;
-When I create a shipment with tracking number "APX-50000012" weighing 70.01 kg for "Jordan Example" in "Maplewood"&#xD;
--&gt; done: ShipmentCreationSteps.WhenICreateAShipment("APX-50000012", 70.01, "Jordan Example", "Maplewood") (0.0s)&#xD;
-Then the shipment is refused because "Weight must be between 0.1 and 70 kg."&#xD;
--&gt; done: ShipmentCreationSteps.ThenTheShipmentIsRefusedBecause("Weight must be be...") (0.0s)&#xD;
-And no shipment "APX-50000012" exists&#xD;
--&gt; done: ShipmentCreationSteps.ThenNoShipmentExists("APX-50000012") (0.0s)</StdOut>
+        <StdOut>Given shipment "APX-60000001" has been registered&#xD;
+-&gt; done: ScanSyncSteps.GivenShipmentHasBeenRegistered("APX-60000001") (0.0s)&#xD;
+And courier "courier-007" is working without a network connection&#xD;
+-&gt; done: ScanSyncSteps.GivenCourierIsOffline("courier-007") (0.0s)&#xD;
+When the courier records a "Pickup" scan for "APX-60000001" at "Maplewood Depot"&#xD;
+-&gt; done: ScanSyncSteps.WhenTheCourierRecordsAScan("Pickup", "APX-60000001", "Maplewood Depot") (0.0s)&#xD;
+And the phone tries to sync while still offline&#xD;
+-&gt; done: ScanSyncSteps.WhenThePhoneTriesToSyncWhileOffline() (0.0s)&#xD;
+Then 1 scan is waiting to be synced on the phone&#xD;
+-&gt; done: ScanSyncSteps.ThenScansAreWaitingOnThePhone(1) (0.0s)&#xD;
+And the server holds 0 scans for "APX-60000001"&#xD;
+-&gt; done: ScanSyncSteps.ThenTheServerHoldsScans(0, "APX-60000001") (0.0s)</StdOut>
       </Output>
     </UnitTestResult>
-    <UnitTestResult executionId="ff1e911c-de2e-459e-9255-fab0e15cfac6" testId="e392904e-588e-dae1-7fd4-df22d34cf761" testName="Parcels exactly at the weight limits are accepted(trackingNumber: &quot;APX-50000021&quot;, weight: &quot;70&quot;, __pickleIndex: &quot;7&quot;, exampleTags: [])" computerName="DESKTOP-FB55L35" duration="00:00:00.0421045" startTime="2026-12-12T22:23:06.2679192+05:30" endTime="2026-12-12T22:23:06.3217792+05:30" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="ff1e911c-de2e-459e-9255-fab0e15cfac6">
+    <UnitTestResult executionId="9c4b8eae-dc93-451d-be7e-45030946ef08" testId="d22563f7-247d-ca00-51ea-60f209152672" testName="A valid shipment is created and can be tracked straight away" computerName="DESKTOP-FB55L35" duration="00:00:00.0274394" startTime="2026-12-12T22:47:09.1674153+05:30" endTime="2026-12-12T22:47:09.2038883+05:30" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="9c4b8eae-dc93-451d-be7e-45030946ef08">
       <Output>
         <StdOut>Given I am signed in to the shipment API as an administrator&#xD;
 -&gt; done: ShipmentCreationSteps.GivenIAmSignedInAsAnAdministrator() (0.0s)&#xD;
-When I create a shipment with tracking number "APX-50000021" weighing 70 kg for "Jordan Example" in "Maplewood"&#xD;
--&gt; done: ShipmentCreationSteps.WhenICreateAShipment("APX-50000021", 70, "Jordan Example", "Maplewood") (0.0s)&#xD;
+When I create a shipment with tracking number "APX-50000001" weighing 2.5 kg for "Jordan Example" in "Maplewood"&#xD;
+-&gt; done: ShipmentCreationSteps.WhenICreateAShipment("APX-50000001", 2.5, "Jordan Example", "Maplewood") (0.0s)&#xD;
 Then the shipment is created&#xD;
--&gt; done: ShipmentCreationSteps.ThenTheShipmentIsCreated() (0.0s)</StdOut>
+-&gt; done: ShipmentCreationSteps.ThenTheShipmentIsCreated() (0.0s)&#xD;
+And the response tells me where to find shipment "APX-50000001"&#xD;
+-&gt; done: ShipmentCreationSteps.ThenTheResponseTellsMeWhereToFindIt("APX-50000001") (0.0s)&#xD;
+And tracking "APX-50000001" shows the status "Created"&#xD;
+-&gt; done: ShipmentCreationSteps.ThenTrackingShowsTheStatus("APX-50000001", "Created") (0.0s)</StdOut>
       </Output>
     </UnitTestResult>
-    <UnitTestResult executionId="2d8955e8-ba47-4093-b79b-a44b21400af9" testId="b9d62d75-9442-5e13-abfd-b836c8868ca5" testName="Parcels exactly at the weight limits are accepted(trackingNumber: &quot;APX-50000020&quot;, weight: &quot;0.1&quot;, __pickleIndex: &quot;6&quot;, exampleTags: [])" computerName="DESKTOP-FB55L35" duration="00:00:01.6585619" startTime="2026-12-12T22:23:04.4179540+05:30" endTime="2026-12-12T22:23:06.2659030+05:30" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="2d8955e8-ba47-4093-b79b-a44b21400af9">
-      <Output>
-        <StdOut>Given I am signed in to the shipment API as an administrator&#xD;
--&gt; done: ShipmentCreationSteps.GivenIAmSignedInAsAnAdministrator() (0.0s)&#xD;
-When I create a shipment with tracking number "APX-50000020" weighing 0.1 kg for "Jordan Example" in "Maplewood"&#xD;
--&gt; done: ShipmentCreationSteps.WhenICreateAShipment("APX-50000020", 0.1, "Jordan Example", "Maplewood") (1.5s)&#xD;
-Then the shipment is created&#xD;
--&gt; done: ShipmentCreationSteps.ThenTheShipmentIsCreated() (0.0s)</StdOut>
-      </Output>
-    </UnitTestResult>
-    <UnitTestResult executionId="0c469c28-5f4c-4703-80e2-665065b705bd" testId="7971dd94-9c67-9300-c97c-185edb8d2459" testName="The same tracking number cannot be registered twice" computerName="DESKTOP-FB55L35" duration="00:00:00.0498259" startTime="2026-12-12T22:23:06.5028199+05:30" endTime="2026-12-12T22:23:06.5607378+05:30" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="0c469c28-5f4c-4703-80e2-665065b705bd">
-      <Output>
-        <StdOut>Given I am signed in to the shipment API as an administrator&#xD;
--&gt; done: ShipmentCreationSteps.GivenIAmSignedInAsAnAdministrator() (0.0s)&#xD;
-Given a shipment with tracking number "APX-50000002" for "Jordan Example" already exists&#xD;
--&gt; done: ShipmentCreationSteps.GivenAShipmentAlreadyExists("APX-50000002", "Jordan Example") (0.0s)&#xD;
-When I create a shipment with tracking number "APX-50000002" weighing 1.0 kg for "Sam Example" in "Riverton"&#xD;
--&gt; done: ShipmentCreationSteps.WhenICreateAShipment("APX-50000002", 1.0, "Sam Example", "Riverton") (0.0s)&#xD;
-Then the shipment is refused as a duplicate&#xD;
--&gt; done: ShipmentCreationSteps.ThenTheShipmentIsRefusedAsADuplicate() (0.0s)&#xD;
-And shipment "APX-50000002" still belongs to "Jordan Example"&#xD;
--&gt; done: ShipmentCreationSteps.ThenShipmentStillBelongsTo("APX-50000002", "Jordan Example") (0.0s)</StdOut>
-      </Output>
-    </UnitTestResult>
-    <UnitTestResult executionId="b40a2c1d-cd7f-4fd7-8610-c12eb889b94f" testId="a803ba79-66e6-cbd3-da11-b9766fe12fe9" testName="Scans taken offline are uploaded when the courier is back online" computerName="DESKTOP-FB55L35" duration="00:00:00.0515759" startTime="2026-12-12T22:23:05.1609280+05:30" endTime="2026-12-12T22:23:05.2522905+05:30" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="b40a2c1d-cd7f-4fd7-8610-c12eb889b94f">
+    <UnitTestResult executionId="ff41efba-a025-42b5-a1b3-de3273028af9" testId="a803ba79-66e6-cbd3-da11-b9766fe12fe9" testName="Scans taken offline are uploaded when the courier is back online" computerName="DESKTOP-FB55L35" duration="00:00:00.0817864" startTime="2026-12-12T22:47:07.6826444+05:30" endTime="2026-12-12T22:47:07.7888668+05:30" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="ff41efba-a025-42b5-a1b3-de3273028af9">
       <Output>
         <StdOut>Given shipment "APX-60000001" has been registered&#xD;
 -&gt; done: ScanSyncSteps.GivenShipmentHasBeenRegistered("APX-60000001") (0.0s)&#xD;
@@ -113,23 +95,49 @@ And shipment "APX-60000001" is now "InTransit"&#xD;
 -&gt; done: ScanSyncSteps.ThenShipmentIsInStatus("APX-60000001", "InTransit") (0.0s)</StdOut>
       </Output>
     </UnitTestResult>
-    <UnitTestResult executionId="6f407f62-920b-4808-9064-93cf938b7d72" testId="77c67ec5-3758-795f-2a97-e064ba13f736" testName="A scan that breaks the delivery order is rejected and kept on the phone for review(scanType: &quot;Delivered&quot;, whyItIsWrong: &quot;cannot deliver a parcel never picked up&quot;, __pickleIndex: &quot;4&quot;, exampleTags: [])" computerName="DESKTOP-FB55L35" duration="00:00:00.0499726" startTime="2026-12-12T22:23:05.0060090+05:30" endTime="2026-12-12T22:23:05.0742326+05:30" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="6f407f62-920b-4808-9064-93cf938b7d72">
+    <UnitTestResult executionId="06d8fe1a-32da-4e2d-96d2-6f6a8f834cf5" testId="3e9af8b4-ec87-e66a-bf26-c60472a09293" testName="A scan that breaks the delivery order is rejected and kept on the phone for review(scanType: &quot;InTransit&quot;, whyItIsWrong: &quot;the parcel was never picked up&quot;, __pickleIndex: &quot;3&quot;, exampleTags: [])" computerName="DESKTOP-FB55L35" duration="00:00:00.4380930" startTime="2026-12-12T22:47:07.0425104+05:30" endTime="2026-12-12T22:47:07.4808293+05:30" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="06d8fe1a-32da-4e2d-96d2-6f6a8f834cf5">
       <Output>
         <StdOut>Given shipment "APX-60000001" has been registered&#xD;
 -&gt; done: ScanSyncSteps.GivenShipmentHasBeenRegistered("APX-60000001") (0.0s)&#xD;
 And courier "courier-007" is working without a network connection&#xD;
 -&gt; done: ScanSyncSteps.GivenCourierIsOffline("courier-007") (0.0s)&#xD;
-When the courier records a "Delivered" scan for "APX-60000001" at "Front door"&#xD;
--&gt; done: ScanSyncSteps.WhenTheCourierRecordsAScan("Delivered", "APX-60000001", "Front door") (0.0s)&#xD;
+When the courier records a "InTransit" scan for "APX-60000001" at "Front door"&#xD;
+-&gt; done: ScanSyncSteps.WhenTheCourierRecordsAScan("InTransit", "APX-60000001", "Front door") (0.0s)&#xD;
 And the connection comes back and the phone syncs&#xD;
--&gt; done: ScanSyncSteps.WhenTheConnectionComesBackAndThePhoneSyncs() (0.0s)&#xD;
+-&gt; done: ScanSyncSteps.WhenTheConnectionComesBackAndThePhoneSyncs() (0.1s)&#xD;
 Then the phone marks the scan as failed because "Invalid status transition"&#xD;
 -&gt; done: ScanSyncSteps.ThenThePhoneMarksTheScanAsFailed("Invalid status tr...") (0.0s)&#xD;
 And shipment "APX-60000001" is still "Created"&#xD;
 -&gt; done: ScanSyncSteps.ThenShipmentIsInStatus("APX-60000001", "Created") (0.0s)</StdOut>
       </Output>
     </UnitTestResult>
-    <UnitTestResult executionId="2968982a-be46-4976-8b1b-42a2f90fa690" testId="4d1b00ef-1a9e-88bd-ce36-00c970894c69" testName="Parcels outside the weight limits are refused with a reason(trackingNumber: &quot;APX-50000011&quot;, weight: &quot;0&quot;, case: &quot;no weight entered&quot;, __pickleIndex: &quot;3&quot;, exampleTags: [])" computerName="DESKTOP-FB55L35" duration="00:00:00.0952157" startTime="2026-12-12T22:23:06.3241470+05:30" endTime="2026-12-12T22:23:06.4211502+05:30" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="2968982a-be46-4976-8b1b-42a2f90fa690">
+    <UnitTestResult executionId="d5be7de4-a396-4b37-9dbb-9155ec74fca2" testId="b0b3ac4d-339c-2f57-3f6f-af4aeaa51211" testName="Parcels outside the weight limits are refused with a reason(trackingNumber: &quot;APX-50000013&quot;, weight: &quot;120&quot;, case: &quot;pallet, not a parcel&quot;, __pickleIndex: &quot;5&quot;, exampleTags: [])" computerName="DESKTOP-FB55L35" duration="00:00:00.0145333" startTime="2026-12-12T22:47:09.0470747+05:30" endTime="2026-12-12T22:47:09.0628980+05:30" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="d5be7de4-a396-4b37-9dbb-9155ec74fca2">
+      <Output>
+        <StdOut>Given I am signed in to the shipment API as an administrator&#xD;
+-&gt; done: ShipmentCreationSteps.GivenIAmSignedInAsAnAdministrator() (0.0s)&#xD;
+When I create a shipment with tracking number "APX-50000013" weighing 120 kg for "Jordan Example" in "Maplewood"&#xD;
+-&gt; done: ShipmentCreationSteps.WhenICreateAShipment("APX-50000013", 120, "Jordan Example", "Maplewood") (0.0s)&#xD;
+Then the shipment is refused because "Weight must be between 0.1 and 70 kg."&#xD;
+-&gt; done: ShipmentCreationSteps.ThenTheShipmentIsRefusedBecause("Weight must be be...") (0.0s)&#xD;
+And no shipment "APX-50000013" exists&#xD;
+-&gt; done: ShipmentCreationSteps.ThenNoShipmentExists("APX-50000013") (0.0s)</StdOut>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="483e7e8a-feb7-4575-bcb5-15be37d4b612" testId="7971dd94-9c67-9300-c97c-185edb8d2459" testName="The same tracking number cannot be registered twice" computerName="DESKTOP-FB55L35" duration="00:00:00.0461646" startTime="2026-12-12T22:47:09.1117700+05:30" endTime="2026-12-12T22:47:09.1671110+05:30" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="483e7e8a-feb7-4575-bcb5-15be37d4b612">
+      <Output>
+        <StdOut>Given I am signed in to the shipment API as an administrator&#xD;
+-&gt; done: ShipmentCreationSteps.GivenIAmSignedInAsAnAdministrator() (0.0s)&#xD;
+Given a shipment with tracking number "APX-50000002" for "Jordan Example" already exists&#xD;
+-&gt; done: ShipmentCreationSteps.GivenAShipmentAlreadyExists("APX-50000002", "Jordan Example") (0.0s)&#xD;
+When I create a shipment with tracking number "APX-50000002" weighing 1.0 kg for "Sam Example" in "Riverton"&#xD;
+-&gt; done: ShipmentCreationSteps.WhenICreateAShipment("APX-50000002", 1.0, "Sam Example", "Riverton") (0.0s)&#xD;
+Then the shipment is refused as a duplicate&#xD;
+-&gt; done: ShipmentCreationSteps.ThenTheShipmentIsRefusedAsADuplicate() (0.0s)&#xD;
+And shipment "APX-50000002" still belongs to "Jordan Example"&#xD;
+-&gt; done: ShipmentCreationSteps.ThenShipmentStillBelongsTo("APX-50000002", "Jordan Example") (0.0s)</StdOut>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="0d24eec6-3d08-4761-86cb-f76118b3bf9d" testId="4d1b00ef-1a9e-88bd-ce36-00c970894c69" testName="Parcels outside the weight limits are refused with a reason(trackingNumber: &quot;APX-50000011&quot;, weight: &quot;0&quot;, case: &quot;no weight entered&quot;, __pickleIndex: &quot;3&quot;, exampleTags: [])" computerName="DESKTOP-FB55L35" duration="00:00:00.0929478" startTime="2026-12-12T22:47:08.9316125+05:30" endTime="2026-12-12T22:47:09.0263559+05:30" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="0d24eec6-3d08-4761-86cb-f76118b3bf9d">
       <Output>
         <StdOut>Given I am signed in to the shipment API as an administrator&#xD;
 -&gt; done: ShipmentCreationSteps.GivenIAmSignedInAsAnAdministrator() (0.0s)&#xD;
@@ -141,23 +149,17 @@ And no shipment "APX-50000011" exists&#xD;
 -&gt; done: ShipmentCreationSteps.ThenNoShipmentExists("APX-50000011") (0.0s)</StdOut>
       </Output>
     </UnitTestResult>
-    <UnitTestResult executionId="8cc4999f-e2a6-4c11-afb0-ca716bd86d9e" testId="5a6cea43-b1ee-5243-3f80-d6c69f707b98" testName="While the server is unreachable nothing is lost" computerName="DESKTOP-FB55L35" duration="00:00:00.0544186" startTime="2026-12-12T22:23:05.0795730+05:30" endTime="2026-12-12T22:23:05.1600983+05:30" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="8cc4999f-e2a6-4c11-afb0-ca716bd86d9e">
+    <UnitTestResult executionId="ac01e27b-755f-4543-b033-662e1e7ae61a" testId="e392904e-588e-dae1-7fd4-df22d34cf761" testName="Parcels exactly at the weight limits are accepted(trackingNumber: &quot;APX-50000021&quot;, weight: &quot;70&quot;, __pickleIndex: &quot;7&quot;, exampleTags: [])" computerName="DESKTOP-FB55L35" duration="00:00:00.0388717" startTime="2026-12-12T22:47:08.8794680+05:30" endTime="2026-12-12T22:47:08.9297419+05:30" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="ac01e27b-755f-4543-b033-662e1e7ae61a">
       <Output>
-        <StdOut>Given shipment "APX-60000001" has been registered&#xD;
--&gt; done: ScanSyncSteps.GivenShipmentHasBeenRegistered("APX-60000001") (0.0s)&#xD;
-And courier "courier-007" is working without a network connection&#xD;
--&gt; done: ScanSyncSteps.GivenCourierIsOffline("courier-007") (0.0s)&#xD;
-When the courier records a "Pickup" scan for "APX-60000001" at "Maplewood Depot"&#xD;
--&gt; done: ScanSyncSteps.WhenTheCourierRecordsAScan("Pickup", "APX-60000001", "Maplewood Depot") (0.0s)&#xD;
-And the phone tries to sync while still offline&#xD;
--&gt; done: ScanSyncSteps.WhenThePhoneTriesToSyncWhileOffline() (0.0s)&#xD;
-Then 1 scan is waiting to be synced on the phone&#xD;
--&gt; done: ScanSyncSteps.ThenScansAreWaitingOnThePhone(1) (0.0s)&#xD;
-And the server holds 0 scans for "APX-60000001"&#xD;
--&gt; done: ScanSyncSteps.ThenTheServerHoldsScans(0, "APX-60000001") (0.0s)</StdOut>
+        <StdOut>Given I am signed in to the shipment API as an administrator&#xD;
+-&gt; done: ShipmentCreationSteps.GivenIAmSignedInAsAnAdministrator() (0.0s)&#xD;
+When I create a shipment with tracking number "APX-50000021" weighing 70 kg for "Jordan Example" in "Maplewood"&#xD;
+-&gt; done: ShipmentCreationSteps.WhenICreateAShipment("APX-50000021", 70, "Jordan Example", "Maplewood") (0.0s)&#xD;
+Then the shipment is created&#xD;
+-&gt; done: ShipmentCreationSteps.ThenTheShipmentIsCreated() (0.0s)</StdOut>
       </Output>
     </UnitTestResult>
-    <UnitTestResult executionId="6ad47288-dd92-4b66-a2b1-3f85f77169e3" testId="367a20b3-1f5b-1a7a-6467-5b16d06de134" testName="A scan the server already has is skipped, not stored twice" computerName="DESKTOP-FB55L35" duration="00:00:00.0730452" startTime="2026-12-12T22:23:05.2527684+05:30" endTime="2026-12-12T22:23:05.3563475+05:30" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="6ad47288-dd92-4b66-a2b1-3f85f77169e3">
+    <UnitTestResult executionId="7a57d460-e12b-4325-a109-e27c15f78812" testId="367a20b3-1f5b-1a7a-6467-5b16d06de134" testName="A scan the server already has is skipped, not stored twice" computerName="DESKTOP-FB55L35" duration="00:00:00.1385366" startTime="2026-12-12T22:47:07.7892062+05:30" endTime="2026-12-12T22:47:07.9447371+05:30" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="7a57d460-e12b-4325-a109-e27c15f78812">
       <Output>
         <StdOut>Given shipment "APX-60000001" has been registered&#xD;
 -&gt; done: ScanSyncSteps.GivenShipmentHasBeenRegistered("APX-60000001") (0.0s)&#xD;
@@ -175,89 +177,87 @@ And no scans are waiting to be synced on the phone&#xD;
 -&gt; done: ScanSyncSteps.ThenNoScansAreWaiting() (0.0s)</StdOut>
       </Output>
     </UnitTestResult>
-    <UnitTestResult executionId="3378158a-08f4-456d-91bb-c29fa69f6bee" testId="d22563f7-247d-ca00-51ea-60f209152672" testName="A valid shipment is created and can be tracked straight away" computerName="DESKTOP-FB55L35" duration="00:00:00.0286462" startTime="2026-12-12T22:23:06.5610724+05:30" endTime="2026-12-12T22:23:06.5971485+05:30" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="3378158a-08f4-456d-91bb-c29fa69f6bee">
+    <UnitTestResult executionId="12efa6bf-9865-4877-9bb7-3b57eff9476a" testId="c9262069-89db-7cad-d8fa-56e4d9b349bd" testName="Parcels outside the weight limits are refused with a reason(trackingNumber: &quot;APX-50000012&quot;, weight: &quot;70.01&quot;, case: &quot;just over the 70 kg cap&quot;, __pickleIndex: &quot;4&quot;, exampleTags: [])" computerName="DESKTOP-FB55L35" duration="00:00:00.0167677" startTime="2026-12-12T22:47:09.0937611+05:30" endTime="2026-12-12T22:47:09.1114732+05:30" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="12efa6bf-9865-4877-9bb7-3b57eff9476a">
       <Output>
         <StdOut>Given I am signed in to the shipment API as an administrator&#xD;
 -&gt; done: ShipmentCreationSteps.GivenIAmSignedInAsAnAdministrator() (0.0s)&#xD;
-When I create a shipment with tracking number "APX-50000001" weighing 2.5 kg for "Jordan Example" in "Maplewood"&#xD;
--&gt; done: ShipmentCreationSteps.WhenICreateAShipment("APX-50000001", 2.5, "Jordan Example", "Maplewood") (0.0s)&#xD;
-Then the shipment is created&#xD;
--&gt; done: ShipmentCreationSteps.ThenTheShipmentIsCreated() (0.0s)&#xD;
-And the response tells me where to find shipment "APX-50000001"&#xD;
--&gt; done: ShipmentCreationSteps.ThenTheResponseTellsMeWhereToFindIt("APX-50000001") (0.0s)&#xD;
-And tracking "APX-50000001" shows the status "Created"&#xD;
--&gt; done: ShipmentCreationSteps.ThenTrackingShowsTheStatus("APX-50000001", "Created") (0.0s)</StdOut>
+When I create a shipment with tracking number "APX-50000012" weighing 70.01 kg for "Jordan Example" in "Maplewood"&#xD;
+-&gt; done: ShipmentCreationSteps.WhenICreateAShipment("APX-50000012", 70.01, "Jordan Example", "Maplewood") (0.0s)&#xD;
+Then the shipment is refused because "Weight must be between 0.1 and 70 kg."&#xD;
+-&gt; done: ShipmentCreationSteps.ThenTheShipmentIsRefusedBecause("Weight must be be...") (0.0s)&#xD;
+And no shipment "APX-50000012" exists&#xD;
+-&gt; done: ShipmentCreationSteps.ThenNoShipmentExists("APX-50000012") (0.0s)</StdOut>
       </Output>
     </UnitTestResult>
   </Results>
   <TestDefinitions>
     <UnitTest name="A scan that breaks the delivery order is rejected and kept on the phone for review(scanType: &quot;Delivered&quot;, whyItIsWrong: &quot;cannot deliver a parcel never picked up&quot;, __pickleIndex: &quot;4&quot;, exampleTags: [])" storage="e:\lab_project2_assignment\apexpost.specs\bin\debug\net10.0\apexpost.specs.dll" id="77c67ec5-3758-795f-2a97-e064ba13f736">
-      <Execution id="6f407f62-920b-4808-9064-93cf938b7d72" />
+      <Execution id="8679a02a-b01d-491e-8d01-9b386fa5884f" />
       <TestMethod codeBase="E:\Lab_Project2_Assignment\ApexPost.Specs\bin\Debug\net10.0\ApexPost.Specs.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="ApexPost.Specs.Features.OfflineScanSynchronisationFeature" name="AScanThatBreaksTheDeliveryOrderIsRejectedAndKeptOnThePhoneForReview" />
     </UnitTest>
     <UnitTest name="A scan the server already has is skipped, not stored twice" storage="e:\lab_project2_assignment\apexpost.specs\bin\debug\net10.0\apexpost.specs.dll" id="367a20b3-1f5b-1a7a-6467-5b16d06de134">
-      <Execution id="6ad47288-dd92-4b66-a2b1-3f85f77169e3" />
+      <Execution id="7a57d460-e12b-4325-a109-e27c15f78812" />
       <TestMethod codeBase="E:\Lab_Project2_Assignment\ApexPost.Specs\bin\Debug\net10.0\ApexPost.Specs.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="ApexPost.Specs.Features.OfflineScanSynchronisationFeature" name="AScanTheServerAlreadyHasIsSkippedNotStoredTwice" />
     </UnitTest>
     <UnitTest name="A scan that breaks the delivery order is rejected and kept on the phone for review(scanType: &quot;InTransit&quot;, whyItIsWrong: &quot;the parcel was never picked up&quot;, __pickleIndex: &quot;3&quot;, exampleTags: [])" storage="e:\lab_project2_assignment\apexpost.specs\bin\debug\net10.0\apexpost.specs.dll" id="3e9af8b4-ec87-e66a-bf26-c60472a09293">
-      <Execution id="9e9a6ccc-d0db-4dfe-855f-89ce614aef60" />
+      <Execution id="06d8fe1a-32da-4e2d-96d2-6f6a8f834cf5" />
       <TestMethod codeBase="E:\Lab_Project2_Assignment\ApexPost.Specs\bin\Debug\net10.0\ApexPost.Specs.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="ApexPost.Specs.Features.OfflineScanSynchronisationFeature" name="AScanThatBreaksTheDeliveryOrderIsRejectedAndKeptOnThePhoneForReview" />
     </UnitTest>
     <UnitTest name="While the server is unreachable nothing is lost" storage="e:\lab_project2_assignment\apexpost.specs\bin\debug\net10.0\apexpost.specs.dll" id="5a6cea43-b1ee-5243-3f80-d6c69f707b98">
-      <Execution id="8cc4999f-e2a6-4c11-afb0-ca716bd86d9e" />
+      <Execution id="563cc473-0f1e-475b-94c9-20abfd4de5de" />
       <TestMethod codeBase="E:\Lab_Project2_Assignment\ApexPost.Specs\bin\Debug\net10.0\ApexPost.Specs.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="ApexPost.Specs.Features.OfflineScanSynchronisationFeature" name="WhileTheServerIsUnreachableNothingIsLost" />
     </UnitTest>
     <UnitTest name="Parcels outside the weight limits are refused with a reason(trackingNumber: &quot;APX-50000010&quot;, weight: &quot;0.05&quot;, case: &quot;lighter than a letter&quot;, __pickleIndex: &quot;2&quot;, exampleTags: [])" storage="e:\lab_project2_assignment\apexpost.specs\bin\debug\net10.0\apexpost.specs.dll" id="e3488d43-e4db-6a8b-5df5-be890c9e96b9">
-      <Execution id="50a4f361-54d3-49ec-90ed-730aec710747" />
+      <Execution id="584a9d2a-a91e-42ad-b4fa-161fbbbdeb79" />
       <TestMethod codeBase="E:\Lab_Project2_Assignment\ApexPost.Specs\bin\Debug\net10.0\ApexPost.Specs.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="ApexPost.Specs.Features.ShipmentCreationFeature" name="ParcelsOutsideTheWeightLimitsAreRefusedWithAReason" />
     </UnitTest>
     <UnitTest name="Parcels outside the weight limits are refused with a reason(trackingNumber: &quot;APX-50000011&quot;, weight: &quot;0&quot;, case: &quot;no weight entered&quot;, __pickleIndex: &quot;3&quot;, exampleTags: [])" storage="e:\lab_project2_assignment\apexpost.specs\bin\debug\net10.0\apexpost.specs.dll" id="4d1b00ef-1a9e-88bd-ce36-00c970894c69">
-      <Execution id="2968982a-be46-4976-8b1b-42a2f90fa690" />
+      <Execution id="0d24eec6-3d08-4761-86cb-f76118b3bf9d" />
       <TestMethod codeBase="E:\Lab_Project2_Assignment\ApexPost.Specs\bin\Debug\net10.0\ApexPost.Specs.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="ApexPost.Specs.Features.ShipmentCreationFeature" name="ParcelsOutsideTheWeightLimitsAreRefusedWithAReason" />
     </UnitTest>
     <UnitTest name="Parcels outside the weight limits are refused with a reason(trackingNumber: &quot;APX-50000012&quot;, weight: &quot;70.01&quot;, case: &quot;just over the 70 kg cap&quot;, __pickleIndex: &quot;4&quot;, exampleTags: [])" storage="e:\lab_project2_assignment\apexpost.specs\bin\debug\net10.0\apexpost.specs.dll" id="c9262069-89db-7cad-d8fa-56e4d9b349bd">
-      <Execution id="7b25089d-8f25-49fe-9299-8a6e8762889c" />
+      <Execution id="12efa6bf-9865-4877-9bb7-3b57eff9476a" />
       <TestMethod codeBase="E:\Lab_Project2_Assignment\ApexPost.Specs\bin\Debug\net10.0\ApexPost.Specs.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="ApexPost.Specs.Features.ShipmentCreationFeature" name="ParcelsOutsideTheWeightLimitsAreRefusedWithAReason" />
     </UnitTest>
     <UnitTest name="Parcels exactly at the weight limits are accepted(trackingNumber: &quot;APX-50000020&quot;, weight: &quot;0.1&quot;, __pickleIndex: &quot;6&quot;, exampleTags: [])" storage="e:\lab_project2_assignment\apexpost.specs\bin\debug\net10.0\apexpost.specs.dll" id="b9d62d75-9442-5e13-abfd-b836c8868ca5">
-      <Execution id="2d8955e8-ba47-4093-b79b-a44b21400af9" />
+      <Execution id="dc59267f-3315-46ca-bb17-b2d4aeb4d0e3" />
       <TestMethod codeBase="E:\Lab_Project2_Assignment\ApexPost.Specs\bin\Debug\net10.0\ApexPost.Specs.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="ApexPost.Specs.Features.ShipmentCreationFeature" name="ParcelsExactlyAtTheWeightLimitsAreAccepted" />
     </UnitTest>
     <UnitTest name="Parcels exactly at the weight limits are accepted(trackingNumber: &quot;APX-50000021&quot;, weight: &quot;70&quot;, __pickleIndex: &quot;7&quot;, exampleTags: [])" storage="e:\lab_project2_assignment\apexpost.specs\bin\debug\net10.0\apexpost.specs.dll" id="e392904e-588e-dae1-7fd4-df22d34cf761">
-      <Execution id="ff1e911c-de2e-459e-9255-fab0e15cfac6" />
+      <Execution id="ac01e27b-755f-4543-b033-662e1e7ae61a" />
       <TestMethod codeBase="E:\Lab_Project2_Assignment\ApexPost.Specs\bin\Debug\net10.0\ApexPost.Specs.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="ApexPost.Specs.Features.ShipmentCreationFeature" name="ParcelsExactlyAtTheWeightLimitsAreAccepted" />
     </UnitTest>
     <UnitTest name="The same tracking number cannot be registered twice" storage="e:\lab_project2_assignment\apexpost.specs\bin\debug\net10.0\apexpost.specs.dll" id="7971dd94-9c67-9300-c97c-185edb8d2459">
-      <Execution id="0c469c28-5f4c-4703-80e2-665065b705bd" />
+      <Execution id="483e7e8a-feb7-4575-bcb5-15be37d4b612" />
       <TestMethod codeBase="E:\Lab_Project2_Assignment\ApexPost.Specs\bin\Debug\net10.0\ApexPost.Specs.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="ApexPost.Specs.Features.ShipmentCreationFeature" name="TheSameTrackingNumberCannotBeRegisteredTwice" />
     </UnitTest>
     <UnitTest name="Scans taken offline are uploaded when the courier is back online" storage="e:\lab_project2_assignment\apexpost.specs\bin\debug\net10.0\apexpost.specs.dll" id="a803ba79-66e6-cbd3-da11-b9766fe12fe9">
-      <Execution id="b40a2c1d-cd7f-4fd7-8610-c12eb889b94f" />
+      <Execution id="ff41efba-a025-42b5-a1b3-de3273028af9" />
       <TestMethod codeBase="E:\Lab_Project2_Assignment\ApexPost.Specs\bin\Debug\net10.0\ApexPost.Specs.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="ApexPost.Specs.Features.OfflineScanSynchronisationFeature" name="ScansTakenOfflineAreUploadedWhenTheCourierIsBackOnline" />
     </UnitTest>
     <UnitTest name="Parcels outside the weight limits are refused with a reason(trackingNumber: &quot;APX-50000013&quot;, weight: &quot;120&quot;, case: &quot;pallet, not a parcel&quot;, __pickleIndex: &quot;5&quot;, exampleTags: [])" storage="e:\lab_project2_assignment\apexpost.specs\bin\debug\net10.0\apexpost.specs.dll" id="b0b3ac4d-339c-2f57-3f6f-af4aeaa51211">
-      <Execution id="d377e981-09df-4041-9c78-246bdc697250" />
+      <Execution id="d5be7de4-a396-4b37-9dbb-9155ec74fca2" />
       <TestMethod codeBase="E:\Lab_Project2_Assignment\ApexPost.Specs\bin\Debug\net10.0\ApexPost.Specs.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="ApexPost.Specs.Features.ShipmentCreationFeature" name="ParcelsOutsideTheWeightLimitsAreRefusedWithAReason" />
     </UnitTest>
     <UnitTest name="A valid shipment is created and can be tracked straight away" storage="e:\lab_project2_assignment\apexpost.specs\bin\debug\net10.0\apexpost.specs.dll" id="d22563f7-247d-ca00-51ea-60f209152672">
-      <Execution id="3378158a-08f4-456d-91bb-c29fa69f6bee" />
+      <Execution id="9c4b8eae-dc93-451d-be7e-45030946ef08" />
       <TestMethod codeBase="E:\Lab_Project2_Assignment\ApexPost.Specs\bin\Debug\net10.0\ApexPost.Specs.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="ApexPost.Specs.Features.ShipmentCreationFeature" name="AValidShipmentIsCreatedAndCanBeTrackedStraightAway" />
     </UnitTest>
   </TestDefinitions>
   <TestEntries>
-    <TestEntry testId="b0b3ac4d-339c-2f57-3f6f-af4aeaa51211" executionId="d377e981-09df-4041-9c78-246bdc697250" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
-    <TestEntry testId="e3488d43-e4db-6a8b-5df5-be890c9e96b9" executionId="50a4f361-54d3-49ec-90ed-730aec710747" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
-    <TestEntry testId="3e9af8b4-ec87-e66a-bf26-c60472a09293" executionId="9e9a6ccc-d0db-4dfe-855f-89ce614aef60" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
-    <TestEntry testId="c9262069-89db-7cad-d8fa-56e4d9b349bd" executionId="7b25089d-8f25-49fe-9299-8a6e8762889c" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
-    <TestEntry testId="e392904e-588e-dae1-7fd4-df22d34cf761" executionId="ff1e911c-de2e-459e-9255-fab0e15cfac6" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
-    <TestEntry testId="b9d62d75-9442-5e13-abfd-b836c8868ca5" executionId="2d8955e8-ba47-4093-b79b-a44b21400af9" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
-    <TestEntry testId="7971dd94-9c67-9300-c97c-185edb8d2459" executionId="0c469c28-5f4c-4703-80e2-665065b705bd" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
-    <TestEntry testId="a803ba79-66e6-cbd3-da11-b9766fe12fe9" executionId="b40a2c1d-cd7f-4fd7-8610-c12eb889b94f" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
-    <TestEntry testId="77c67ec5-3758-795f-2a97-e064ba13f736" executionId="6f407f62-920b-4808-9064-93cf938b7d72" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
-    <TestEntry testId="4d1b00ef-1a9e-88bd-ce36-00c970894c69" executionId="2968982a-be46-4976-8b1b-42a2f90fa690" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
-    <TestEntry testId="5a6cea43-b1ee-5243-3f80-d6c69f707b98" executionId="8cc4999f-e2a6-4c11-afb0-ca716bd86d9e" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
-    <TestEntry testId="367a20b3-1f5b-1a7a-6467-5b16d06de134" executionId="6ad47288-dd92-4b66-a2b1-3f85f77169e3" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
-    <TestEntry testId="d22563f7-247d-ca00-51ea-60f209152672" executionId="3378158a-08f4-456d-91bb-c29fa69f6bee" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="b9d62d75-9442-5e13-abfd-b836c8868ca5" executionId="dc59267f-3315-46ca-bb17-b2d4aeb4d0e3" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="e3488d43-e4db-6a8b-5df5-be890c9e96b9" executionId="584a9d2a-a91e-42ad-b4fa-161fbbbdeb79" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="77c67ec5-3758-795f-2a97-e064ba13f736" executionId="8679a02a-b01d-491e-8d01-9b386fa5884f" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="5a6cea43-b1ee-5243-3f80-d6c69f707b98" executionId="563cc473-0f1e-475b-94c9-20abfd4de5de" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="d22563f7-247d-ca00-51ea-60f209152672" executionId="9c4b8eae-dc93-451d-be7e-45030946ef08" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="a803ba79-66e6-cbd3-da11-b9766fe12fe9" executionId="ff41efba-a025-42b5-a1b3-de3273028af9" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="3e9af8b4-ec87-e66a-bf26-c60472a09293" executionId="06d8fe1a-32da-4e2d-96d2-6f6a8f834cf5" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="b0b3ac4d-339c-2f57-3f6f-af4aeaa51211" executionId="d5be7de4-a396-4b37-9dbb-9155ec74fca2" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="7971dd94-9c67-9300-c97c-185edb8d2459" executionId="483e7e8a-feb7-4575-bcb5-15be37d4b612" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="4d1b00ef-1a9e-88bd-ce36-00c970894c69" executionId="0d24eec6-3d08-4761-86cb-f76118b3bf9d" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="e392904e-588e-dae1-7fd4-df22d34cf761" executionId="ac01e27b-755f-4543-b033-662e1e7ae61a" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="367a20b3-1f5b-1a7a-6467-5b16d06de134" executionId="7a57d460-e12b-4325-a109-e27c15f78812" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="c9262069-89db-7cad-d8fa-56e4d9b349bd" executionId="12efa6bf-9865-4877-9bb7-3b57eff9476a" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
   </TestEntries>
   <TestLists>
     <TestList name="Results Not in a List" id="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
@@ -267,43 +267,43 @@ And tracking "APX-50000001" shows the status "Created"&#xD;
     <Counters total="13" executed="13" passed="13" failed="0" error="0" timeout="0" aborted="0" inconclusive="0" passedButRunAborted="0" notRunnable="0" notExecuted="0" disconnected="0" warning="0" completed="0" inProgress="0" pending="0" />
     <Output>
       <StdOut>[xUnit.net 00:00:00.00] xUnit.net VSTest Adapter v3.1.4+50e68bbb8b (64-bit .NET 10.0.16)&#xD;
-[xUnit.net 00:00:00.18]   Discovering: ApexPost.Specs&#xD;
-[xUnit.net 00:00:00.29]   Discovered:  ApexPost.Specs&#xD;
-[xUnit.net 00:00:00.34]   Starting:    ApexPost.Specs&#xD;
+[xUnit.net 00:00:01.09]   Discovering: ApexPost.Specs&#xD;
+[xUnit.net 00:00:01.21]   Discovered:  ApexPost.Specs&#xD;
+[xUnit.net 00:00:01.26]   Starting:    ApexPost.Specs&#xD;
 -&gt; Loading plugin E:\Lab_Project2_Assignment\ApexPost.Specs\bin\Debug\net10.0\ApexPost.Specs.dll&#xD;
 -&gt; Loading plugin E:\Lab_Project2_Assignment\ApexPost.Specs\bin\Debug\net10.0\Reqnroll.xUnit.ReqnrollPlugin.dll&#xD;
 -&gt; Using reqnroll.json&#xD;
-[22:22:58 INF] Application started. Press Ctrl+C to shut down. | trace= corr= user=&#xD;
-[22:22:58 INF] Hosting environment: Testing | trace= corr= user=&#xD;
-[22:22:58 INF] Content root path: E:\Lab_Project2_Assignment\ApexPost.Api | trace= corr= user=&#xD;
-2026-12-12 10:23:04.584+05:30 [.NET TP Worker]| INFO)  [Database] (Startup) [.NET TP Worker (12)] CouchbaseLite/3.2.6 (.NET; Microsoft Windows 10.0.22000) Build/3 LiteCore/3.2.6 (1) Commit/53394088&#xD;
-2026-12-12 10:23:04.589+05:30 [.NET TP Worker]| WARNING)  [Database] (Logging) [.NET TP Worker (12)] LogSinks.FileLogSink is null, meaning file logging is disabled.  Log files required for product support are not being generated.&#xD;
-[22:23:05 WRN] Savepoints are disabled because Multiple Active Result Sets (MARS) is enabled. If 'SaveChanges' fails, then the transaction cannot be automatically rolled back to a known clean state. Instead, the transaction should be rolled back by the application before retrying 'SaveChanges'. See https://go.microsoft.com/fwlink/?linkid=2149338 for more information and examples. To identify the code which triggers this warning, call 'ConfigureWarnings(w =&gt; w.Throw(SqlServerEventId.SavepointsDisabledBecauseOfMARS))'. | trace=f33ed2360b18ee27ff6add6b9a79b49f corr=f33ed2360b18ee27ff6add6b9a79b49f user=courier-007&#xD;
-[22:23:06 INF] HTTP POST /api/v2/shipments responded 201 in 1388.9 ms | trace=f33ed2360b18ee27ff6add6b9a79b49f corr=f33ed2360b18ee27ff6add6b9a79b49f user=courier-007&#xD;
-[22:23:06 WRN] Savepoints are disabled because Multiple Active Result Sets (MARS) is enabled. If 'SaveChanges' fails, then the transaction cannot be automatically rolled back to a known clean state. Instead, the transaction should be rolled back by the application before retrying 'SaveChanges'. See https://go.microsoft.com/fwlink/?linkid=2149338 for more information and examples. To identify the code which triggers this warning, call 'ConfigureWarnings(w =&gt; w.Throw(SqlServerEventId.SavepointsDisabledBecauseOfMARS))'. | trace=41be20d18ba854608799bd17dfb2957b corr=41be20d18ba854608799bd17dfb2957b user=courier-007&#xD;
-[22:23:06 INF] HTTP POST /api/v2/shipments responded 201 in 31.8 ms | trace=41be20d18ba854608799bd17dfb2957b corr=41be20d18ba854608799bd17dfb2957b user=courier-007&#xD;
-[22:23:06 INF] HTTP POST /api/v2/shipments responded 400 in 40.0 ms | trace=c7c096f513d9b40003a4d7bca3d1ffa1 corr=c7c096f513d9b40003a4d7bca3d1ffa1 user=courier-007&#xD;
-[22:23:06 INF] 404 for GET /api/v2/shipments/APX-50000011: Shipment not found. | trace=01faeecafcd00219fe20ed139efe658e corr=01faeecafcd00219fe20ed139efe658e user=&#xD;
-[22:23:06 INF] HTTP GET /api/v2/shipments/APX-50000011 responded 404 in 33.9 ms | trace=01faeecafcd00219fe20ed139efe658e corr=01faeecafcd00219fe20ed139efe658e user=courier-007&#xD;
-[22:23:06 INF] HTTP POST /api/v2/shipments responded 400 in 2.2 ms | trace=87ab6ebd90218832a476667941240fe5 corr=87ab6ebd90218832a476667941240fe5 user=courier-007&#xD;
-[22:23:06 INF] 404 for GET /api/v2/shipments/APX-50000010: Shipment not found. | trace=bc049dfec6e8e1ff64646b68147f04ea corr=bc049dfec6e8e1ff64646b68147f04ea user=&#xD;
-[22:23:06 INF] HTTP GET /api/v2/shipments/APX-50000010 responded 404 in 5.4 ms | trace=bc049dfec6e8e1ff64646b68147f04ea corr=bc049dfec6e8e1ff64646b68147f04ea user=courier-007&#xD;
-[22:23:06 INF] HTTP POST /api/v2/shipments responded 400 in 2.0 ms | trace=16cd06be5d6428ca5e32c37bcee474f5 corr=16cd06be5d6428ca5e32c37bcee474f5 user=courier-007&#xD;
-[22:23:06 INF] 404 for GET /api/v2/shipments/APX-50000013: Shipment not found. | trace=59ede7b0e42ab0c0a6a380864b3cc39a corr=59ede7b0e42ab0c0a6a380864b3cc39a user=&#xD;
-[22:23:06 INF] HTTP GET /api/v2/shipments/APX-50000013 responded 404 in 5.1 ms | trace=59ede7b0e42ab0c0a6a380864b3cc39a corr=59ede7b0e42ab0c0a6a380864b3cc39a user=courier-007&#xD;
-[22:23:06 INF] HTTP POST /api/v2/shipments responded 400 in 2.6 ms | trace=a9cb742d348f375f969ec949b8b619b2 corr=a9cb742d348f375f969ec949b8b619b2 user=courier-007&#xD;
-[22:23:06 INF] 404 for GET /api/v2/shipments/APX-50000012: Shipment not found. | trace=e3acfce9810013669994deffceaac790 corr=e3acfce9810013669994deffceaac790 user=&#xD;
-[22:23:06 INF] HTTP GET /api/v2/shipments/APX-50000012 responded 404 in 4.7 ms | trace=e3acfce9810013669994deffceaac790 corr=e3acfce9810013669994deffceaac790 user=courier-007&#xD;
-[22:23:06 WRN] Savepoints are disabled because Multiple Active Result Sets (MARS) is enabled. If 'SaveChanges' fails, then the transaction cannot be automatically rolled back to a known clean state. Instead, the transaction should be rolled back by the application before retrying 'SaveChanges'. See https://go.microsoft.com/fwlink/?linkid=2149338 for more information and examples. To identify the code which triggers this warning, call 'ConfigureWarnings(w =&gt; w.Throw(SqlServerEventId.SavepointsDisabledBecauseOfMARS))'. | trace=0411391fc9eccfbbfad81588b67402fe corr=0411391fc9eccfbbfad81588b67402fe user=courier-007&#xD;
-[22:23:06 INF] HTTP POST /api/v2/shipments responded 201 in 10.9 ms | trace=0411391fc9eccfbbfad81588b67402fe corr=0411391fc9eccfbbfad81588b67402fe user=courier-007&#xD;
-[22:23:06 INF] 409 for POST /api/v2/shipments: Duplicate tracking number. | trace=7857e13db6d26b58c814454502cb2825 corr=7857e13db6d26b58c814454502cb2825 user=&#xD;
-[22:23:06 INF] HTTP POST /api/v2/shipments responded 409 in 12.7 ms | trace=7857e13db6d26b58c814454502cb2825 corr=7857e13db6d26b58c814454502cb2825 user=courier-007&#xD;
-[22:23:06 INF] HTTP GET /api/v2/shipments/APX-50000002 responded 200 in 4.8 ms | trace=f2000019c7de591f7affec033f5ef4aa corr=f2000019c7de591f7affec033f5ef4aa user=courier-007&#xD;
-[22:23:06 WRN] Savepoints are disabled because Multiple Active Result Sets (MARS) is enabled. If 'SaveChanges' fails, then the transaction cannot be automatically rolled back to a known clean state. Instead, the transaction should be rolled back by the application before retrying 'SaveChanges'. See https://go.microsoft.com/fwlink/?linkid=2149338 for more information and examples. To identify the code which triggers this warning, call 'ConfigureWarnings(w =&gt; w.Throw(SqlServerEventId.SavepointsDisabledBecauseOfMARS))'. | trace=ecab77722d272f337d40ad67a4ba564f corr=ecab77722d272f337d40ad67a4ba564f user=courier-007&#xD;
-[22:23:06 INF] HTTP POST /api/v2/shipments responded 201 in 10.6 ms | trace=ecab77722d272f337d40ad67a4ba564f corr=ecab77722d272f337d40ad67a4ba564f user=courier-007&#xD;
-[22:23:06 INF] HTTP GET /api/v2/shipments/APX-50000001 responded 200 in 4.1 ms | trace=c1ccd72e9c6d5e751292afaa916ebbe1 corr=c1ccd72e9c6d5e751292afaa916ebbe1 user=courier-007&#xD;
-[22:23:06 INF] Application is shutting down... | trace= corr= user=&#xD;
-[xUnit.net 00:00:09.26]   Finished:    ApexPost.Specs&#xD;
+[22:47:00 INF] Application started. Press Ctrl+C to shut down. | trace= corr= user=&#xD;
+[22:47:00 INF] Hosting environment: Testing | trace= corr= user=&#xD;
+[22:47:00 INF] Content root path: E:\Lab_Project2_Assignment\ApexPost.Api | trace= corr= user=&#xD;
+2026-12-12 10:47:07.201+05:30 [.NET TP Worker]| INFO)  [Database] (Startup) [.NET TP Worker (7)] CouchbaseLite/3.2.6 (.NET; Microsoft Windows 10.0.22000) Build/3 LiteCore/3.2.6 (1) Commit/53394088&#xD;
+2026-12-12 10:47:07.208+05:30 [.NET TP Worker]| WARNING)  [Database] (Logging) [.NET TP Worker (7)] LogSinks.FileLogSink is null, meaning file logging is disabled.  Log files required for product support are not being generated.&#xD;
+[22:47:08 WRN] Savepoints are disabled because Multiple Active Result Sets (MARS) is enabled. If 'SaveChanges' fails, then the transaction cannot be automatically rolled back to a known clean state. Instead, the transaction should be rolled back by the application before retrying 'SaveChanges'. See https://go.microsoft.com/fwlink/?linkid=2149338 for more information and examples. To identify the code which triggers this warning, call 'ConfigureWarnings(w =&gt; w.Throw(SqlServerEventId.SavepointsDisabledBecauseOfMARS))'. | trace=5798c534d448060edac2fd36e9046709 corr=5798c534d448060edac2fd36e9046709 user=courier-007&#xD;
+[22:47:08 INF] HTTP POST /api/v2/shipments responded 201 in 1390.0 ms | trace=5798c534d448060edac2fd36e9046709 corr=5798c534d448060edac2fd36e9046709 user=courier-007&#xD;
+[22:47:08 WRN] Savepoints are disabled because Multiple Active Result Sets (MARS) is enabled. If 'SaveChanges' fails, then the transaction cannot be automatically rolled back to a known clean state. Instead, the transaction should be rolled back by the application before retrying 'SaveChanges'. See https://go.microsoft.com/fwlink/?linkid=2149338 for more information and examples. To identify the code which triggers this warning, call 'ConfigureWarnings(w =&gt; w.Throw(SqlServerEventId.SavepointsDisabledBecauseOfMARS))'. | trace=18188ffbfdb4a1240bad1b23363f9aa2 corr=18188ffbfdb4a1240bad1b23363f9aa2 user=courier-007&#xD;
+[22:47:08 INF] HTTP POST /api/v2/shipments responded 201 in 28.7 ms | trace=18188ffbfdb4a1240bad1b23363f9aa2 corr=18188ffbfdb4a1240bad1b23363f9aa2 user=courier-007&#xD;
+[22:47:08 INF] HTTP POST /api/v2/shipments responded 400 in 39.9 ms | trace=c04522f20eb4e44b88b6a7f83b109dda corr=c04522f20eb4e44b88b6a7f83b109dda user=courier-007&#xD;
+[22:47:09 INF] 404 for GET /api/v2/shipments/APX-50000011: Shipment not found. | trace=39b04cb5e0c657cf8f4e1e80ae10160e corr=39b04cb5e0c657cf8f4e1e80ae10160e user=&#xD;
+[22:47:09 INF] HTTP GET /api/v2/shipments/APX-50000011 responded 404 in 32.9 ms | trace=39b04cb5e0c657cf8f4e1e80ae10160e corr=39b04cb5e0c657cf8f4e1e80ae10160e user=courier-007&#xD;
+[22:47:09 INF] HTTP POST /api/v2/shipments responded 400 in 3.6 ms | trace=0b4048b96977807ca0b303593a2069a4 corr=0b4048b96977807ca0b303593a2069a4 user=courier-007&#xD;
+[22:47:09 INF] 404 for GET /api/v2/shipments/APX-50000010: Shipment not found. | trace=267b2fb1ada09530552c93a8dcbef4b2 corr=267b2fb1ada09530552c93a8dcbef4b2 user=&#xD;
+[22:47:09 INF] HTTP GET /api/v2/shipments/APX-50000010 responded 404 in 6.1 ms | trace=267b2fb1ada09530552c93a8dcbef4b2 corr=267b2fb1ada09530552c93a8dcbef4b2 user=courier-007&#xD;
+[22:47:09 INF] HTTP POST /api/v2/shipments responded 400 in 1.8 ms | trace=9c09e037478ec2b3f375ba6c084d41db corr=9c09e037478ec2b3f375ba6c084d41db user=courier-007&#xD;
+[22:47:09 INF] 404 for GET /api/v2/shipments/APX-50000013: Shipment not found. | trace=63674a4efc89054d1a324e75abbdb9c6 corr=63674a4efc89054d1a324e75abbdb9c6 user=&#xD;
+[22:47:09 INF] HTTP GET /api/v2/shipments/APX-50000013 responded 404 in 5.1 ms | trace=63674a4efc89054d1a324e75abbdb9c6 corr=63674a4efc89054d1a324e75abbdb9c6 user=courier-007&#xD;
+[22:47:09 INF] HTTP POST /api/v2/shipments responded 400 in 2.2 ms | trace=5938119a60efd2a3ec8838b9dfeea7ba corr=5938119a60efd2a3ec8838b9dfeea7ba user=courier-007&#xD;
+[22:47:09 INF] 404 for GET /api/v2/shipments/APX-50000012: Shipment not found. | trace=146c1e2b8cbfc1f97cbaaed130c6f975 corr=146c1e2b8cbfc1f97cbaaed130c6f975 user=&#xD;
+[22:47:09 INF] HTTP GET /api/v2/shipments/APX-50000012 responded 404 in 5.3 ms | trace=146c1e2b8cbfc1f97cbaaed130c6f975 corr=146c1e2b8cbfc1f97cbaaed130c6f975 user=courier-007&#xD;
+[22:47:09 WRN] Savepoints are disabled because Multiple Active Result Sets (MARS) is enabled. If 'SaveChanges' fails, then the transaction cannot be automatically rolled back to a known clean state. Instead, the transaction should be rolled back by the application before retrying 'SaveChanges'. See https://go.microsoft.com/fwlink/?linkid=2149338 for more information and examples. To identify the code which triggers this warning, call 'ConfigureWarnings(w =&gt; w.Throw(SqlServerEventId.SavepointsDisabledBecauseOfMARS))'. | trace=5fa6f1f0efe0df0a6633d2bfbc7b9dfe corr=5fa6f1f0efe0df0a6633d2bfbc7b9dfe user=courier-007&#xD;
+[22:47:09 INF] HTTP POST /api/v2/shipments responded 201 in 8.9 ms | trace=5fa6f1f0efe0df0a6633d2bfbc7b9dfe corr=5fa6f1f0efe0df0a6633d2bfbc7b9dfe user=courier-007&#xD;
+[22:47:09 INF] 409 for POST /api/v2/shipments: Duplicate tracking number. | trace=f04f2381e0c5a970b074d23aa59d01b7 corr=f04f2381e0c5a970b074d23aa59d01b7 user=&#xD;
+[22:47:09 INF] HTTP POST /api/v2/shipments responded 409 in 12.8 ms | trace=f04f2381e0c5a970b074d23aa59d01b7 corr=f04f2381e0c5a970b074d23aa59d01b7 user=courier-007&#xD;
+[22:47:09 INF] HTTP GET /api/v2/shipments/APX-50000002 responded 200 in 4.9 ms | trace=9659be8b455556cd99a058b8adfd2b4e corr=9659be8b455556cd99a058b8adfd2b4e user=courier-007&#xD;
+[22:47:09 WRN] Savepoints are disabled because Multiple Active Result Sets (MARS) is enabled. If 'SaveChanges' fails, then the transaction cannot be automatically rolled back to a known clean state. Instead, the transaction should be rolled back by the application before retrying 'SaveChanges'. See https://go.microsoft.com/fwlink/?linkid=2149338 for more information and examples. To identify the code which triggers this warning, call 'ConfigureWarnings(w =&gt; w.Throw(SqlServerEventId.SavepointsDisabledBecauseOfMARS))'. | trace=877d15bc466641ef279c33749ff3c734 corr=877d15bc466641ef279c33749ff3c734 user=courier-007&#xD;
+[22:47:09 INF] HTTP POST /api/v2/shipments responded 201 in 10.4 ms | trace=877d15bc466641ef279c33749ff3c734 corr=877d15bc466641ef279c33749ff3c734 user=courier-007&#xD;
+[22:47:09 INF] HTTP GET /api/v2/shipments/APX-50000001 responded 200 in 3.9 ms | trace=c7e448abfb9652356f6afa489d26591b corr=c7e448abfb9652356f6afa489d26591b user=courier-007&#xD;
+[22:47:09 INF] Application is shutting down... | trace= corr= user=&#xD;
+[xUnit.net 00:00:10.70]   Finished:    ApexPost.Specs&#xD;
 </StdOut>
     </Output>
   </ResultSummary>
