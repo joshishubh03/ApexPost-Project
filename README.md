@@ -372,6 +372,7 @@ Last run: 2026-12-12 17:17 UTC on DESKTOP-FB55L35, `scripts/run-tests.ps1`. Full
 |---|---|
 | Logging and telemetry (A5) | [OBSERVABILITY.md](OBSERVABILITY.md) |
 | Admin panel (Part B) | [ADMIN-PANEL.md](ADMIN-PANEL.md) |
+| SonarQube quality gate (A1) | [QUALITY-REPORT.md](QUALITY-REPORT.md) |
 
 ## Run the admin panel
 

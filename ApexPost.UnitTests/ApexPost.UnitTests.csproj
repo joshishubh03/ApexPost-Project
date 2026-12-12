@@ -7,9 +7,6 @@
     <TargetFramework>net10.0</TargetFramework>
     <IsPackable>false</IsPackable>
     <IsTestProject>true</IsTestProject>
-    <CollectCoverageIf>AlwaysOn</CollectCoverageIf>
-    <CoverletOutputFormat>opencover</CoverletOutputFormat>
-    <CoverletOutput>./coverage.opencover.xml</CoverletOutput>
   </PropertyGroup>
 
   <ItemGroup>
