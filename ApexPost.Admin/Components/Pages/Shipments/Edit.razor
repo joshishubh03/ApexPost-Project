@@ -1,0 +1,86 @@
+@page "/shipments/{TrackingNumber}/edit"
+@attribute [Authorize(Roles = AdminClaims.AdminRole)]
+@inherits AdminPageBase
+
+<PageTitle>Edit @TrackingNumber - ApexPost Admin</PageTitle>
+
+<p class="crumbs"><a href="shipments">Shipments</a> / <a href="@($"shipments/{TrackingNumber}")">@TrackingNumber</a> / Edit</p>
+<h1>Edit @TrackingNumber</h1>
+
+<ApiErrorAlert Problem="Problem" ShowFieldErrors="false" />
+
+@if (model is null && Problem is null)
+{
+    <p class="muted">Loading...</p>
+}
+else if (model is not null)
+{
+    <EditForm Model="model" OnValidSubmit="SaveAsync" FormName="edit-shipment" class="form">
+        <DataAnnotationsValidator />
+        <ServerValidation Problem="Problem" />
+        <ValidationSummary />
+
+        <div class="field">
+            <label for="weight">Weight (kg)</label>
+            <InputNumber id="weight" @bind-Value="model.WeightKg" step="0.1" />
+            <ValidationMessage For="() => model.WeightKg" />
+        </div>
+        <div class="field">
+            <label for="name">Recipient name</label>
+            <InputText id="name" @bind-Value="model.RecipientName" maxlength="120" />
+            <ValidationMessage For="() => model.RecipientName" />
+        </div>
+        <div class="field">
+            <label for="phone">Recipient phone (E.164)</label>
+            <InputText id="phone" @bind-Value="model.RecipientPhone" />
+            <ValidationMessage For="() => model.RecipientPhone" />
+        </div>
+        <div class="field">
+            <label for="address">Address</label>
+            <InputText id="address" @bind-Value="model.RecipientAddress" maxlength="250" />
+            <ValidationMessage For="() => model.RecipientAddress" />
+        </div>
+        <div class="field">
+            <label for="city">City</label>
+            <InputText id="city" @bind-Value="model.City" maxlength="80" />
+            <ValidationMessage For="() => model.City" />
+        </div>
+
+        <div class="form-actions">
+            <button type="submit" class="button" disabled="@Busy">@(Busy ? "Saving..." : "Save changes")</button>
+            <a class="button link" href="@($"shipments/{TrackingNumber}")">Cancel</a>
+        </div>
+    </EditForm>
+}
+
+@code {
+    private UpdateShipmentRequest? model;
+
+    [Parameter]
+    public string TrackingNumber { get; set; } = string.Empty;
+
+    protected override async Task OnParametersSetAsync()
+    {
+        var shipment = await CallAsync(api => api.GetShipmentAsync(TrackingNumber));
+        if (shipment is not null)
+        {
+            model = new UpdateShipmentRequest
+            {
+                WeightKg = shipment.WeightKg,
+                RecipientName = shipment.Recipient.Name,
+                RecipientPhone = shipment.Recipient.Phone,
+                RecipientAddress = shipment.Recipient.Address,
+                City = shipment.Recipient.City
+            };
+        }
+    }
+
+    private async Task SaveAsync()
+    {
+        var saved = await CallAsync(api => api.ReplaceShipmentAsync(TrackingNumber, model!));
+        if (saved is not null)
+        {
+            Navigation.NavigateTo($"shipments/{saved.TrackingNumber}?saved=updated");
+        }
+    }
+}

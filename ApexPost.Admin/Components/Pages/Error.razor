@@ -1,0 +1,21 @@
+@page "/error"
+@attribute [AllowAnonymous]
+@attribute [ExcludeFromInteractiveRouting]
+@layout AccountLayout
+@using System.Diagnostics
+
+<PageTitle>Error - ApexPost Admin</PageTitle>
+
+<h1>Something went wrong</h1>
+<p>The admin panel could not complete the request. Try again; if it keeps happening, quote this reference.</p>
+<p><code>@requestId</code></p>
+
+@code {
+    [CascadingParameter]
+    private HttpContext? HttpContext { get; set; }
+
+    private string? requestId;
+
+    protected override void OnInitialized() =>
+        requestId = Activity.Current?.TraceId.ToString() ?? HttpContext?.TraceIdentifier;
+}

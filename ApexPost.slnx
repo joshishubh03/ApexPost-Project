@@ -6,6 +6,7 @@
     <Project Path="ApexPost.Web/ApexPost.Web.csproj" />
     <Folder Name="/Api/">
         <Project Path="ApexPost.Api/ApexPost.Api.csproj" />
+        <Project Path="ApexPost.Admin/ApexPost.Admin.csproj" />
         <Project Path="ApexPost.Client/ApexPost.Client.csproj" />
         <Project Path="ApexPost.Client.Consumer/ApexPost.Client.Consumer.csproj" />
     </Folder>

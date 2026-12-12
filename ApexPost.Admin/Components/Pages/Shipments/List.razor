@@ -1,0 +1,145 @@
+@page "/shipments"
+@attribute [Authorize(Roles = AdminClaims.AdminRole)]
+@inherits AdminPageBase
+
+<PageTitle>Shipments - ApexPost Admin</PageTitle>
+
+<div class="page-head">
+    <h1>Shipments</h1>
+    <a class="button" href="shipments/new">New shipment</a>
+</div>
+
+@if (!string.IsNullOrWhiteSpace(Deleted))
+{
+    <div class="alert success" role="status">Shipment <strong>@Deleted</strong> was deleted.</div>
+}
+
+<form class="filters" @onsubmit="ApplyFilters" @onsubmit:preventDefault>
+    <label>
+        Status
+        <select @bind="statusFilter">
+            <option value="">Any status</option>
+            @foreach (var status in Enum.GetValues<CourierShipmentStatus>())
+            {
+                <option value="@status">@status</option>
+            }
+        </select>
+    </label>
+    <label>
+        City
+        <input @bind="cityFilter" maxlength="80" placeholder="e.g. Maplewood" />
+    </label>
+    <button type="submit" class="button secondary">Apply</button>
+    @if (!string.IsNullOrEmpty(Status) || !string.IsNullOrEmpty(City))
+    {
+        <a class="button link" href="shipments">Clear</a>
+    }
+</form>
+
+<ApiErrorAlert Problem="Problem" />
+
+@if (result is null && Problem is null)
+{
+    <p class="muted">Loading...</p>
+}
+else if (result is not null)
+{
+    if (result.Items.Count == 0)
+    {
+        <p class="empty">No shipments match these filters.</p>
+    }
+    else
+    {
+        <table class="grid">
+            <thead>
+                <tr>
+                    <th>Tracking number</th>
+                    <th>Status</th>
+                    <th class="number">Weight (kg)</th>
+                    <th>City</th>
+                    <th>Last update (UTC)</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var shipment in result.Items)
+                {
+                    <tr>
+                        <td><a href="@($"shipments/{shipment.TrackingNumber}")">@shipment.TrackingNumber</a></td>
+                        <td><StatusBadge Status="shipment.Status" /></td>
+                        <td class="number">@(shipment.WeightKg.ToString("0.0##", System.Globalization.CultureInfo.InvariantCulture))</td>
+                        <td>@shipment.Recipient?.City</td>
+                        <td>@(shipment.UpdatedAtUtc.UtcDateTime.ToString("yyyy-MM-dd HH:mm", System.Globalization.CultureInfo.InvariantCulture))</td>
+                        <td class="actions">
+                            <a href="@($"shipments/{shipment.TrackingNumber}")">View</a>
+                            <a href="@($"shipments/{shipment.TrackingNumber}/edit")">Edit</a>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+
+        <nav class="pager" aria-label="Pages">
+            @if (result.Page > 1)
+            {
+                <a class="button secondary small" href="@PageLink(result.Page - 1)">Previous</a>
+            }
+            <span>Page @result.Page of @(Math.Max(1, result.TotalPages)) - @result.TotalCount shipments</span>
+            @if (result.Page < result.TotalPages)
+            {
+                <a class="button secondary small" href="@PageLink(result.Page + 1)">Next</a>
+            }
+        </nav>
+    }
+}
+
+@code {
+    private const int PageSize = 20;
+
+    private ShipmentPageResponseV2? result;
+    private string statusFilter = string.Empty;
+    private string cityFilter = string.Empty;
+
+    [SupplyParameterFromQuery(Name = "page")]
+    public int? PageNumber { get; set; }
+
+    [SupplyParameterFromQuery]
+    public string? Status { get; set; }
+
+    [SupplyParameterFromQuery]
+    public string? City { get; set; }
+
+    [SupplyParameterFromQuery]
+    public string? Deleted { get; set; }
+
+    protected override async Task OnParametersSetAsync()
+    {
+        statusFilter = Status ?? string.Empty;
+        cityFilter = City ?? string.Empty;
+        CourierShipmentStatus? status = Enum.TryParse<CourierShipmentStatus>(Status, ignoreCase: true, out var parsed) ? parsed : null;
+        var city = string.IsNullOrWhiteSpace(City) ? null : City.Trim();
+
+        result = null;
+        result = await CallAsync(api => api.ListShipmentsAsync(Math.Max(1, PageNumber ?? 1), PageSize, status, city));
+    }
+
+    private void ApplyFilters() => Navigation.NavigateTo(BuildLink(1, statusFilter, cityFilter));
+
+    private string PageLink(int number) => BuildLink(number, Status, City);
+
+    private static string BuildLink(int number, string? status, string? city)
+    {
+        var query = new List<string> { $"page={number}" };
+        if (!string.IsNullOrWhiteSpace(status))
+        {
+            query.Add($"status={Uri.EscapeDataString(status)}");
+        }
+
+        if (!string.IsNullOrWhiteSpace(city))
+        {
+            query.Add($"city={Uri.EscapeDataString(city.Trim())}");
+        }
+
+        return "shipments?" + string.Join("&", query);
+    }
+}

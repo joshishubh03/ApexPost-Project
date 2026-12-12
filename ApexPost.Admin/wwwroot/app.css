@@ -1,0 +1,109 @@
+/* ApexPost Admin - plain CSS, no component library (decision in ADMIN-PANEL.md). */
+:root {
+    --ink: #1b2333;
+    --muted: #5b6478;
+    --line: #dde2ea;
+    --bg: #f5f7fb;
+    --panel: #ffffff;
+    --brand: #1f4fd1;
+    --brand-dark: #173c9f;
+    --danger: #b42318;
+    --ok: #127a43;
+    --warn: #9a6200;
+    font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+    color: var(--ink);
+    background: var(--bg);
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; }
+a { color: var(--brand); }
+h1 { font-size: 1.6rem; margin: 0 0 1rem; display: flex; align-items: center; gap: .6rem; }
+h2 { font-size: 1.1rem; margin: 0 0 .75rem; }
+code { font-size: .9em; }
+
+.shell { min-height: 100vh; display: flex; flex-direction: column; }
+.topbar { display: flex; align-items: center; gap: 1rem; padding: .75rem 1.5rem; background: #101a33; color: #fff; }
+.topbar .user { margin-left: auto; font-size: .9rem; opacity: .9; }
+.brand { color: #fff; font-weight: 700; text-decoration: none; font-size: 1.1rem; }
+.brand span { font-weight: 400; opacity: .75; }
+.body { display: flex; flex: 1; }
+.nav { width: 200px; padding: 1rem; display: flex; flex-direction: column; gap: .25rem; border-right: 1px solid var(--line); background: var(--panel); }
+.nav a { padding: .5rem .75rem; border-radius: 6px; text-decoration: none; color: var(--ink); }
+.nav a.active { background: #e8eefc; color: var(--brand-dark); font-weight: 600; }
+main { flex: 1; padding: 1.5rem 2rem; max-width: 1200px; }
+
+.page-head { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-bottom: 1rem; }
+.page-head h1 { margin: 0; }
+.head-actions { display: flex; gap: .5rem; }
+.crumbs { color: var(--muted); font-size: .9rem; margin: 0 0 .5rem; }
+.muted { color: var(--muted); }
+.small { font-size: .85rem; }
+.empty { color: var(--muted); padding: 1rem 0; }
+
+.button { display: inline-block; border: 1px solid var(--brand); background: var(--brand); color: #fff; padding: .5rem 1rem; border-radius: 6px; font: inherit; cursor: pointer; text-decoration: none; }
+.button:hover { background: var(--brand-dark); }
+.button:disabled { opacity: .55; cursor: not-allowed; }
+.button.secondary { background: #fff; color: var(--brand); }
+.button.danger { background: var(--danger); border-color: var(--danger); }
+.button.link { background: none; border-color: transparent; color: var(--brand); }
+.button.small { padding: .25rem .6rem; font-size: .85rem; }
+
+.alert { border-radius: 8px; padding: .75rem 1rem; margin: 0 0 1rem; border: 1px solid; }
+.alert p { margin: .4rem 0 0; }
+.alert ul { margin: .4rem 0 0; padding-left: 1.2rem; }
+.alert.error { background: #fdecea; border-color: #f4b8b2; color: #7a1a12; }
+.alert.warning { background: #fff6e0; border-color: #f0d38a; color: #6b4600; }
+.alert.success { background: #e7f6ee; border-color: #a8dcbf; color: #0d5530; }
+.alert .reference { font-size: .85rem; opacity: .85; }
+
+.filters { display: flex; align-items: flex-end; gap: 1rem; margin-bottom: 1rem; flex-wrap: wrap; }
+.filters label { display: flex; flex-direction: column; gap: .25rem; font-size: .85rem; color: var(--muted); }
+select, input { font: inherit; padding: .45rem .6rem; border: 1px solid var(--line); border-radius: 6px; background: #fff; min-width: 180px; }
+
+.grid { width: 100%; border-collapse: collapse; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+.grid th, .grid td { padding: .6rem .8rem; border-bottom: 1px solid var(--line); text-align: left; }
+.grid th { background: #f0f3f9; font-size: .85rem; color: var(--muted); }
+.grid .number { text-align: right; }
+.grid .actions a { margin-right: .75rem; }
+.pager { display: flex; align-items: center; gap: 1rem; margin-top: 1rem; color: var(--muted); }
+
+.badge { display: inline-block; padding: .15rem .55rem; border-radius: 999px; font-size: .78rem; font-weight: 600; background: #eef1f6; color: var(--ink); }
+.status-created { background: #e8eefc; color: #173c9f; }
+.status-pickedup { background: #eaf4ff; color: #0b5394; }
+.status-intransit { background: #fff3dc; color: #7a5200; }
+.status-outfordelivery { background: #f3e8ff; color: #5b2a91; }
+.status-delivered { background: #e7f6ee; color: #0d5530; }
+.status-failed { background: #fdecea; color: #7a1a12; }
+
+.cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 1rem; }
+.card { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 1rem; text-decoration: none; color: var(--ink); display: flex; flex-direction: column; gap: .5rem; }
+.card:hover { border-color: var(--brand); }
+.card .count { font-size: 2rem; font-weight: 700; }
+.card.total { background: #101a33; color: #fff; }
+
+.columns { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1rem; }
+.panel { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 1rem 1.25rem; margin-bottom: 1rem; }
+dl { display: grid; grid-template-columns: 140px 1fr; gap: .4rem 1rem; margin: 0; }
+dt { color: var(--muted); }
+dd { margin: 0; }
+.inline-form { display: flex; gap: .5rem; align-items: center; }
+.confirm { background: #fff6f5; border: 1px solid #f4b8b2; border-radius: 8px; padding: 1rem; margin-bottom: 1rem; }
+.confirm p { margin-top: 0; }
+
+.form { max-width: 520px; }
+.field { display: flex; flex-direction: column; gap: .3rem; margin-bottom: .9rem; }
+.field label { font-weight: 600; font-size: .9rem; }
+.field input { width: 100%; }
+.form-actions { display: flex; gap: .5rem; margin-top: 1rem; }
+.validation-message { color: var(--danger); font-size: .85rem; }
+.validation-errors { color: var(--danger); padding-left: 1.2rem; }
+input.invalid { border-color: var(--danger); }
+
+.account { min-height: 100vh; display: grid; place-items: center; padding: 1rem; }
+.account-card { width: 100%; max-width: 420px; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 2rem; }
+.account-card .brand { color: var(--ink); margin: 0 0 1rem; }
+.account-card .form { max-width: none; }
+
+#blazor-error-ui { display: none; position: fixed; bottom: 0; left: 0; right: 0; background: #fff3cd; padding: .75rem 1.5rem; box-shadow: 0 -1px 3px rgba(0,0,0,.2); }
+#blazor-error-ui .reload { margin-left: .5rem; }

@@ -1,0 +1,36 @@
+@* Week 6 B3: one place that shows API errors clearly (400 field list, 401, 403, 404, 409, 5xx, unreachable). *@
+@if (Problem is not null)
+{
+    <div class="alert @(Problem.StatusCode is 409 or 404 ? "warning" : "error")" role="alert">
+        <strong>@Problem.UserMessage</strong>
+        @if (!string.IsNullOrWhiteSpace(Problem.Detail) && Problem.StatusCode != 400 && Problem.Detail != Problem.UserMessage)
+        {
+            <p>@Problem.Detail</p>
+        }
+        @if (ShowFieldErrors && Problem.FieldErrors.Count > 0)
+        {
+            <ul>
+                @foreach (var (field, messages) in Problem.FieldErrors)
+                {
+                    foreach (var message in messages)
+                    {
+                        <li><code>@field</code>: @message</li>
+                    }
+                }
+            </ul>
+        }
+        @if (!string.IsNullOrWhiteSpace(Problem.TraceId))
+        {
+            <p class="reference">Reference: <code>@Problem.TraceId</code></p>
+        }
+    </div>
+}
+
+@code {
+    [Parameter]
+    public ApiProblem? Problem { get; set; }
+
+    /// <summary>Forms show field errors next to the inputs instead (ServerValidation), so they can turn this off.</summary>
+    [Parameter]
+    public bool ShowFieldErrors { get; set; } = true;
+}

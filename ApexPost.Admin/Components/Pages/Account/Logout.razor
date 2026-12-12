@@ -1,0 +1,33 @@
+@page "/account/logout"
+@attribute [Authorize]
+@attribute [ExcludeFromInteractiveRouting]
+@layout AccountLayout
+@using Microsoft.AspNetCore.Authentication
+@using Microsoft.AspNetCore.Authentication.Cookies
+@inject NavigationManager Navigation
+
+<PageTitle>Sign out - ApexPost Admin</PageTitle>
+
+<h1>Sign out</h1>
+<p>Sign out of the ApexPost admin panel?</p>
+
+@* A POST form with an antiforgery token: a link or image on another site cannot sign the admin out. *@
+<EditForm Model="this" method="post" OnSubmit="SignOutAsync" FormName="logout" class="form">
+    <div class="form-actions">
+        <button type="submit" class="button">Sign out</button>
+        <a class="button link" href="">Cancel</a>
+    </div>
+</EditForm>
+
+@code {
+    [CascadingParameter]
+    private HttpContext HttpContext { get; set; } = default!;
+
+    private async Task SignOutAsync()
+    {
+        // The API token lives only in this cookie, so deleting the cookie ends the panel session. The JWT itself
+        // stays valid until it expires (at most 30 minutes); see ADMIN-PANEL.md.
+        await HttpContext.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);
+        Navigation.NavigateTo("account/login?loggedOut=true");
+    }
+}

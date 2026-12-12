@@ -29,3 +29,9 @@ logs/
 *.dmp
 *.dump
 core_*
+
+# Week 6 A1: SonarScanner working folder and local coverage output (regenerated on every analysis)
+.sonarqube/
+coverage.cobertura.xml
+coverage.opencover.xml
+**/coverage.opencover.xml

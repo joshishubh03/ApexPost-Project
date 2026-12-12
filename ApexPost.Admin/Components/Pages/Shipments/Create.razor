@@ -1,0 +1,73 @@
+@page "/shipments/new"
+@attribute [Authorize(Roles = AdminClaims.AdminRole)]
+@inherits AdminPageBase
+
+<PageTitle>New shipment - ApexPost Admin</PageTitle>
+
+<h1>New shipment</h1>
+
+<ApiErrorAlert Problem="Problem" ShowFieldErrors="false" />
+
+<EditForm Model="model" OnValidSubmit="CreateAsync" FormName="create-shipment" class="form">
+    <DataAnnotationsValidator />
+    <ServerValidation Problem="Problem" />
+    <ValidationSummary />
+
+    <div class="field">
+        <label for="tracking">Tracking number</label>
+        <InputText id="tracking" @bind-Value="model.TrackingNumber" placeholder="APX-10000001" maxlength="12" />
+        <ValidationMessage For="() => model.TrackingNumber" />
+    </div>
+    <div class="field">
+        <label for="weight">Weight (kg)</label>
+        <InputNumber id="weight" @bind-Value="model.WeightKg" step="0.1" />
+        <ValidationMessage For="() => model.WeightKg" />
+    </div>
+    <div class="field">
+        <label for="name">Recipient name</label>
+        <InputText id="name" @bind-Value="model.RecipientName" maxlength="120" />
+        <ValidationMessage For="() => model.RecipientName" />
+    </div>
+    <div class="field">
+        <label for="phone">Recipient phone (E.164)</label>
+        <InputText id="phone" @bind-Value="model.RecipientPhone" placeholder="+15550100123" />
+        <ValidationMessage For="() => model.RecipientPhone" />
+    </div>
+    <div class="field">
+        <label for="address">Address</label>
+        <InputText id="address" @bind-Value="model.RecipientAddress" maxlength="250" />
+        <ValidationMessage For="() => model.RecipientAddress" />
+    </div>
+    <div class="field">
+        <label for="city">City</label>
+        <InputText id="city" @bind-Value="model.City" maxlength="80" />
+        <ValidationMessage For="() => model.City" />
+    </div>
+
+    <div class="form-actions">
+        <button type="submit" class="button" disabled="@Busy">@(Busy ? "Creating..." : "Create shipment")</button>
+        <a class="button link" href="shipments">Cancel</a>
+    </div>
+</EditForm>
+
+@code {
+    // The Week 4 NSwag request type is the form model, so its DataAnnotations (pattern, range, lengths) run in the
+    // browser session too; the API still validates everything and its 400 errors are shown per field.
+    private CreateShipmentRequest model = new()
+    {
+        TrackingNumber = string.Empty,
+        RecipientName = string.Empty,
+        RecipientPhone = string.Empty,
+        RecipientAddress = string.Empty,
+        City = string.Empty
+    };
+
+    private async Task CreateAsync()
+    {
+        var created = await CallAsync(api => api.CreateShipmentAsync(model));
+        if (created is not null)
+        {
+            Navigation.NavigateTo($"shipments/{created.TrackingNumber}?saved=created");
+        }
+    }
+}

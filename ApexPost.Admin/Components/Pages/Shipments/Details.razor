@@ -1,0 +1,148 @@
+@page "/shipments/{TrackingNumber}"
+@attribute [Authorize(Roles = AdminClaims.AdminRole)]
+@inherits AdminPageBase
+
+<PageTitle>@TrackingNumber - ApexPost Admin</PageTitle>
+
+<p class="crumbs"><a href="shipments">Shipments</a> / @TrackingNumber</p>
+
+@if (Saved is "created" or "updated" or "status")
+{
+    <div class="alert success" role="status">
+        @(Saved switch { "created" => "Shipment created.", "updated" => "Changes saved.", _ => "Status updated." })
+    </div>
+}
+
+<ApiErrorAlert Problem="Problem" />
+
+@if (shipment is null && Problem is null)
+{
+    <p class="muted">Loading...</p>
+}
+else if (shipment is not null)
+{
+    <div class="page-head">
+        <h1>@shipment.TrackingNumber <StatusBadge Status="shipment.Status" /></h1>
+        <div class="head-actions">
+            <a class="button secondary" href="@($"shipments/{shipment.TrackingNumber}/edit")">Edit</a>
+            <button class="button danger" @onclick="() => confirmDelete = true" disabled="@Busy">Delete...</button>
+        </div>
+    </div>
+
+    if (confirmDelete)
+    {
+        <div class="confirm" role="alertdialog" aria-labelledby="confirm-title">
+            <p id="confirm-title"><strong>Delete @shipment.TrackingNumber?</strong> This cannot be undone. Only shipments that are still Created can be deleted.</p>
+            <button class="button danger" @onclick="DeleteAsync" disabled="@Busy">Yes, delete</button>
+            <button class="button link" @onclick="() => confirmDelete = false">Cancel</button>
+        </div>
+    }
+
+    <div class="columns">
+        <section class="panel">
+            <h2>Details</h2>
+            <dl>
+                <dt>Weight</dt><dd>@shipment.WeightKg kg</dd>
+                <dt>Recipient</dt><dd>@shipment.Recipient.Name</dd>
+                <dt>Phone</dt><dd>@shipment.Recipient.Phone</dd>
+                <dt>Address</dt><dd>@shipment.Recipient.Address, @shipment.Recipient.City</dd>
+                <dt>Created (UTC)</dt><dd>@Format(shipment.CreatedAtUtc)</dd>
+                <dt>Updated (UTC)</dt><dd>@Format(shipment.UpdatedAtUtc)</dd>
+            </dl>
+        </section>
+
+        <section class="panel">
+            <h2>Change status</h2>
+            <p class="muted">The API enforces the order Created, PickedUp, InTransit, OutForDelivery, then Delivered or Failed. A skipped step is refused with 409.</p>
+            <div class="inline-form">
+                <select @bind="newStatus" aria-label="New status">
+                    @foreach (var status in Enum.GetValues<CourierShipmentStatus>())
+                    {
+                        <option value="@status">@status</option>
+                    }
+                </select>
+                <button class="button" @onclick="ChangeStatusAsync" disabled="@(Busy || newStatus == shipment.Status)">Update status</button>
+            </div>
+        </section>
+    </div>
+
+    <section class="panel">
+        <h2>Scan history</h2>
+        @if (scans is null || scans.Count == 0)
+        {
+            <p class="empty">No scans uploaded for this shipment yet.</p>
+        }
+        else
+        {
+            <table class="grid">
+                <thead>
+                    <tr><th>Scanned (UTC)</th><th>Type</th><th>Location</th><th>Courier</th><th>Notes</th><th>Received (UTC)</th></tr>
+                </thead>
+                <tbody>
+                    @foreach (var scan in scans)
+                    {
+                        <tr>
+                            <td>@Format(scan.ScannedAtUtc)</td>
+                            <td>@scan.ScanType</td>
+                            <td>@scan.Location</td>
+                            <td>@scan.CourierId</td>
+                            <td>@scan.Notes</td>
+                            <td>@Format(scan.ReceivedAtUtc)</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        }
+    </section>
+}
+
+@code {
+    private ShipmentResponseV2? shipment;
+    private List<ScanResponse>? scans;
+    private CourierShipmentStatus newStatus;
+    private bool confirmDelete;
+
+    [Parameter]
+    public string TrackingNumber { get; set; } = string.Empty;
+
+    [SupplyParameterFromQuery]
+    public string? Saved { get; set; }
+
+    protected override Task OnParametersSetAsync() => LoadAsync();
+
+    private async Task LoadAsync()
+    {
+        shipment = await CallAsync(api => api.GetShipmentAsync(TrackingNumber));
+        if (shipment is null)
+        {
+            return;
+        }
+
+        newStatus = shipment.Status;
+        var history = await CallAsync(api => api.GetScanHistoryAsync(TrackingNumber));
+        scans = history?.ToList();
+    }
+
+    private async Task ChangeStatusAsync()
+    {
+        var updated = await CallAsync(api => api.UpdateShipmentStatusAsync(TrackingNumber, new UpdateStatusRequest { Status = newStatus }));
+        if (updated is not null)
+        {
+            Navigation.NavigateTo($"shipments/{TrackingNumber}?saved=status", replace: true);
+            shipment = updated;
+        }
+    }
+
+    private async Task DeleteAsync()
+    {
+        if (await CallAsync(api => api.DeleteShipmentAsync(TrackingNumber)))
+        {
+            Navigation.NavigateTo($"shipments?deleted={Uri.EscapeDataString(TrackingNumber)}");
+        }
+
+        confirmDelete = false;
+    }
+
+    private static string Format(DateTimeOffset value) =>
+        value.UtcDateTime.ToString("yyyy-MM-dd HH:mm", System.Globalization.CultureInfo.InvariantCulture);
+}

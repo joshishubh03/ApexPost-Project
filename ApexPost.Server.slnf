@@ -8,6 +8,7 @@
       "ApexPost.Observability/ApexPost.Observability.csproj",
       "ApexPost.Web/ApexPost.Web.csproj",
       "ApexPost.Api/ApexPost.Api.csproj",
+      "ApexPost.Admin/ApexPost.Admin.csproj",
       "ApexPost.Client/ApexPost.Client.csproj",
       "ApexPost.Client.Consumer/ApexPost.Client.Consumer.csproj",
       "ApexPost.Courier.Offline.Domain/ApexPost.Courier.Offline.Domain.csproj",

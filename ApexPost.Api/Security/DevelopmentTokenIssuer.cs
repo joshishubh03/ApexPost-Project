@@ -12,7 +12,17 @@ public sealed class DevelopmentTokenIssuer(JwtSettings settings, TimeProvider cl
 {
     public static readonly string[] AllowedRoles = [ApexPostClaims.CourierRole, ApexPostClaims.AdminRole];
 
-    public IssuedToken Issue(IReadOnlyCollection<string> roles, string? courierId, TimeSpan? lifetime = null, bool expired = false)
+    /// <param name="roles">Courier and/or Admin.</param>
+    /// <param name="courierId">Required for the Courier role.</param>
+    /// <param name="lifetime">Defaults to Jwt:AccessTokenMinutes.</param>
+    /// <param name="expired">Issue an already-expired token (401 demos and tests).</param>
+    /// <param name="subject">The "sub" claim; defaults to the courier ID, or "admin".</param>
+    public IssuedToken Issue(
+        IReadOnlyCollection<string> roles,
+        string? courierId,
+        TimeSpan? lifetime = null,
+        bool expired = false,
+        string? subject = null)
     {
         ArgumentNullException.ThrowIfNull(roles);
         if (roles.Count == 0 || roles.Any(role => !AllowedRoles.Contains(role, StringComparer.Ordinal)))
@@ -33,7 +43,7 @@ public sealed class DevelopmentTokenIssuer(JwtSettings settings, TimeProvider cl
 
         var claims = new Dictionary<string, object>
         {
-            [ApexPostClaims.Subject] = courierId ?? "admin",
+            [ApexPostClaims.Subject] = subject ?? courierId ?? "admin",
             [ApexPostClaims.Role] = roles.Count == 1 ? roles.First() : roles.ToArray()
         };
         if (!string.IsNullOrWhiteSpace(courierId))

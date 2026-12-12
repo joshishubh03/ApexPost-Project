@@ -64,7 +64,22 @@ public sealed class ApiTestHost : WebApplicationFactory<ApiAssemblyMarker>, IAsy
         builder.UseSetting("Jwt:Audience", Audience);
         builder.UseSetting("Jwt:SigningKey", SigningKey);
         builder.UseSetting("PartnerApi:Keys:demo-partner", PartnerKey);
+
+        // Week 6 B1: one admin and one courier user for POST /api/auth/token (hashes made at run time).
+        builder.UseSetting("Auth:LoginAttemptsPerMinute", "1000");
+        builder.UseSetting("Auth:Users:0:UserName", AdminUserName);
+        builder.UseSetting("Auth:Users:0:PasswordHash", ApiUserStore.HashPassword(AdminPassword));
+        builder.UseSetting("Auth:Users:0:Roles:0", "Admin");
+        builder.UseSetting("Auth:Users:1:UserName", "courier-007");
+        builder.UseSetting("Auth:Users:1:PasswordHash", ApiUserStore.HashPassword(AdminPassword));
+        builder.UseSetting("Auth:Users:1:Roles:0", "Courier");
+        builder.UseSetting("Auth:Users:1:CourierId", "courier-007");
     }
+
+    public const string AdminUserName = "admin.test";
+
+    /// <summary>Fictional test password, created for the disposable test host only.</summary>
+    public const string AdminPassword = "Test-Only-Passw0rd!";
 
     /// <summary>A tracking number no other test uses.</summary>
     public static string NewTrackingNumber() => $"APX-{Interlocked.Increment(ref trackingSeed):D8}";
