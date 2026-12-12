@@ -22,7 +22,7 @@ if ([string]::IsNullOrWhiteSpace($env:SONAR_TOKEN)) {
     throw 'Set the token first:  $env:SONAR_TOKEN = "<token>"   (only for this window, never in a file)'
 }
 foreach ($stray in @("sonar-project.properties")) {
-    if (Test-Path $stray) { throw "Remove $stray: the SonarScanner for .NET does not use it and refuses to run while it exists." }
+    if (Test-Path $stray) { throw "Remove ${stray}: the SonarScanner for .NET does not use it and refuses to run while it exists." }
 }
 
 # Fresh coverage only: old TestResults folders would be imported again.

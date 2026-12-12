@@ -16,7 +16,13 @@ $headers = @{ Authorization = "Bearer $($env:SONAR_TOKEN)" }
 New-Item -ItemType Directory -Force $OutFolder | Out-Null
 
 function Save([string] $Name, [string] $Path) {
-    $data = Invoke-RestMethod -Uri "$HostUrl/api/$Path" -Headers $headers
+    try {
+        $data = Invoke-RestMethod -Uri "$HostUrl/api/$Path" -Headers $headers
+    }
+    catch {
+        Write-Host "  skipped $Name ($Path): $($_.Exception.Message)" -ForegroundColor Yellow
+        return $null
+    }
     $file = Join-Path $OutFolder "sonar-$Label-$Name.json"
     $data | ConvertTo-Json -Depth 20 | Set-Content -Encoding UTF8 $file
     Write-Host "  $file"
@@ -29,7 +35,9 @@ $metrics = "alert_status,bugs,vulnerabilities,security_hotspots,code_smells,cove
            "software_quality_reliability_issues,software_quality_security_issues"
 Save "measures" "measures/component?component=$ProjectKey&metricKeys=$metrics" | Out-Null
 Save "gate" "qualitygates/project_status?projectKey=$ProjectKey" | Out-Null
-Save "hotspots" "hotspots/search?projectKey=$ProjectKey&ps=500" | Out-Null
+Save "gate-definition" "qualitygates/get_by_project?project=$ProjectKey" | Out-Null
+Save "server" "server/version" | Out-Null
+Save "hotspots" "hotspots/search?project=$ProjectKey&ps=500" | Out-Null
 
 $all = @(); $page = 1
 do {

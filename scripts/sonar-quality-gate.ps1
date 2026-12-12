@@ -14,12 +14,19 @@ $ErrorActionPreference = "Stop"
 if ([string]::IsNullOrWhiteSpace($env:SONAR_TOKEN)) { throw 'Set $env:SONAR_TOKEN first.' }
 $headers = @{ Authorization = "Bearer $($env:SONAR_TOKEN)" }
 
-function Invoke-Sonar([string] $Method, [string] $Path, [hashtable] $Body) {
+function Invoke-Sonar([string] $Method, [string] $Path, [hashtable] $Body, [switch] $Quiet) {
     try {
-        return Invoke-RestMethod -Method $Method -Uri "$HostUrl/api/$Path" -Headers $headers -Body $Body
+        $response = Invoke-RestMethod -Method $Method -Uri "$HostUrl/api/$Path" -Headers $headers -Body $Body
+        if ($null -eq $response -or "$response" -eq "") { return $true }   # 204 No Content = success
+        return $response
     }
     catch {
-        Write-Host "  $Path : $($_.ErrorDetails.Message)" -ForegroundColor Yellow
+        $message = $_.ErrorDetails.Message
+        if ([string]::IsNullOrWhiteSpace($message) -and $_.Exception.Response) {
+            $reader = New-Object System.IO.StreamReader($_.Exception.Response.GetResponseStream())
+            $message = $reader.ReadToEnd()
+        }
+        if (-not $Quiet) { Write-Host "  $Path : $message" -ForegroundColor Yellow }
         return $null
     }
 }
@@ -40,10 +47,26 @@ $conditions = @(
     @("new_blocker_violations", "GT", "0"),
     @("new_critical_violations", "GT", "0")
 )
+# A new gate may already hold the server's "Clean as You Code" conditions (for example coverage >= 80 %): those are
+# updated to our thresholds instead of being added twice.
+$existing = @{}
+$gate = Invoke-Sonar Get "qualitygates/show" @{ name = $GateName }
+if ($gate) { foreach ($condition in $gate.conditions) { $existing[$condition.metric] = $condition } }
+
 foreach ($c in $conditions) {
-    $result = Invoke-Sonar Post "qualitygates/create_condition" @{ gateName = $GateName; metric = $c[0]; op = $c[1]; error = $c[2] }
+    if ($existing.ContainsKey($c[0])) {
+        $result = Invoke-Sonar Post "qualitygates/update_condition" @{ id = $existing[$c[0]].id; metric = $c[0]; op = $c[1]; error = $c[2] }
+        if ($result) { Write-Host "  = $($c[0]) $($c[1]) $($c[2]) (updated)" -ForegroundColor Green }
+        continue
+    }
+    $result = Invoke-Sonar Post "qualitygates/create_condition" @{ gateName = $GateName; metric = $c[0]; op = $c[1]; error = $c[2] } -Quiet
     if ($result) { Write-Host "  + $($c[0]) $($c[1]) $($c[2])" -ForegroundColor Green }
+    else { Write-Host "  - $($c[0]) not available on this server version (skipped)" -ForegroundColor DarkGray }
 }
+
+Write-Host "Conditions now in '$GateName':" -ForegroundColor Cyan
+(Invoke-Sonar Get "qualitygates/show" @{ name = $GateName }).conditions |
+    ForEach-Object { Write-Host ("  {0} {1} {2}" -f $_.metric, $_.op, $_.error) }
 
 Invoke-Sonar Post "qualitygates/select" @{ gateName = $GateName; projectKey = $ProjectKey } | Out-Null
 Invoke-Sonar Post "new_code_periods/set" @{ project = $ProjectKey; type = "PREVIOUS_VERSION" } | Out-Null
