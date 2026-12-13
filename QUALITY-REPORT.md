@@ -172,8 +172,8 @@ The Info-level .NET analyzer suggestions stay open as a visible backlog:
 
 | File | Shows |
 |---|---|
-| `a1-sonar-baseline.png` | Project overview after `week6-baseline` (gate failed, reliability C) |
-| `a1-quality-gate.png` | Quality Gates → "ApexPost Gate" conditions |
-| `a1-issues-before.png` | Issues tab, baseline, filtered on Bugs or High severity |
-| `a1-cognitive-complexity.png` | Measures → Complexity → Cognitive Complexity, `CreateCounterTransactionInputModel.cs` before/after |
-| `a1-sonar-after.png` | Project overview after `week6-after` (gate result, reliability rating) |
+| `a1-sonar-baseline.png` | Activity tab, custom graph of Bugs, Vulnerabilities and Code Smells: the `week6-baseline` point (4 / 0 / 62) next to the `week6-after` point (0 / 0 / 47) |
+| `a1-quality-gate.png` | Quality Gates → "ApexPost Gate": the eight conditions |
+| `a1-issues-fixed.png` | Issues tab filtered on status Fixed: the issues closed by the fixes in section 4 |
+| `a1-cognitive-complexity.png` | Measures → Complexity → Cognitive Complexity, `ApexPost.Web/Models`: `CreateCounterTransactionInputModel.cs` at 30 |
+| `a1-sonar-after.png` | Overview after `week6-after`: quality gate Passed |
