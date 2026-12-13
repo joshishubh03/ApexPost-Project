@@ -11,6 +11,13 @@
 
 <body>
     <Routes @rendermode="PageRenderMode" />
+
+    @* Our own reconnect panel: Blazor only toggles CSS classes on it, so the CSP needs no style-src 'unsafe-inline'. *@
+    <div id="components-reconnect-modal" role="alert" aria-live="assertive">
+        <p class="reconnect-message reconnect-retrying">Connection to the server lost. Reconnecting…</p>
+        <p class="reconnect-message reconnect-failed">Could not reconnect. <a href="">Reload the page</a></p>
+        <p class="reconnect-message reconnect-rejected">This session has ended. <a href="">Reload the page</a></p>
+    </div>
     <script src="@Assets["_framework/blazor.web.js"]"></script>
 </body>
 

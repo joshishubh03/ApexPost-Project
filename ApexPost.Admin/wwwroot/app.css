@@ -107,3 +107,31 @@ input.invalid { border-color: var(--danger); }
 
 #blazor-error-ui { display: none; position: fixed; bottom: 0; left: 0; right: 0; background: #fff3cd; padding: .75rem 1.5rem; box-shadow: 0 -1px 3px rgba(0,0,0,.2); }
 #blazor-error-ui .reload { margin-left: .5rem; }
+
+/* Reconnect panel (App.razor). Blazor adds components-reconnect-* classes to it; no inline styles are needed. */
+#components-reconnect-modal { display: none; }
+#components-reconnect-modal.components-reconnect-show,
+#components-reconnect-modal.components-reconnect-retrying,
+#components-reconnect-modal.components-reconnect-paused,
+#components-reconnect-modal.components-reconnect-failed,
+#components-reconnect-modal.components-reconnect-resume-failed,
+#components-reconnect-modal.components-reconnect-rejected {
+    display: block;
+    position: fixed;
+    inset: auto 1rem 1rem auto;
+    z-index: 1000;
+    max-width: 24rem;
+    padding: .75rem 1rem;
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-left: 4px solid var(--warn);
+    border-radius: .5rem;
+    box-shadow: 0 4px 16px rgb(16 26 51 / 18%);
+}
+.reconnect-message { display: none; margin: 0; }
+.components-reconnect-show .reconnect-retrying,
+.components-reconnect-retrying .reconnect-retrying,
+.components-reconnect-paused .reconnect-retrying,
+.components-reconnect-failed .reconnect-failed,
+.components-reconnect-resume-failed .reconnect-failed,
+.components-reconnect-rejected .reconnect-rejected { display: block; }

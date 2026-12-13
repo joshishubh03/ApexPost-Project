@@ -332,3 +332,25 @@ body {
     border-radius: 0.6rem;
     box-shadow: 0 1px 2px rgb(31 41 55 / 5%);
 }
+
+/* Week 6 A1 (S7039): styles that used to be inline, so the CSP can drop style-src 'unsafe-inline'. */
+.edit-staff-card {
+    max-width: 42rem;
+}
+
+@media print {
+    body:has(.label-card) .label-controls,
+    body:has(.label-card) nav,
+    body:has(.label-card) footer {
+        display: none !important;
+    }
+
+    .label-card {
+        border: 2px solid #222 !important;
+        box-shadow: none !important;
+    }
+
+    body:has(.label-card) {
+        background: white !important;
+    }
+}

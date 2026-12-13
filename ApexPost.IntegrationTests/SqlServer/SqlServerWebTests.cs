@@ -110,11 +110,13 @@ public sealed class SqlServerWebTests(SqlServerTestDatabase database)
     }
 
     [Theory]
-    [InlineData("/CounterTransactions/Reverse", "/CounterTransactions")]
-    [InlineData("/MoneyOrders/Refund", "/MoneyOrders")]
-    public async Task A_manager_post_without_the_record_id_is_rejected_by_model_validation(string action, string redirectPath)
+    [InlineData("/CounterTransactions/Reverse", "TransactionId")]
+    [InlineData("/MoneyOrders/Refund", "MoneyOrderId")]
+    public async Task A_manager_post_without_the_record_id_is_rejected_by_model_validation(string action, string idField)
     {
-        // Week 6 A1 (S6964): before the ids became Guid?, this form bound Guid.Empty and reached the service.
+        // Week 6 A1 (S6964): before the ids became Guid?, [Required] could not fail, so this form bound Guid.Empty,
+        // reached the service and came back as a redirect. Now model validation stops it: the global
+        // ModelValidationActionFilter answers 400 ValidationProblemDetails naming the missing field.
         var data = await TestData.LoadAsync(database);
         await using var factory = new SqlServerWebFactory(database.ConnectionString);
         using var manager = factory.CreateStaffClient(StaffRole.BranchManager, data.ManagerId, data.BranchId);
@@ -126,8 +128,10 @@ public sealed class SqlServerWebTests(SqlServerTestDatabase database)
             ["Reason"] = "Form posted without the id"
         }));
 
-        Assert.Equal(HttpStatusCode.Redirect, response.StatusCode);
-        Assert.StartsWith(redirectPath, response.Headers.Location?.OriginalString, StringComparison.OrdinalIgnoreCase);
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        using var problem = JsonDocument.Parse(await response.Content.ReadAsStringAsync());
+        var errorFields = problem.RootElement.GetProperty("errors").EnumerateObject().Select(field => field.Name);
+        Assert.Contains(errorFields, field => field.EndsWith(idField, StringComparison.OrdinalIgnoreCase));
     }
 
     [Fact]
