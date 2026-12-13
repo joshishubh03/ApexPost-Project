@@ -26,23 +26,24 @@ $env:SONAR_TOKEN = "<token>"                       # this window only, never in 
 
 Baseline: SonarQube 26.11.0.134175, analysis `week6-baseline` on branch `week6-security-admin` (before any fix).
 Numbers from `sonar-baseline-measures.json`; screenshot `docs/week6/a1-sonar-baseline.png`. The "after" column is
-filled from `sonar-after-measures.json` once the `week6-after` analysis has run.
+from the final `week6-after` analysis (commit `8f1d93b`, `sonar-after-*.json`; screenshot
+`docs/week6/a1-sonar-after.png`).
 
 | Measure | Baseline | After fixes |
 |---|---|---|
-| Quality gate | **Failed** (new-code coverage 26.3 % < 70 %, 5 new issues > 0) | |
-| Bugs (reliability issues) | 4 (2 High: S8949, 2 Medium: S3903) | |
-| Reliability rating | C | |
-| Vulnerabilities (security issues) | 0 (security rating A) | |
-| Security hotspots (to review) | 0 | |
-| Code smells (maintainability issues) | 62 (maintainability rating A) | |
-| High / Blocker issues | 2 / 0 | |
-| Coverage (line coverage) | 70.6 % (74.7 %) | |
-| Duplications | 0.7 % | |
-| Technical debt / debt ratio | 40 min / 0.0 % | |
-| Lines of code | 14,953 | |
+| Quality gate | **Failed** (new-code coverage 26.3 % < 70 %, 5 new issues > 0) | **Passed** (all 8 conditions) |
+| Bugs (reliability issues) | 4 (2 High: S8949, 2 Medium: S3903) | **0** |
+| Reliability rating | C | **A** |
+| Vulnerabilities (security issues) | 0 (security rating A) | **0** (security rating A); the 2 S7039 found on the way were fixed |
+| Security hotspots (to review) | 0 | 0 |
+| Code smells (maintainability issues) | 62 (maintainability rating A) | **47** (rating A) |
+| High / Blocker issues | 2 / 0 | **0 / 0** |
+| Coverage (line coverage) | 70.6 % (74.7 %) | **71.8 % (75.6 %)** |
+| Duplications | 0.7 % | 0.7 % |
+| Technical debt / debt ratio | 40 min / 0.0 % | **30 min** / 0.0 % |
+| Lines of code | 14,953 | 14,998 |
 
-Where the 66 open issues came from:
+Open issues: **66 → 47**. Where the 66 baseline issues came from:
 
 | Source | Count | Rules |
 |---|---|---|
@@ -129,7 +130,18 @@ Fixed rather than accepted:
   (`#components-reconnect-modal` in `App.razor`, styled in `app.css`); Blazor only toggles CSS classes on it. The CSP
   is now `style-src 'self'` and `connect-src 'self'` (CSP Level 3 'self' covers the same-host WebSocket).
 
-The quality gate did its job here: a change that looked cosmetic exposed a real security setting.
+The quality gate did its job here: a change that looked cosmetic exposed a real security setting. The final
+run reports both S7039 issues as Fixed and 0 vulnerabilities.
+
+### Final gate (new code since `week6-baseline`)
+
+| Condition | Threshold | Result |
+|---|---|---|
+| Coverage | ≥ 70 % | 87.2 % ✔ |
+| Duplicated lines | ≤ 3 % | 0.0 % ✔ |
+| Issues | 0 | 0 ✔ |
+| Blocker / High issues | 0 | 0 / 0 ✔ |
+| Reliability / security / maintainability rating | A | A / A / A ✔ |
 
 ### New-code coverage
 
@@ -141,10 +153,11 @@ fixes: **87.2 %** covered, against the 70 % condition.
 There were no Blocker issues. The only High issues were the two S8949 findings, both fixed (fix 1). No High or
 Blocker issue was accepted.
 
-### Accepted issues (reviewed, not fixed)
+### Remaining issues (reviewed, not fixed)
 
-Nothing is suppressed in code (no `#pragma` or `[SuppressMessage]`). The issues below were reviewed and marked
-**Accepted** in SonarQube with the reason shown, so they stay visible:
+Nothing is suppressed in code (no `#pragma` or `[SuppressMessage]`) and no rule was switched off. The six remaining
+S6964 issues are marked **Accepted** in SonarQube with the reason below (they stay visible in the Accepted filter).
+The Info-level .NET analyzer suggestions stay open as a visible backlog:
 
 | Rule | Where | Reason |
 |---|---|---|
