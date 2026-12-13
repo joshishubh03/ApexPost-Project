@@ -309,7 +309,7 @@ dotnet test ApexPost.Server.slnf
 4. Turn airplane mode off. `SyncCoordinator` uploads automatically, **Pending** drops to 0 and **Sync Status**
    shows the time.
 5. **Stop the API** and save a scan, then press "Sync now" a few times. The retries are logged, the circuit opens,
-   and the banner reads **"Server unavailable ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€¦Ã‚Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã¢â‚¬Â¦ÃƒÂ¢Ã¢â€šÂ¬Ã…â€œ working offline"**. Start the API again: after 20 s the circuit
+   and the banner reads **"Server unavailable Ã¢â‚¬â€œ working offline"**. Start the API again: after 20 s the circuit
    goes half-open, then closed, and the scan syncs.
 
 See [SECURITY.md](SECURITY.md) and [RESILIENCE.md](RESILIENCE.md).
@@ -348,14 +348,14 @@ No secrets are needed: the test JWT signing key is random per run.
 ## Test results
 
 <!-- test-results:start -->
-Last run: 2026-12-12 17:17 UTC on DESKTOP-FB55L35, `scripts/run-tests.ps1`. Full log: [docs/test-results/test-output.txt](docs/test-results/test-output.txt).
+Last run: 2026-11-16 04:15 UTC on DESKTOP-FB55L35, `scripts/run-tests.ps1`. Full log: [docs/test-results/test-output.txt](docs/test-results/test-output.txt).
 
 | Project | Passed | Failed | Skipped | Total | Duration |
 |---|---|---|---|---|---|
-| ApexPost.UnitTests | ? | ? | ? | ? | build or run error, see log |
-| ApexPost.IntegrationTests | 156 | 0 | 0 | 156 | 26 s |
-| ApexPost.Specs | 13 | 0 | 0 | 13 | 2 s |
-| **All** | **169** | **0** | **0** | **169** | |
+| ApexPost.UnitTests | 313 | 0 | 0 | 313 | 3 s |
+| ApexPost.IntegrationTests | 148 | 0 | 0 | 148 | 30 s |
+| ApexPost.Specs | 13 | 0 | 0 | 13 | 3 s |
+| **All** | **474** | **0** | **0** | **474** | |
 <!-- test-results:end -->
 
 ## TDD, BDD and Copilot evidence
@@ -373,6 +373,23 @@ Last run: 2026-12-12 17:17 UTC on DESKTOP-FB55L35, `scripts/run-tests.ps1`. Full
 | Logging and telemetry (A5) | [OBSERVABILITY.md](OBSERVABILITY.md) |
 | Admin panel (Part B) | [ADMIN-PANEL.md](ADMIN-PANEL.md) |
 | SonarQube quality gate (A1) | [QUALITY-REPORT.md](QUALITY-REPORT.md) |
+| SAST findings and Burp testing (A2, A3) | [SECURITY-FINDINGS.md](SECURITY-FINDINGS.md) |
+| Debugging investigations (A4) | [DEBUGGING-LOG.md](DEBUGGING-LOG.md) |
+| Mobile (courier app) security | [MOBILE-SECURITY.md](MOBILE-SECURITY.md) |
+| Screenshots | [docs/week6/](docs/week6/) |
+
+Two demo branches are pushed but **never merged**: `week6-vuln-demo` (one labelled SQL injection, hard-coded
+secret, insecure storage and XSS example, then the fixes) and `week6-debug-demo` (the memory leak analysed in
+DEBUGGING-LOG.md, then the fix).
+
+## Security scans
+
+```powershell
+./scripts/security-scan.ps1 -Label main -OutFolder ..\security-scan   # NuGet advisories, .NET security analyzers, gitleaks (Docker)
+$s = Read-Host "Sonar token" -AsSecureString
+$env:SONAR_TOKEN = [System.Net.NetworkCredential]::new('', $s).Password
+./scripts/sonar-analyze.ps1 -Version local                            # SonarQube at http://localhost:9000
+```
 
 ## Run the admin panel
 
