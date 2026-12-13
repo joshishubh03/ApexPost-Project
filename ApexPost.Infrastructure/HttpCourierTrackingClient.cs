@@ -34,10 +34,7 @@ public sealed class HttpCourierTrackingClient : ICourierTrackingClient
         }
         ArgumentException.ThrowIfNullOrWhiteSpace(trackingPath);
         ArgumentException.ThrowIfNullOrWhiteSpace(apiKey);
-        if (maximumConcurrency < 1)
-        {
-            throw new ArgumentOutOfRangeException(nameof(maximumConcurrency));
-        }
+        ArgumentOutOfRangeException.ThrowIfLessThan(maximumConcurrency, 1);
 
         this.httpClient = httpClient;
         this.httpClient.BaseAddress = EnsureTrailingSlash(uri);
@@ -126,7 +123,7 @@ public sealed class HttpCourierTrackingClient : ICourierTrackingClient
     }
 
     private static Uri EnsureTrailingSlash(Uri uri) =>
-        uri.AbsoluteUri.EndsWith("/", StringComparison.Ordinal) ? uri : new Uri(uri.AbsoluteUri + "/");
+        uri.AbsoluteUri.EndsWith('/') ? uri : new Uri(uri.AbsoluteUri + "/");
 
     private static JsonSerializerOptions CreateJsonOptions()
     {

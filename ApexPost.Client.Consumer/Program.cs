@@ -1,6 +1,6 @@
-using System.Net.Http.Headers;
 using System.Net.Http.Json;
 using ApexPost.Client;
+using ApexPost.Client.Consumer;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 
@@ -104,15 +104,3 @@ catch (ApexPostApiException exception) when (exception.StatusCode == 404)
 // Partial-class extension (no generated code edited): null instead of an exception.
 var missing = await ((ApexPostApiClient)api).TryGetShipmentAsync("APX-00000001");
 log.LogInformation("TryGetShipmentAsync for an unknown tracking number returned {Result}", missing is null ? "null" : "a shipment");
-
-/// <summary>Attaches the bearer token to every request (never logged).</summary>
-internal sealed class BearerTokenHandler(string token) : DelegatingHandler
-{
-    protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
-    {
-        request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
-        return base.SendAsync(request, cancellationToken);
-    }
-}
-
-internal sealed record DevToken(string AccessToken, DateTimeOffset ExpiresAtUtc);

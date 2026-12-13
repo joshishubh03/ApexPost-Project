@@ -67,7 +67,10 @@ public static class AuthEndpoints
 
         var lifetime = TimeSpan.FromMinutes(configuration.GetValue("Auth:AccessTokenMinutes", 30));
         var token = issuer.Issue(user.Roles, user.CourierId, lifetime, subject: user.UserName);
-        logger.LogInformation("Issued an access token for {UserName} valid until {ExpiresAtUtc}", user.UserName, token.ExpiresAtUtc);
+        if (logger.IsEnabled(LogLevel.Information))
+        {
+            logger.LogInformation("Issued an access token for {UserName} valid until {ExpiresAtUtc}", user.UserName, token.ExpiresAtUtc);
+        }
 
         return TypedResults.Ok(new TokenResponse(token.AccessToken, token.TokenType, token.ExpiresAtUtc, user.UserName, user.Roles));
     }

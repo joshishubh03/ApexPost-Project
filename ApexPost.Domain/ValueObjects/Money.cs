@@ -16,8 +16,7 @@ public readonly record struct Money
 
     public Money Multiply(decimal multiplier)
     {
-        if (multiplier < 0)
-            throw new ArgumentOutOfRangeException(nameof(multiplier));
+        ArgumentOutOfRangeException.ThrowIfNegative(multiplier);
         return new Money((Amount * multiplier).ToCurrencyAmount());
     }
 

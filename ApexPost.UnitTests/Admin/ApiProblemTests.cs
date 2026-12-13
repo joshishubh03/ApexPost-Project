@@ -19,7 +19,7 @@ public sealed class ApiProblemTests
 
         Assert.Equal(400, problem.StatusCode);
         Assert.Equal("One or more validation errors occurred.", problem.Title);
-        Assert.Equal(new[] { "Weight must be between 0.1 and 70 kg." }, problem.FieldErrors["WeightKg"]);
+        Assert.Equal("Weight must be between 0.1 and 70 kg.", Assert.Single(problem.FieldErrors["WeightKg"]));
         Assert.Equal(2, problem.FieldErrors["trackingNumber"].Length);
         Assert.NotNull(problem.TraceId);
         Assert.Contains("4bf92f3577b34da6a3ce929d0e0e4736", problem.TraceId, StringComparison.Ordinal);

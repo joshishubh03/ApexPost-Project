@@ -19,7 +19,7 @@ public sealed class PartnerApiKeyMiddleware(RequestDelegate next, IConfiguration
             if (partnerKeyHashes.Count == 0)
             {
                 context.Response.StatusCode = StatusCodes.Status500InternalServerError;
-                await context.Response.WriteAsJsonAsync(new { error = "Partner API is not configured." });
+                await context.Response.WriteAsJsonAsync(new { error = "Partner API is not configured." }, context.RequestAborted);
                 return;
             }
 

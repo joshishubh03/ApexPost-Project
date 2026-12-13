@@ -109,6 +109,27 @@ public sealed class SqlServerWebTests(SqlServerTestDatabase database)
         Assert.Equal(HttpStatusCode.Forbidden, response.StatusCode);
     }
 
+    [Theory]
+    [InlineData("/CounterTransactions/Reverse", "/CounterTransactions")]
+    [InlineData("/MoneyOrders/Refund", "/MoneyOrders")]
+    public async Task A_manager_post_without_the_record_id_is_rejected_by_model_validation(string action, string redirectPath)
+    {
+        // Week 6 A1 (S6964): before the ids became Guid?, this form bound Guid.Empty and reached the service.
+        var data = await TestData.LoadAsync(database);
+        await using var factory = new SqlServerWebFactory(database.ConnectionString);
+        using var manager = factory.CreateStaffClient(StaffRole.BranchManager, data.ManagerId, data.BranchId);
+        var token = await GetAntiforgeryTokenAsync(manager, $"/CounterTransactions?branchId={data.BranchId}");
+
+        using var response = await manager.PostAsync(action, new FormUrlEncodedContent(new Dictionary<string, string>
+        {
+            ["__RequestVerificationToken"] = token,
+            ["Reason"] = "Form posted without the id"
+        }));
+
+        Assert.Equal(HttpStatusCode.Redirect, response.StatusCode);
+        Assert.StartsWith(redirectPath, response.Headers.Location?.OriginalString, StringComparison.OrdinalIgnoreCase);
+    }
+
     [Fact]
     public async Task Daily_sales_report_returns_the_same_totals_as_the_stored_procedure()
     {

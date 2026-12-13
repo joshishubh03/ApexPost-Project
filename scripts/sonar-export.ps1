@@ -32,12 +32,16 @@ function Save([string] $Name, [string] $Path) {
 $metrics = "alert_status,bugs,vulnerabilities,security_hotspots,code_smells,coverage,line_coverage,duplicated_lines_density," +
            "sqale_index,sqale_debt_ratio,ncloc,reliability_rating,security_rating,sqale_rating," +
            "software_quality_blocker_issues,software_quality_high_issues,software_quality_maintainability_issues," +
-           "software_quality_reliability_issues,software_quality_security_issues"
+           "software_quality_reliability_issues,software_quality_security_issues,cognitive_complexity,complexity"
 Save "measures" "measures/component?component=$ProjectKey&metricKeys=$metrics" | Out-Null
 Save "gate" "qualitygates/project_status?projectKey=$ProjectKey" | Out-Null
 Save "gate-definition" "qualitygates/get_by_project?project=$ProjectKey" | Out-Null
 Save "server" "server/version" | Out-Null
 Save "hotspots" "hotspots/search?project=$ProjectKey&ps=500" | Out-Null
+# The 15 files with the highest cognitive complexity, and whether rule S3776 is active (and its threshold) in the profile.
+Save "complexity" ("measures/component_tree?component=$ProjectKey&qualifiers=FIL&metricKeys=cognitive_complexity,complexity" +
+                   "&s=metric&metricSort=cognitive_complexity&metricSortFilter=withMeasuresOnly&asc=false&ps=15") | Out-Null
+Save "rule-s3776" "rules/show?key=csharpsquid:S3776&actives=true" | Out-Null
 
 $all = @(); $page = 1
 do {

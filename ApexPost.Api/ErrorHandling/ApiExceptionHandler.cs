@@ -35,7 +35,7 @@ public sealed class ApiExceptionHandler(
         {
             logger.LogError(exception, "Unhandled exception for {Method} {Path}", httpContext.Request.Method, httpContext.Request.Path);
         }
-        else
+        else if (logger.IsEnabled(LogLevel.Information))
         {
             logger.LogInformation("{Status} for {Method} {Path}: {Title}", status, httpContext.Request.Method, httpContext.Request.Path, title);
         }

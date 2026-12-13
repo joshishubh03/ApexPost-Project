@@ -22,59 +22,115 @@ $env:SONAR_TOKEN = "<token>"                       # this window only, never in 
 | Excluded from coverage only | the test projects themselves, the console demo apps (Harness, Client.Consumer) and `Program.cs` composition roots |
 | New code | "Previous version": each run gets `-Version`, so after the baseline everything changed by the fixes is new code |
 
-## 2. Baseline (before any fix)
+## 2. Baseline and result
 
-*(numbers from `sonar-baseline-measures.json`; screenshot `docs/week6/a1-sonar-baseline.png`)*
+Baseline: SonarQube 26.11.0.134175, analysis `week6-baseline` on branch `week6-security-admin` (before any fix).
+Numbers from `sonar-baseline-measures.json`; screenshot `docs/week6/a1-sonar-baseline.png`. The "after" column is
+filled from `sonar-after-measures.json` once the `week6-after` analysis has run.
 
 | Measure | Baseline | After fixes |
 |---|---|---|
-| Quality gate | | |
-| Bugs (reliability issues) | | |
-| Vulnerabilities (security issues) | | |
-| Security hotspots (to review) | | |
-| Code smells (maintainability issues) | | |
-| Coverage | | |
-| Duplications | | |
-| Technical debt | | |
-| Debt ratio | | |
-| Lines of code | | |
+| Quality gate | **Failed** (new-code coverage 26.3 % < 70 %, 5 new issues > 0) | |
+| Bugs (reliability issues) | 4 (2 High: S8949, 2 Medium: S3903) | |
+| Reliability rating | C | |
+| Vulnerabilities (security issues) | 0 (security rating A) | |
+| Security hotspots (to review) | 0 | |
+| Code smells (maintainability issues) | 62 (maintainability rating A) | |
+| High / Blocker issues | 2 / 0 | |
+| Coverage (line coverage) | 70.6 % (74.7 %) | |
+| Duplications | 0.7 % | |
+| Technical debt / debt ratio | 40 min / 0.0 % | |
+| Lines of code | 14,953 | |
+
+Where the 66 open issues came from:
+
+| Source | Count | Rules |
+|---|---|---|
+| SonarQube C# rules (`csharpsquid`) | 12 | S6964 ×8, S8949 ×2, S3903 ×2 |
+| .NET analyzers imported by the scanner (`external_roslyn`, severity Info) | 54 | CA1873 ×18, CA1859 ×7, ASP0015 ×6, CA1861 ×4, CA1068 ×4, CA1512 ×3, SYSLIB1045, CA1822, CA1869, CS9236 ×2 each, CA1828, CA1865, ASP0025, ASP0027 |
+
+Why the baseline gate failed: every condition looks at **new code**, and at the baseline the new-code window was
+the Week 6 work done since the first trial analysis. Its five new issues were in Week 6 files (ASP0015 ×3 in the
+admin security-headers middleware, CA1873 in the sign-in endpoint, CA1861 in a test); all five are fixed below.
+The coverage figure for that window is explained in section 4.
 
 ## 3. Quality gate: "ApexPost Gate"
 
 Created by `scripts/sonar-quality-gate.ps1` and assigned to the project (screenshot `docs/week6/a1-quality-gate.png`).
 All conditions apply to **new code**, so the gate stops things getting worse without failing on old code that was
-written before the gate existed.
+written before the gate existed. The exported definition is in `sonar-baseline-gate.json`.
 
-| Condition | Threshold | Why |
+| Condition (new code) | Threshold | Why |
 |---|---|---|
-| Coverage on new code | ≥ 70 % | Matches the Week 5 risk-based strategy: new code arrives with tests; 70 % leaves room for composition code that is covered by integration tests rather than unit tests |
-| New Blocker / High (Critical) issues | 0 | A new bug or vulnerability of that severity must be fixed, never merged |
-| Security hotspots reviewed on new code | 100 % | Every hotspot gets a human decision (safe / fixed) before merge |
-| Reliability, security, maintainability rating on new code | A | Same bar as the issue counts, expressed as ratings |
-| Duplicated lines on new code | ≤ 3 % | Catches copy-paste between the API, Web and Admin hosts |
+| Coverage | ≥ 70 % | Matches the Week 5 risk-based strategy: new code arrives with tests; 70 % leaves room for composition code that is covered by integration tests rather than unit tests |
+| Issues | 0 | Nothing new is merged with an open finding: it is fixed, or reviewed and marked Accepted with a reason |
+| Blocker / High issues | 0 | A new bug or vulnerability of that severity must be fixed, never merged |
+| Security hotspots reviewed | 100 % | Every hotspot gets a human decision (safe / fixed) before merge |
+| Reliability, security, maintainability rating | A | Same bar as the issue counts, expressed as ratings |
+| Duplicated lines | ≤ 3 % | Catches copy-paste between the API, Web and Admin hosts |
 
 ## 4. Fixes
 
-*(filled in from the baseline issue list)*
+Every fix is in one commit ("Week 6 A1: fix SonarQube findings and refactor counter validation"); unit,
+integration and BDD suites stay green.
 
-| # | Rule | File | Kind | Fix | Commit |
+| # | Rule | Where | Kind | Fix | Test |
 |---|---|---|---|---|---|
-| 1 | | | Code smell | | |
-| 2 | | | Code smell | | |
-| 3 | | | Code smell | | |
-| 4 | S3776 cognitive complexity | | Refactor below 15 | | |
+| 1 | S8949 (High) ×2 | `Web/Middleware/MaintenanceModeMiddleware.cs`, `PartnerApiKeyMiddleware.cs` | Bug | `WriteAsJsonAsync(..., context.RequestAborted)`: a client that disconnects no longer leaves the write running | `Maintenance_mode_keeps_health_available_and_returns_503_elsewhere` (the partner branch only runs when no key is configured) |
+| 2 | S3903 ×2 | `Client.Consumer/Program.cs` | Bug | `BearerTokenHandler` and `DevToken` moved out of the global namespace into `ApexPost.Client.Consumer` (own files) | console demo builds and runs |
+| 3 | S6964 ×2 | `Web/Models/RefundMoneyOrderInputModel.cs`, `ReverseCounterTransactionInputModel.cs` | Code smell (real under-posting) | Ids are now `Guid?` with `[Required]`. Before, `[Required]` on a `Guid` could never fail, so a form without the id bound `Guid.Empty` and reached the service | `UnderPostingTests` (failed before, pass now), `SqlServerWebTests.A_manager_post_without_the_record_id_is_rejected_by_model_validation` |
+| 4 | ASP0015 ×6 | Admin and Web security-headers middleware | Code smell | Typed `IHeaderDictionary` properties (`ContentSecurityPolicy`, `XContentTypeOptions`, `XFrameOptions`) instead of string keys: no typo can silently drop a header | `Security_headers_are_added_to_mvc_responses` |
+| 5 | CA1512 ×3 | `Money.Multiply`, `HttpCourierTrackingClient`, `SimulatedCourierTrackingClient` | Code smell | `ArgumentOutOfRangeException.ThrowIfNegative` / `ThrowIfLessThan` | `ValueObjectTests`, `HttpCourierTrackingClientTests`, `CourierTrackingClientTests` |
+| 6 | CA1865 | `HttpCourierTrackingClient.EnsureTrailingSlash` | Code smell | `EndsWith('/')` | `HttpCourierTrackingClientTests` |
+| 7 | CA1873 ×2 | `Api/Security/AuthEndpoints.cs`, `Api/ErrorHandling/ApiExceptionHandler.cs` | Code smell | Information logs guarded by `logger.IsEnabled(LogLevel.Information)` | `AuthApiTests`, `ScansApiTests` (404 problem details) |
+| 8 | CA1861 | `UnitTests/Admin/ApiProblemTests.cs` | Code smell | `Assert.Single` instead of a new array on every call | itself |
+| 9 | **Cognitive complexity (S3776)** | `Web/Models/CreateCounterTransactionInputModel.Validate` | Refactor | See below | `CreateCounterTransactionInputModelTests` (11 cases) |
+
+### The cognitive-complexity refactor
+
+`CreateCounterTransactionInputModel.Validate` was one 85-line iterator that checked the money order, the shipping
+service, the parcel and the dimensions in a single flat list of 14 `if` statements mixing `&&` and `||`, plus a
+`foreach` with a nested `if`. Counting it the way SonarQube does (+1 per `if`/`else if`/`foreach`, +1 per change of
+boolean operator in a condition, +1 extra per level of nesting) gives about 37, more than twice the limit of 15
+used by rule S3776.
+
+It is now four rule groups joined with `Concat`: quantities, money order, shipping service (split into "a service
+is selected" and "no service is selected", which removed the repeated `ShippingRateId is not null &&` from every
+condition) and parcel dimensions, with small named predicates such as `HasAnyParcelDimension()` and
+`IsPositiveWithTwoDecimals()`. The largest method now scores 10. Messages, member names and the order of results
+are unchanged; the 11 characterisation tests in `CreateCounterTransactionInputModelTests` pin that.
+
+Per-file values before and after are in `sonar-*-complexity.json` (screenshot `docs/week6/a1-cognitive-complexity.png`).
+
+### New-code coverage
+
+*(to fill in from the `week6-after` gate: the after run's new-code window is only the lines changed by these fixes)*
 
 ### Critical / Blocker issues
 
-| Rule | File | Decision | Reason |
-|---|---|---|---|
+There were no Blocker issues. The only High issues were the two S8949 findings, both fixed (fix 1). No High or
+Blocker issue was accepted.
 
-### Suppressed rules
+### Accepted issues (reviewed, not fixed)
 
-| Rule | Where | Why |
+Nothing is suppressed in code (no `#pragma` or `[SuppressMessage]`). The issues below were reviewed and marked
+**Accepted** in SonarQube with the reason shown, so they stay visible:
+
+| Rule | Where | Reason |
 |---|---|---|
+| S6964 | `LoginInputModel.RememberMe`, `ReverseCounterTransactionInputModel.IsRefund`, `OperationsReportQuery.Threshold` | `false` / `10` is the intended value when the field is absent: an unticked checkbox posts nothing, the Void button posts `IsRefund=false`, and the report threshold has an initialiser and a `[Range]` |
+| S6964 | `UpdateStaffInputModel.Id` | The model's own `Validate` already rejects `Guid.Empty` ("Select a staff account to update.") |
+| S6964 | `CreateTerminalInputModel.BranchId`, `StockAdjustmentInputModel.ProductId` | An empty id is rejected by the service ("Select an existing branch for this terminal." / "Select an active catalogue product."). Same `Guid?` change as fix 3 is planned |
+| CA1873 ×16 | Courier.Core, Courier.Offline, Client.Consumer, older Api code | These Information/Warning logs are enabled in every environment, so a guard would never skip the call. Moving to `[LoggerMessage]` source-generated logging is the planned clean-up |
+| CA1068 ×4 | `MoneyOrderService` | Changing the parameter order of a public service method touches every caller and test; planned with the next API change |
+| CA1859, CA1861, CA1869, SYSLIB1045, CA1822, CA1828, CS9236, ASP0025, ASP0027 | mostly tests and composition code | Info-level performance or style suggestions with no behaviour impact; kept on the backlog |
 
 ## 5. Screenshots (`docs/week6/`)
 
-`a1-sonar-baseline.png`, `a1-quality-gate.png`, `a1-issues-before.png`, `a1-cognitive-complexity.png`,
-`a1-sonar-after.png`.
+| File | Shows |
+|---|---|
+| `a1-sonar-baseline.png` | Project overview after `week6-baseline` (gate failed, reliability C) |
+| `a1-quality-gate.png` | Quality Gates → "ApexPost Gate" conditions |
+| `a1-issues-before.png` | Issues tab, baseline, filtered on Bugs or High severity |
+| `a1-cognitive-complexity.png` | Measures → Complexity → Cognitive Complexity, `CreateCounterTransactionInputModel.cs` before/after |
+| `a1-sonar-after.png` | Project overview after `week6-after` (gate result, reliability rating) |
