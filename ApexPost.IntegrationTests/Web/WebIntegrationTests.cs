@@ -420,6 +420,44 @@ public sealed class WebIntegrationTests(SqlServerTestDatabase database)
         return WebUtility.HtmlDecode(match.Groups[1].Value);
     }
 
+    [Theory]
+    [InlineData("' OR 1=1--")]
+    [InlineData("%' UNION SELECT name FROM sys.tables--")]
+    public async Task Catalog_search_treats_sql_injection_text_as_plain_search_text(string query)
+    {
+        // Week 6 A3 (B-12): the search text never reaches SQL; it filters the cached catalogue in memory.
+        using var factory = new ApexPostWebFactory(database.ConnectionString);
+        using var client = CreateSecureClient(factory, allowAutoRedirect: false);
+        client.DefaultRequestHeaders.Add("X-Test-Role", nameof(StaffRole.CounterClerk));
+
+        using var injected = await client.GetAsync($"/Catalog/Index?query={Uri.EscapeDataString(query)}");
+        using var noMatch = await client.GetAsync("/Catalog/Index?query=no-such-product-w6");
+        var injectedHtml = await injected.Content.ReadAsStringAsync();
+        var noMatchHtml = await noMatch.Content.ReadAsStringAsync();
+
+        Assert.Equal(HttpStatusCode.OK, injected.StatusCode);
+        Assert.Equal(CountTableRows(noMatchHtml), CountTableRows(injectedHtml));
+        Assert.DoesNotContain("SqlException", injectedHtml, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task Catalog_search_text_is_html_encoded_when_echoed_back()
+    {
+        // Week 6 A3 (B-13c): reflected search text must come back as text, never as markup.
+        using var factory = new ApexPostWebFactory(database.ConnectionString);
+        using var client = CreateSecureClient(factory, allowAutoRedirect: false);
+        client.DefaultRequestHeaders.Add("X-Test-Role", nameof(StaffRole.CounterClerk));
+
+        using var response = await client.GetAsync($"/Catalog/Index?query={Uri.EscapeDataString("<script>alert(1)</script>")}");
+        var html = await response.Content.ReadAsStringAsync();
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.DoesNotContain("<script>alert(1)</script>", html, StringComparison.Ordinal);
+        Assert.Contains("&lt;script&gt;alert(1)&lt;/script&gt;", html, StringComparison.Ordinal);
+    }
+
+    private static int CountTableRows(string html) => Regex.Matches(html, "<tr[ >]").Count;
+
     private static HttpClient CreateSecureClient(ApexPostWebFactory factory, bool allowAutoRedirect = true, TestData? data = null)
     {
         var client = factory.CreateClient(new WebApplicationFactoryClientOptions

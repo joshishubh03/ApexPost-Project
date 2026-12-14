@@ -60,27 +60,32 @@ page shows only small numbers.
 **Hypothesis.** The page makes several API calls; if they run one after another, the page waits for the sum of
 their round trips (an N+1-style pattern over HTTP).
 
-**Tools.** Visual Studio **Performance Profiler** (Debug > Performance Profiler) on `ApexPost.Api` with the
-**Database** tool (every SQL command with its start time and duration), and on `ApexPost.Admin` with the
-**.NET Async** tool (every awaited call with start and end time). The Aspire dashboard (A5) showed the same calls as
-separate `GET /api/v2/shipments` traces.
+**Tools.** Visual Studio **Performance Profiler** (Debug > Performance Profiler) with the **.NET Async** tool on
+`ApexPost.Admin`, and the API's own structured request log from A5 (Serilog writes every request with its completion
+time and `Elapsed`, so the start time of each of the six calls can be worked out and compared).
 
-**Evidence.** (`a4-2-database-before.png`, `a4-2-async-before.png`, `a4-2-after.png`)
+**Evidence.** (`a4-2-async-before.png`, `a4-2-after.png`; API log `ApexPost.Api/logs/apexpost-api-20261214.log`)
 
-- One dashboard load = **6** `GET /api/v2/shipments?page=1&pageSize=1&status=...` requests and **12** SQL commands
-  (a `COUNT` and a `SELECT TOP` per status).
-- In the .NET Async view the six `ListShipmentsAsync` calls are back to back: each one starts only after the
-  previous one has finished; total about `<n>` ms.
+- One dashboard load = **6** `GET /api/v2/shipments` requests (one per status, page size 1), each running a `COUNT`
+  and a `SELECT TOP` in SQL Server.
 - The code: `Home.razor` looped over `Enum.GetValues<CourierShipmentStatus>()` and `await`ed each call inside the
   `foreach`.
+- Measured from the request log, same machine, same data, three dashboard loads each:
+
+| Dashboard load | Old code (17:30) | Fixed code (17:36) |
+|---|---|---|
+| Six requests overlapping | **0 of 6** (each starts after the previous one ended) | **5 of 6** |
+| First load (cold: JIT, connection pool) | 1,184 ms | 917 ms |
+| Warm loads, first request start to last request end | **64 ms, 65 ms** | **26 ms, 15 ms, 16 ms** |
 
 **Root cause.** Six independent requests were awaited sequentially, so the page latency was the sum of six API
 round trips (each with two SQL queries) instead of the slowest one.
 
 **Fix.** Commit "Week 6 A4: fetch dashboard status counts concurrently": `ShipmentStatusCounter.CountAllAsync`
-starts all counts and awaits them with `Task.WhenAll`; `Home.razor` uses it. After the fix the six calls overlap in
-the .NET Async view and the dashboard load drops to about `<n>` ms. (The number of calls is unchanged; a single
-`GET /shipments/summary` endpoint would remove them, but it needs a contract change, so it is logged as a follow-up.)
+starts all counts and awaits them with `Task.WhenAll`; `Home.razor` uses it. Warm dashboard loads went from about
+65 ms to about 16–26 ms (roughly 3× faster) on localhost; across a real network each saved round trip is worth much
+more. The number of calls is unchanged; a single `GET /shipments/summary` endpoint would remove five of them, but it
+needs a contract change, so it is logged as a follow-up.
 
 **Regression test.** `ShipmentStatusCounterTests.Every_count_is_requested_before_any_of_them_completes`: all count
 requests must have started before the first one is allowed to finish. The old `foreach` version would have started
@@ -98,38 +103,53 @@ audit cache for uploaded scan batches, held in a `static` dictionary that nothin
 
 **Hypothesis.** Something reachable from a GC root (a static field or a long-lived singleton) keeps every batch alive.
 
-**Tools.** `dotnet-dump` (installed with `dotnet tool install --global dotnet-dump`):
+**Tools.** `dotnet-dump` and `dotnet-gcdump` (both installed as global tools):
 
 ```powershell
 git switch week6-debug-demo
 dotnet run --project ApexPost.Api --launch-profile https
 # second window: 3,000 fake batches
-1..3000 | ForEach-Object { Invoke-RestMethod -Method Post "https://localhost:7301/debug/scan-batches?scans=25" } | Select-Object -Last 1
-dotnet-dump ps                                                    # find the ApexPost.Api process id
-dotnet-dump collect -p <pid> -o E:\Dumps\apexpost-api-leak.dmp    # outside the repository
+1..3000 | ForEach-Object { curl.exe -s -k -o NUL -X POST "https://localhost:7301/debug/scan-batches?scans=25" }
+dotnet-dump collect -p <pid> -o E:\Dumps\apexpost-api-leak.dmp      # outside the repository
 dotnet-dump analyze E:\Dumps\apexpost-api-leak.dmp
 > dumpheap -stat
-> dumpheap -type ApexPost.Api.DebugDemo.ScanBatchRecord -short
+> dumpheap -mt <MethodTable of ScanBatchRecord> -short
 > gcroot <address of one ScanBatchRecord>
-> exit
+> name2ee *!ApexPost.Api.DebugDemo.ScanBatchAuditCache
+dotnet-gcdump collect -p <pid> -o E:\Dumps\apexpost-api-leak.gcdump   # forces a full GC: live objects only
+dotnet-gcdump report E:\Dumps\apexpost-api-leak.gcdump
 ```
 
 **Evidence.** (`a4-3-task-manager.png`, `a4-3-dumpheap-stat.png`, `a4-3-gcroot.png`)
 
-- `dumpheap -stat`: `System.Byte[]` at the bottom of the list (largest total size) with about `<n>` MB, and
-  `ApexPost.Api.DebugDemo.ScanBatchRecord` with `<n>` instances, one per request.
-- `gcroot` on a `ScanBatchRecord`: the chain starts at a **static** handle and goes through
-  `ConcurrentDictionary<Guid, ScanBatchRecord>` (the static `Batches` field of `ScanBatchAuditCache`) to the record:
-  nothing ever releases it.
+- Task Manager / `WorkingSet64`: **139 MB before, 388 MB after** the 3,000 requests, and it did not come down.
+- `dumpheap -stat` (whole heap, 277 MB): the largest type is **`System.Byte[]`, 4,292 objects, 198.9 MB**; next to it
+  **3,000 `ScanBatchRecord`** and 5,672 `ConcurrentDictionary<Guid, ScanBatchRecord>+Node`, one record per request.
+- `dotnet-gcdump report` (taken after a forced full GC, so only objects that are still reachable): GC heap
+  **210 MB**, with **all 3,000 `ScanBatchRecord`**, 3,005 large `Byte[]` and one
+  `VolatileNode<Guid, ScanBatchRecord>[]` (the dictionary's bucket array) still alive. So the records are not garbage
+  waiting to be collected: something keeps every one of them reachable.
+- `gcroot` on a record reported *"Found 0 unique roots"*, and `dumpheap -live` missed the records too, although the
+  GC itself (gcdump) keeps them. The most likely reason is that this SOS version does not treat the storage the .NET 10
+  runtime uses for **static fields** as a root. So the root was confirmed from the other side: `name2ee` finds
+  `ApexPost.Api.DebugDemo.ScanBatchAuditCache` in `ApexPost.Api.dll`, and the only reference to that dictionary type
+  is its `static readonly ConcurrentDictionary<Guid, ScanBatchRecord> Batches` field. A static field is a GC root for
+  the lifetime of the process, which matches what gcdump shows.
 
 **Root cause.** The cache was a `static` collection with no eviction: an unbounded cache rooted for the lifetime of
-the process.
+the process. Each request added a record holding a 64 KB payload, and nothing ever removed it.
 
-**Fix.** Second commit on `week6-debug-demo`: the cache is an instance field of the singleton, bounded to
-`Capacity` (500) batches; the oldest batch is dropped when a new one arrives. Re-test: the same 3,000 requests keep
-memory flat, and a second dump shows at most 500 `ScanBatchRecord` instances (`a4-3-after.png`).
+**Fix.** Second commit on `week6-debug-demo`: the cache is an instance field of the singleton (no static root),
+bounded to `Capacity` (500) batches; the oldest batch is dropped when a new one arrives. Re-test with the same
+3,000 requests (`a4-3-after.png`): `dotnet-gcdump report` shows **exactly 500 `ScanBatchRecord`** and 507 large
+`Byte[]` alive, GC heap **46 MB instead of 210 MB**; the process grew only from 139 MB to 217 MB (garbage the GC can
+reclaim, instead of a permanent leak).
 
 **Regression test.** `ScanBatchAuditCacheTests` (on `week6-debug-demo`): after `3 × Capacity` batches the cache holds
 exactly `Capacity`, and a new cache instance starts empty (no static state).
 
-**Clean-up.** The dump file was deleted after the analysis; only screenshots and command output are kept.
+**What I learned about the tools.** `dumpheap -stat` on a full dump counts garbage as well as live objects, so a
+before/after comparison should use a GC-forcing snapshot (`dotnet-gcdump`) or `-live`; and when `gcroot` finds nothing
+for objects the GC clearly keeps, check static fields first.
+
+**Clean-up.** The `.dmp` and `.gcdump` files were deleted after the analysis; only screenshots and command output are kept.
