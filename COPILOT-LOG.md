@@ -396,7 +396,7 @@ powershell -ExecutionPolicy Bypass -File scripts/prove-tests-fail.ps1 `
 | Run | Result |
 |---|---|
 | Real code | `Passed!  - Failed:     0, Passed:    11, Skipped:     0, Total:    11, Duration: 254 ms - ApexPost.UnitTests.dll (net10.0)` |
-| Page size 51 allowed (bug) | `pageSize: 51, parameter: "PageSize") [FAIL]`<br>`+ CategoryInfo          : NotSpecified: ([xUnit.net 00:0...geSize") [FAIL]:String) [], RemoteException`<br>`Failed!  - Failed:     1, Passed:    10, Skipped:     0, Total:    11, Duration: 242 ms - ApexPost.UnitTests.dll (net10.0)` |
+| Page size 51 allowed (bug) | `Failed!  - Failed:     1, Passed:    10, Skipped:     0, Total:    11` - the failing test is `ListAsync_PageOrPageSizeOutOfRange_ThrowsAndNeverQueries(page: 1, pageSize: 51, parameter: "PageSize")` |
 | Restored | `Passed!  - Failed:     0, Passed:    11, Skipped:     0, Total:    11, Duration: 254 ms - ApexPost.UnitTests.dll (net10.0)` |
 
 Full output: `docs/test-results/mutation-page-size.txt`.

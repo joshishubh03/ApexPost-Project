@@ -172,9 +172,9 @@ public sealed class CounterTransactionsController(
             return Forbid();
         }
 
-        if (!ModelState.IsValid)
+        if (!ModelState.IsValid || input.TransactionId is not { } transactionId)
         {
-            TempData["ErrorMessage"] = "Enter a reason between 3 and 250 characters.";
+            TempData["ErrorMessage"] = "Select a transaction and enter a reason between 3 and 250 characters.";
             return RedirectToAction(nameof(Index), new { branchId });
         }
 
@@ -182,7 +182,7 @@ public sealed class CounterTransactionsController(
         {
             var transaction = await transactionService.ReverseAsync(
                 branchId,
-                input.TransactionId,
+                transactionId,
                 managerId,
                 input.IsRefund,
                 input.Reason,

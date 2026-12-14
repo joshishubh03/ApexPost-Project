@@ -16,8 +16,12 @@ using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.EntityFrameworkCore;
 using ApexPost.Application.Validation;
 using ApexPost.Infrastructure.Persistence;
+using ApexPost.Observability;
 
 var builder = WebApplication.CreateBuilder(args);
+
+// Week 6 A5: Serilog structured logging and OpenTelemetry, shared with the API (see OBSERVABILITY.md).
+builder.AddApexPostObservability("ApexPost.Web");
 var forwardedHeadersConfiguration = builder.Configuration.GetSection("Security:ForwardedHeaders");
 var knownProxyAddresses = forwardedHeadersConfiguration.GetSection("KnownProxies").Get<string[]>() ?? [];
 
@@ -90,6 +94,13 @@ builder.Services.AddControllersWithViews(options =>
     options.Filters.Add(new ServiceFilterAttribute(typeof(RequestTimingActionFilter)));
     options.Filters.Add(new ServiceFilterAttribute(typeof(MvcAuditActionFilter)));
     options.Filters.Add(new ServiceFilterAttribute(typeof(ModelValidationActionFilter)));
+});
+
+// Week 6 A3 (SECURITY-FINDINGS.md, B-16): the antiforgery cookie was issued without the Secure flag.
+builder.Services.AddAntiforgery(options =>
+{
+    options.Cookie.SecurePolicy = CookieSecurePolicy.Always;
+    options.Cookie.HttpOnly = true;
 });
 
 builder.Services.AddScoped<RequestTimingActionFilter>();
@@ -228,8 +239,8 @@ await using (var startupScope = app.Services.CreateAsyncScope())
 }
 
 app.UseForwardedHeaders();
-app.UseMiddleware<CorrelationIdMiddleware>();
-app.UseMiddleware<RequestLoggingMiddleware>();
+app.UseMiddleware<ApexPost.Web.Middleware.CorrelationIdMiddleware>();
+app.UseApexPostRequestLogging();
 app.UseExceptionHandler();
 
 if (!app.Environment.IsDevelopment())
@@ -248,6 +259,7 @@ app.UseMiddleware<EndpointIpRestrictionMiddleware>();
 app.UseMiddleware<PartnerApiKeyMiddleware>();
 app.UseRateLimiter();
 app.UseAuthentication();
+app.UseMiddleware<UserLogContextMiddleware>();
 app.UseAuthorization();
 app.MapGet("/health", () => Results.Ok(new { status = "ok" })).AllowAnonymous();
 app.MapStaticAssets();

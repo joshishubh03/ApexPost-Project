@@ -1,9 +1,13 @@
 using System.Diagnostics;
 using System.Text.Json.Serialization;
+using System.Threading.RateLimiting;
+using Microsoft.AspNetCore.RateLimiting;
 using ApexPost.Api.ErrorHandling;
 using ApexPost.Api.OpenApi;
 using ApexPost.Api.Routing;
 using ApexPost.Api.Security;
+using ApexPost.Application.Diagnostics;
+using ApexPost.Observability;
 using Asp.Versioning;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.Tokens;
@@ -13,7 +17,20 @@ using ApexPost.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
 
 // Week 4 ApexPost.Api - minimal hosting (no Startup.cs). Reuses the Week 3 SQL Server / EF Core composition.
+
+// Week 6 B1 helper: dotnet run --project ApexPost.Api -- hash-password "<password>" prints the PBKDF2 hash to store in
+// User Secrets as Auth:Users:N:PasswordHash. Nothing else starts.
+if (args is ["hash-password", var plainPassword])
+{
+    Console.WriteLine(ApiUserStore.HashPassword(plainPassword));
+    return;
+}
+
 var builder = WebApplication.CreateBuilder(args);
+
+// Week 6 A5: Serilog structured logging (Console + rolling JSON file, masking) and OpenTelemetry traces/metrics,
+// including the custom "ApexPost.Application" span and scan metrics. See OBSERVABILITY.md.
+builder.AddApexPostObservability("ApexPost.Api", ApexPostDiagnostics.SourceName);
 
 // The connection string comes from User Secrets (Development) or the environment - never from appsettings.json.
 var connectionString = builder.Configuration.GetConnectionString("ApexPostDb")
@@ -87,6 +104,22 @@ builder.Services
     });
 builder.Services.AddAuthorization();
 
+// Week 6 B1: user sign-in (POST /api/auth/token) for the admin panel, limited per client IP to slow password guessing.
+builder.Services.AddSingleton<ApiUserStore>();
+builder.Services.AddRateLimiter(options =>
+{
+    options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
+    options.AddPolicy(AuthEndpoints.LoginRateLimitPolicy, context => RateLimitPartition.GetFixedWindowLimiter(
+        context.Connection.RemoteIpAddress?.ToString() ?? "unknown",
+        _ => new FixedWindowRateLimiterOptions
+        {
+            PermitLimit = builder.Configuration.GetValue("Auth:LoginAttemptsPerMinute", 5),
+            Window = TimeSpan.FromMinutes(1),
+            QueueLimit = 0,
+            AutoReplenishment = true
+        }));
+});
+
 // Partner API keys (User Secrets "PartnerApi:Keys:{partner}"), hashed in memory.
 builder.Services.AddSingleton<PartnerApiKeyStore>();
 
@@ -144,6 +177,10 @@ builder.Services.AddApexPostOpenApi();
 
 var app = builder.Build();
 
+// Correlation ID first, so every later log line (including the request summary) carries it.
+app.UseMiddleware<CorrelationIdMiddleware>();
+app.UseMiddleware<ApiSecurityHeadersMiddleware>();
+app.UseApexPostRequestLogging();
 app.UseExceptionHandler();
 app.UseStatusCodePages();
 
@@ -163,7 +200,9 @@ app.UseRouting();
 
 app.UseWhen(context => PartnerApiKeyMiddleware.IsPartnerPath(context.Request.Path),
     partner => partner.UseMiddleware<PartnerApiKeyMiddleware>());
+app.UseRateLimiter();
 app.UseAuthentication();
+app.UseMiddleware<UserLogContextMiddleware>();
 app.UseAuthorization();
 
 if (app.Environment.IsDevelopment())
@@ -183,6 +222,7 @@ if (app.Environment.IsDevelopment())
 }
 
 app.MapControllers();
+app.MapAuthEndpoints();
 
 if (app.Environment.IsDevelopment())
 {

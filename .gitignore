@@ -22,3 +22,16 @@ coverage/
 
 # Reqnroll generates these at build time
 **/*.feature.cs
+
+# Week 6: never commit logs, memory dumps or local telemetry data
+logs/
+**/logs/
+*.dmp
+*.dump
+core_*
+
+# Week 6 A1: SonarScanner working folder and local coverage output (regenerated on every analysis)
+.sonarqube/
+coverage.cobertura.xml
+coverage.opencover.xml
+**/coverage.opencover.xml

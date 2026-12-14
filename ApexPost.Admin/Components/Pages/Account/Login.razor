@@ -1,0 +1,110 @@
+@page "/account/login"
+@attribute [AllowAnonymous]
+@attribute [ExcludeFromInteractiveRouting]
+@layout AccountLayout
+@using System.ComponentModel.DataAnnotations
+@using Microsoft.AspNetCore.Authentication
+@using Microsoft.AspNetCore.Authentication.Cookies
+@inject AuthApiClient Auth
+@inject NavigationManager Navigation
+
+<PageTitle>Sign in - ApexPost Admin</PageTitle>
+
+<h1>Sign in</h1>
+
+@if (Expired)
+{
+    <div class="alert warning" role="status">Your session has expired. Sign in again to continue.</div>
+}
+@if (LoggedOut)
+{
+    <div class="alert success" role="status">You have signed out.</div>
+}
+@if (error is not null)
+{
+    <div class="alert error" role="alert">@error</div>
+}
+
+<EditForm Model="Input" method="post" OnValidSubmit="SignInAsync" FormName="login" class="form">
+    <DataAnnotationsValidator />
+    <div class="field">
+        <label for="username">User name</label>
+        <InputText id="username" @bind-Value="Input.UserName" autocomplete="username" />
+        <ValidationMessage For="() => Input.UserName" />
+    </div>
+    <div class="field">
+        <label for="password">Password</label>
+        <InputText id="password" type="password" @bind-Value="Input.Password" autocomplete="current-password" />
+        <ValidationMessage For="() => Input.Password" />
+    </div>
+    <div class="form-actions">
+        <button type="submit" class="button">Sign in</button>
+    </div>
+</EditForm>
+
+<p class="muted small">Administrators only. Your session lasts as long as the API token (30 minutes) and is not extended.</p>
+
+@code {
+    private string? error;
+
+    [CascadingParameter]
+    private HttpContext HttpContext { get; set; } = default!;
+
+    [SupplyParameterFromForm]
+    private SignInInput Input { get; set; } = default!;
+
+    [SupplyParameterFromQuery]
+    private string? ReturnUrl { get; set; }
+
+    [SupplyParameterFromQuery]
+    private bool Expired { get; set; }
+
+    [SupplyParameterFromQuery]
+    private bool LoggedOut { get; set; }
+
+    protected override async Task OnInitializedAsync()
+    {
+        Input ??= new SignInInput();
+
+        // Arriving here because the API rejected the token: drop the old session so the admin really signs in again.
+        if (HttpMethods.IsGet(HttpContext.Request.Method) && Expired && HttpContext.User.Identity?.IsAuthenticated == true)
+        {
+            await HttpContext.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);
+        }
+    }
+
+    private async Task SignInAsync()
+    {
+        var result = await Auth.SignInAsync(Input.UserName, Input.Password, HttpContext.RequestAborted);
+        if (!result.Succeeded)
+        {
+            error = result.Error;
+            return;
+        }
+
+        var token = result.Token!;
+        if (!token.Roles.Contains(AdminClaims.AdminRole, StringComparer.Ordinal))
+        {
+            error = "This account is not an administrator.";
+            return;
+        }
+
+        await HttpContext.SignInAsync(
+            CookieAuthenticationDefaults.AuthenticationScheme,
+            AdminClaims.CreatePrincipal(token),
+            new AuthenticationProperties { ExpiresUtc = token.ExpiresAtUtc, IsPersistent = false, AllowRefresh = false });
+
+        Navigation.NavigateTo(LocalUrl.OrHome(ReturnUrl));
+    }
+
+    private sealed class SignInInput
+    {
+        [Required(ErrorMessage = "Enter your user name.")]
+        [StringLength(100)]
+        public string UserName { get; set; } = string.Empty;
+
+        [Required(ErrorMessage = "Enter your password.")]
+        [StringLength(200)]
+        public string Password { get; set; } = string.Empty;
+    }
+}

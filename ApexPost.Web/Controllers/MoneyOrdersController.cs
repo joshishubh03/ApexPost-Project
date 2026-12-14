@@ -74,15 +74,15 @@ public sealed class MoneyOrdersController(
             !Guid.TryParse(User.FindFirstValue(ClaimTypes.NameIdentifier), out var managerId))
             return Forbid();
 
-        if (!ModelState.IsValid)
+        if (!ModelState.IsValid || input.MoneyOrderId is not { } moneyOrderId)
         {
-            TempData["ErrorMessage"] = "Enter a refund reason between 3 and 250 characters.";
+            TempData["ErrorMessage"] = "Select a money order and enter a refund reason between 3 and 250 characters.";
             return RedirectToAction(nameof(Index), new { branchId });
         }
 
         try
         {
-            var order = await moneyOrderService.RefundAsync(branchId, input.MoneyOrderId, managerId,
+            var order = await moneyOrderService.RefundAsync(branchId, moneyOrderId, managerId,
                 input.Reason, CorrelationIdMiddleware.GetCorrelationId(HttpContext), cancellationToken);
             TempData["StatusMessage"] = $"Money order {order.MoneyOrderNumber} refunded for {order.TotalAmount:C2}.";
         }

@@ -1,0 +1,28 @@
+# gitleaks: findings reviewed in Week 6 A2 (SECURITY-FINDINGS.md, F-12 and F-14). None is a live secret:
+#  - jwt in SensitiveDataMaskingTests.cs: a fictional sample token (its signature is the text "signature-value") used to prove log masking
+#  - curl-auth-header in README.md history: the placeholder "replace-with-a-local-secret"
+#  - generic-api-key in data/staff.json history: PBKDF2 hashes of fictional demo staff (file removed in 5eca7d3)
+# New findings are NOT ignored: only these exact fingerprints (commit:file:rule:line).
+01632fcff6b0ebf77d523a9fb1a8ef9c75d997d7:README.md:curl-auth-header:80
+11cb5f79700831edd69abf43c2d7f894c7d92280:data/staff.json:generic-api-key:108
+11cb5f79700831edd69abf43c2d7f894c7d92280:data/staff.json:generic-api-key:117
+11cb5f79700831edd69abf43c2d7f894c7d92280:data/staff.json:generic-api-key:126
+11cb5f79700831edd69abf43c2d7f894c7d92280:data/staff.json:generic-api-key:135
+11cb5f79700831edd69abf43c2d7f894c7d92280:data/staff.json:generic-api-key:144
+11cb5f79700831edd69abf43c2d7f894c7d92280:data/staff.json:generic-api-key:153
+11cb5f79700831edd69abf43c2d7f894c7d92280:data/staff.json:generic-api-key:162
+11cb5f79700831edd69abf43c2d7f894c7d92280:data/staff.json:generic-api-key:171
+11cb5f79700831edd69abf43c2d7f894c7d92280:data/staff.json:generic-api-key:18
+11cb5f79700831edd69abf43c2d7f894c7d92280:data/staff.json:generic-api-key:180
+11cb5f79700831edd69abf43c2d7f894c7d92280:data/staff.json:generic-api-key:27
+11cb5f79700831edd69abf43c2d7f894c7d92280:data/staff.json:generic-api-key:36
+11cb5f79700831edd69abf43c2d7f894c7d92280:data/staff.json:generic-api-key:45
+11cb5f79700831edd69abf43c2d7f894c7d92280:data/staff.json:generic-api-key:54
+11cb5f79700831edd69abf43c2d7f894c7d92280:data/staff.json:generic-api-key:63
+11cb5f79700831edd69abf43c2d7f894c7d92280:data/staff.json:generic-api-key:72
+11cb5f79700831edd69abf43c2d7f894c7d92280:data/staff.json:generic-api-key:81
+11cb5f79700831edd69abf43c2d7f894c7d92280:data/staff.json:generic-api-key:9
+11cb5f79700831edd69abf43c2d7f894c7d92280:data/staff.json:generic-api-key:90
+11cb5f79700831edd69abf43c2d7f894c7d92280:data/staff.json:generic-api-key:99
+9781b4c3bed80ff8e15fd8812a9f116de1f6f43f:README.md:curl-auth-header:83
+a33fdc308f53eca7e30ed96454fdbb63a39a6bff:ApexPost.UnitTests/Observability/SensitiveDataMaskingTests.cs:jwt:14

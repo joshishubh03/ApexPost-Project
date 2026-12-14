@@ -20,7 +20,7 @@ public sealed class MaintenanceModeMiddleware(RequestDelegate next, IConfigurati
                 title = "Service temporarily unavailable",
                 status = StatusCodes.Status503ServiceUnavailable,
                 detail = "ApexPost is in scheduled maintenance."
-            });
+            }, context.RequestAborted);
             return;
         }
 

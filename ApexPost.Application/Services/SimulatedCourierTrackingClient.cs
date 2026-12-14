@@ -19,8 +19,7 @@ public sealed class SimulatedCourierTrackingClient : ICourierTrackingClient
         TimeSpan? simulatedLatency = null)
     {
         ArgumentNullException.ThrowIfNull(transactionRepository);
-        if (maximumConcurrency < 1)
-            throw new ArgumentOutOfRangeException(nameof(maximumConcurrency));
+        ArgumentOutOfRangeException.ThrowIfLessThan(maximumConcurrency, 1);
 
         this.transactionRepository = transactionRepository;
         concurrencyGate = new SemaphoreSlim(maximumConcurrency, maximumConcurrency);

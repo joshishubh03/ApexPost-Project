@@ -1,0 +1,40 @@
+@page "/"
+@attribute [Authorize(Roles = AdminClaims.AdminRole)]
+@inherits AdminPageBase
+
+<PageTitle>Dashboard - ApexPost Admin</PageTitle>
+
+<h1>Dashboard</h1>
+<p class="muted">Shipments by status, straight from the API.</p>
+
+<ApiErrorAlert Problem="Problem" />
+
+@if (counts is null && Problem is null)
+{
+    <p class="muted">Loading...</p>
+}
+else if (counts is not null)
+{
+    <div class="cards">
+        <a class="card total" href="shipments">
+            <span class="count">@counts.Values.Sum()</span>
+            <span class="label">All shipments</span>
+        </a>
+        @foreach (var (status, count) in counts)
+        {
+            <a class="card" href="@($"shipments?status={status}")">
+                <span class="count">@count</span>
+                <StatusBadge Status="status" />
+            </a>
+        }
+    </div>
+}
+
+@code {
+    private Dictionary<CourierShipmentStatus, int>? counts;
+
+    // Week 6 A4 (investigation 2): the six counts used to be fetched one after another in a foreach loop.
+    protected override async Task OnInitializedAsync() =>
+        counts = await ShipmentStatusCounter.CountAllAsync<CourierShipmentStatus>(async status =>
+            (await CallAsync(api => api.ListShipmentsAsync(1, 1, status, null)))?.TotalCount);
+}

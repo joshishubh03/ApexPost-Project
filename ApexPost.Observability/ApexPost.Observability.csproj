@@ -1,0 +1,26 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Week 6 A5: shared logging (Serilog) and telemetry (OpenTelemetry) setup for ApexPost.Api, ApexPost.Web and
+       the admin panel, so every host logs and traces the same way. Exact package versions only (see
+       PackageVersionTests). -->
+  <PropertyGroup>
+    <RootNamespace>ApexPost.Observability</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Serilog: request logging, configuration (levels/overrides), Console and compact-JSON formatting. -->
+    <PackageReference Include="Serilog.AspNetCore" Version="9.0.0" />
+    <PackageReference Include="Serilog.Sinks.File" Version="6.0.0" />
+    <!-- OpenTelemetry: traces and metrics, exported over OTLP to the local Aspire dashboard. -->
+    <PackageReference Include="OpenTelemetry.Api" Version="1.15.3" /><PackageReference Include="OpenTelemetry.Extensions.Hosting" Version="1.15.3" />
+    <PackageReference Include="OpenTelemetry.Instrumentation.AspNetCore" Version="1.14.0" />
+    <PackageReference Include="OpenTelemetry.Instrumentation.Http" Version="1.14.0" />
+    <PackageReference Include="OpenTelemetry.Instrumentation.SqlClient" Version="1.14.0-beta.1" />
+    <PackageReference Include="OpenTelemetry.Exporter.OpenTelemetryProtocol" Version="1.15.3" />
+  </ItemGroup>
+
+</Project>

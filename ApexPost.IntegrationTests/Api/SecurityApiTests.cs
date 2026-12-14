@@ -1,6 +1,7 @@
 using System.Net;
 using System.Net.Http.Headers;
 using System.Net.Http.Json;
+using System.Text.Json;
 using static ApexPost.Api.Tests.ApiClientExtensions;
 
 namespace ApexPost.Api.Tests;
@@ -162,6 +163,59 @@ public sealed class SecurityApiTests(ApiTestHost host)
         using var response = await partner.GetAsync($"{ApiRoutes.ShipmentsV2}?pageSize=1");
 
         Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
+    }
+
+    [Fact]
+    public async Task Every_api_response_carries_the_security_headers()
+    {
+        // Week 6 A3 (B-08): checked on a 401 as well, because error responses are served by the same pipeline.
+        using var anonymous = host.CreateAnonymousClient();
+        using var signedIn = host.CreateAuthenticatedClient("Admin", courierId: null);
+
+        using var unauthorized = await anonymous.GetAsync($"{ApiRoutes.ShipmentsV2}?pageSize=1");
+        using var ok = await signedIn.GetAsync($"{ApiRoutes.ShipmentsV2}?pageSize=1");
+
+        foreach (var response in new[] { unauthorized, ok })
+        {
+            Assert.Equal("nosniff", Assert.Single(response.Headers.GetValues("X-Content-Type-Options")));
+            Assert.Equal("DENY", Assert.Single(response.Headers.GetValues("X-Frame-Options")));
+            Assert.Equal("no-referrer", Assert.Single(response.Headers.GetValues("Referrer-Policy")));
+        }
+    }
+
+    [Fact]
+    public async Task A_courier_sees_the_signature_name_only_on_their_own_scans()
+    {
+        // Week 6 A3 (B-07): found with Burp Repeater by replaying the scan history with another courier's token.
+        var trackingNumber = await CreateAsync();
+        using var courier007 = host.CreateAuthenticatedClient("Courier", courierId: "courier-007");
+        using var courier008 = host.CreateAuthenticatedClient("Courier", courierId: "courier-008");
+        using var admin = host.CreateAuthenticatedClient("Admin", courierId: null);
+        var at = DateTimeOffset.UtcNow.AddMinutes(-30);
+
+        (await courier007.PostAsJsonAsync(ApiRoutes.ScansV2(trackingNumber),
+            new { scans = new[] { Scan(Guid.NewGuid(), "Pickup", at), Scan(Guid.NewGuid(), "InTransit", at.AddMinutes(5)) } },
+            Json)).EnsureSuccessStatusCode();
+        (await courier007.PatchAsJsonAsync($"{ApiRoutes.ShipmentsV2}/{trackingNumber}/status",
+            new { status = "OutForDelivery" }, Json)).EnsureSuccessStatusCode();
+        using var delivered = await courier007.PostAsJsonAsync(ApiRoutes.ScansV2(trackingNumber),
+            new { scans = new[] { Scan(Guid.NewGuid(), "Delivered", at.AddMinutes(25), signature: "Sam Fictional") } }, Json);
+        Assert.Equal(1, (await delivered.ReadJsonAsync()).GetProperty("accepted").GetInt32());
+
+        Assert.Equal("Sam Fictional", await SignatureSeenByAsync(courier007, trackingNumber));
+        Assert.Equal("Sam Fictional", await SignatureSeenByAsync(admin, trackingNumber));
+        Assert.Null(await SignatureSeenByAsync(courier008, trackingNumber));
+    }
+
+    private static async Task<string?> SignatureSeenByAsync(HttpClient client, string trackingNumber)
+    {
+        using var response = await client.GetAsync(ApiRoutes.ScansV2(trackingNumber));
+        response.EnsureSuccessStatusCode();
+        var delivered = (await response.ReadJsonAsync()).EnumerateArray()
+            .Single(scan => scan.GetProperty("scanType").GetString() == "Delivered");
+        return delivered.TryGetProperty("signatureName", out var name) && name.ValueKind == JsonValueKind.String
+            ? name.GetString()
+            : null;
     }
 
     private async Task<string> CreateAsync()

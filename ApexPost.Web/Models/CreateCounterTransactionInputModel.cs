@@ -52,82 +52,114 @@ public sealed class CreateCounterTransactionInputModel : IValidatableObject
 
     public decimal? ParcelHeightCentimeters { get; set; }
 
-    public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)
+    private static readonly string[] ParcelDimensionMembers =
+        [nameof(ParcelLengthCentimeters), nameof(ParcelWidthCentimeters), nameof(ParcelHeightCentimeters)];
+
+    // Week 6 A1 (cognitive complexity, S3776): one long iterator split into rule groups. Every rule, message and
+    // member name is unchanged and results come back in the same order (CreateCounterTransactionInputModelTests).
+    public IEnumerable<ValidationResult> Validate(ValidationContext validationContext) =>
+        ValidateQuantities()
+            .Concat(ValidateMoneyOrder())
+            .Concat(ValidateShippingService())
+            .Concat(ValidateParcelDimensions());
+
+    private IEnumerable<ValidationResult> ValidateQuantities()
     {
         if (Quantities.Any(pair => pair.Value < 0))
-        {
             yield return new ValidationResult("Product quantities cannot be negative.", [nameof(Quantities)]);
-        }
+    }
 
-        if (MoneyOrderAmount is { } moneyOrderAmount && decimal.Round(moneyOrderAmount, 2) != moneyOrderAmount)
+    private IEnumerable<ValidationResult> ValidateMoneyOrder()
+    {
+        if (MoneyOrderAmount is { } amount && HasMoreThanTwoDecimals(amount))
             yield return new ValidationResult("Money order amounts must use no more than two decimal places.", [nameof(MoneyOrderAmount)]);
 
-        if (MoneyOrderAmount is not null &&
-            (string.IsNullOrWhiteSpace(MoneyOrderSenderName) || string.IsNullOrWhiteSpace(MoneyOrderRecipientName)))
+        if (MoneyOrderAmount is not null && !HasMoneyOrderParties())
             yield return new ValidationResult("Enter both the money order sender and recipient.",
                 [nameof(MoneyOrderSenderName), nameof(MoneyOrderRecipientName)]);
 
-        if (MoneyOrderAmount is null &&
-            (!string.IsNullOrWhiteSpace(MoneyOrderSenderName) || !string.IsNullOrWhiteSpace(MoneyOrderRecipientName) ||
-             MoneyOrderDocumentType is not null || !string.IsNullOrWhiteSpace(MoneyOrderDocumentIdentifier)))
+        if (MoneyOrderAmount is null && HasAnyMoneyOrderDetail())
             yield return new ValidationResult("Enter a money order amount or clear the money order details.", [nameof(MoneyOrderAmount)]);
 
         if (MoneyOrderDocumentType is null && !string.IsNullOrWhiteSpace(MoneyOrderDocumentIdentifier))
             yield return new ValidationResult("Select an identity document type for its identifier.",
                 [nameof(MoneyOrderDocumentType), nameof(MoneyOrderDocumentIdentifier)]);
+    }
 
-        if (ShippingRateId is not null && ShipmentType is null)
+    private IEnumerable<ValidationResult> ValidateShippingService() =>
+        ShippingRateId is null ? ValidateNoShippingService() : ValidateSelectedShippingService();
+
+    private IEnumerable<ValidationResult> ValidateSelectedShippingService()
+    {
+        if (ShipmentType is null)
             yield return new ValidationResult("Select a shipment type.", [nameof(ShipmentType)]);
 
-        if (ShippingRateId is not null && ShippingWeightKilograms is null)
-        {
+        if (ShippingWeightKilograms is not { } weight)
             yield return new ValidationResult("Enter a weight for the selected shipping service.", [nameof(ShippingWeightKilograms)]);
-        }
-        else if (ShippingWeightKilograms is { } weight && (weight <= 0 || decimal.Round(weight, 2) != weight))
-        {
-            yield return new ValidationResult("Shipment weight must be positive and use no more than two decimal places.", [nameof(ShippingWeightKilograms)]);
-        }
+        else if (!IsPositiveWithTwoDecimals(weight))
+            yield return InvalidWeight();
 
-        var hasAddressDetails = !string.IsNullOrWhiteSpace(ShippingRecipientName) ||
-            !string.IsNullOrWhiteSpace(ShippingAddress) || ParcelLengthCentimeters is not null ||
-            ParcelWidthCentimeters is not null || ParcelHeightCentimeters is not null;
-        if (ShippingRateId is not null &&
-            (string.IsNullOrWhiteSpace(ShippingRecipientName) || string.IsNullOrWhiteSpace(ShippingAddress)))
-        {
+        if (string.IsNullOrWhiteSpace(ShippingRecipientName) || string.IsNullOrWhiteSpace(ShippingAddress))
             yield return new ValidationResult("Enter the recipient and destination address for the selected shipping service.",
                 [nameof(ShippingRecipientName), nameof(ShippingAddress)]);
-        }
 
-        if (ShippingRateId is not null && ShipmentType == ApexPost.Domain.Enums.ShipmentType.Parcel &&
-            (ParcelLengthCentimeters is null || ParcelWidthCentimeters is null || ParcelHeightCentimeters is null))
-            yield return new ValidationResult("Enter all parcel dimensions for a parcel shipment.",
-                [nameof(ParcelLengthCentimeters), nameof(ParcelWidthCentimeters), nameof(ParcelHeightCentimeters)]);
+        if (ShipmentType == ApexPost.Domain.Enums.ShipmentType.Parcel && !HasAllParcelDimensions())
+            yield return new ValidationResult("Enter all parcel dimensions for a parcel shipment.", ParcelDimensionMembers);
 
-        if (ShipmentType == ApexPost.Domain.Enums.ShipmentType.Letter &&
-            (ParcelLengthCentimeters is not null || ParcelWidthCentimeters is not null || ParcelHeightCentimeters is not null))
-            yield return new ValidationResult("Letters do not have parcel dimensions.",
-                [nameof(ParcelLengthCentimeters), nameof(ParcelWidthCentimeters), nameof(ParcelHeightCentimeters)]);
+        if (ShipmentType == ApexPost.Domain.Enums.ShipmentType.Letter && HasAnyParcelDimension())
+            yield return LetterWithDimensions();
+    }
 
-        if (ShippingRateId is null && ShipmentType is not null)
+    private IEnumerable<ValidationResult> ValidateNoShippingService()
+    {
+        if (ShippingWeightKilograms is { } weight && !IsPositiveWithTwoDecimals(weight))
+            yield return InvalidWeight();
+
+        if (ShipmentType == ApexPost.Domain.Enums.ShipmentType.Letter && HasAnyParcelDimension())
+            yield return LetterWithDimensions();
+
+        if (ShipmentType is not null)
             yield return new ValidationResult("Select a shipping service or clear the shipment type.", [nameof(ShipmentType)]);
 
-        if (ShippingRateId is null && hasAddressDetails)
-        {
+        if (HasAnyAddressDetail())
             yield return new ValidationResult("Select a shipping service or clear the shipment details.",
                 [nameof(ShippingRateId), nameof(ShippingRecipientName), nameof(ShippingAddress)]);
-        }
-
-        foreach (var (value, fieldName) in new[]
-        {
-            (ParcelLengthCentimeters, nameof(ParcelLengthCentimeters)),
-            (ParcelWidthCentimeters, nameof(ParcelWidthCentimeters)),
-            (ParcelHeightCentimeters, nameof(ParcelHeightCentimeters))
-        })
-        {
-            if (value is { } dimension && (dimension <= 0 || decimal.Round(dimension, 2) != dimension))
-            {
-                yield return new ValidationResult("Parcel dimensions must be positive and use no more than two decimal places.", [fieldName]);
-            }
-        }
     }
+
+    private IEnumerable<ValidationResult> ValidateParcelDimensions() =>
+        ParcelDimensions()
+            .Where(dimension => dimension.Value is { } value && !IsPositiveWithTwoDecimals(value))
+            .Select(dimension => new ValidationResult(
+                "Parcel dimensions must be positive and use no more than two decimal places.", [dimension.FieldName]));
+
+    private (decimal? Value, string FieldName)[] ParcelDimensions() =>
+    [
+        (ParcelLengthCentimeters, nameof(ParcelLengthCentimeters)),
+        (ParcelWidthCentimeters, nameof(ParcelWidthCentimeters)),
+        (ParcelHeightCentimeters, nameof(ParcelHeightCentimeters))
+    ];
+
+    private bool HasMoneyOrderParties() =>
+        !string.IsNullOrWhiteSpace(MoneyOrderSenderName) && !string.IsNullOrWhiteSpace(MoneyOrderRecipientName);
+
+    private bool HasAnyMoneyOrderDetail() =>
+        !string.IsNullOrWhiteSpace(MoneyOrderSenderName) || !string.IsNullOrWhiteSpace(MoneyOrderRecipientName) ||
+        MoneyOrderDocumentType is not null || !string.IsNullOrWhiteSpace(MoneyOrderDocumentIdentifier);
+
+    private bool HasAnyParcelDimension() => Array.Exists(ParcelDimensions(), dimension => dimension.Value is not null);
+
+    private bool HasAllParcelDimensions() => Array.TrueForAll(ParcelDimensions(), dimension => dimension.Value is not null);
+
+    private bool HasAnyAddressDetail() =>
+        !string.IsNullOrWhiteSpace(ShippingRecipientName) || !string.IsNullOrWhiteSpace(ShippingAddress) || HasAnyParcelDimension();
+
+    private static bool HasMoreThanTwoDecimals(decimal value) => decimal.Round(value, 2) != value;
+
+    private static bool IsPositiveWithTwoDecimals(decimal value) => value > 0 && !HasMoreThanTwoDecimals(value);
+
+    private static ValidationResult InvalidWeight() =>
+        new("Shipment weight must be positive and use no more than two decimal places.", [nameof(ShippingWeightKilograms)]);
+
+    private static ValidationResult LetterWithDimensions() =>
+        new("Letters do not have parcel dimensions.", ParcelDimensionMembers);
 }

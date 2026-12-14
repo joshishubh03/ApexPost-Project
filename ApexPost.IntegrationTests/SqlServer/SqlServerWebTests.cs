@@ -109,6 +109,31 @@ public sealed class SqlServerWebTests(SqlServerTestDatabase database)
         Assert.Equal(HttpStatusCode.Forbidden, response.StatusCode);
     }
 
+    [Theory]
+    [InlineData("/CounterTransactions/Reverse", "TransactionId")]
+    [InlineData("/MoneyOrders/Refund", "MoneyOrderId")]
+    public async Task A_manager_post_without_the_record_id_is_rejected_by_model_validation(string action, string idField)
+    {
+        // Week 6 A1 (S6964): before the ids became Guid?, [Required] could not fail, so this form bound Guid.Empty,
+        // reached the service and came back as a redirect. Now model validation stops it: the global
+        // ModelValidationActionFilter answers 400 ValidationProblemDetails naming the missing field.
+        var data = await TestData.LoadAsync(database);
+        await using var factory = new SqlServerWebFactory(database.ConnectionString);
+        using var manager = factory.CreateStaffClient(StaffRole.BranchManager, data.ManagerId, data.BranchId);
+        var token = await GetAntiforgeryTokenAsync(manager, $"/CounterTransactions?branchId={data.BranchId}");
+
+        using var response = await manager.PostAsync(action, new FormUrlEncodedContent(new Dictionary<string, string>
+        {
+            ["__RequestVerificationToken"] = token,
+            ["Reason"] = "Form posted without the id"
+        }));
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        using var problem = JsonDocument.Parse(await response.Content.ReadAsStringAsync());
+        var errorFields = problem.RootElement.GetProperty("errors").EnumerateObject().Select(field => field.Name);
+        Assert.Contains(errorFields, field => field.EndsWith(idField, StringComparison.OrdinalIgnoreCase));
+    }
+
     [Fact]
     public async Task Daily_sales_report_returns_the_same_totals_as_the_stored_procedure()
     {

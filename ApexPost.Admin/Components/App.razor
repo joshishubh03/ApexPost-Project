@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <base href="/" />
+    <link rel="stylesheet" href="@Assets["app.css"]" />
+    <HeadOutlet @rendermode="PageRenderMode" />
+</head>
+
+<body>
+    <Routes @rendermode="PageRenderMode" />
+
+    @* Our own reconnect panel: Blazor only toggles CSS classes on it, so the CSP needs no style-src 'unsafe-inline'. *@
+    <div id="components-reconnect-modal" role="alert" aria-live="assertive">
+        <p class="reconnect-message reconnect-retrying">Connection to the server lost. Reconnecting…</p>
+        <p class="reconnect-message reconnect-failed">Could not reconnect. <a href="">Reload the page</a></p>
+        <p class="reconnect-message reconnect-rejected">This session has ended. <a href="">Reload the page</a></p>
+    </div>
+    <script src="@Assets["_framework/blazor.web.js"]"></script>
+</body>
+
+</html>
+
+@code {
+    [CascadingParameter]
+    private HttpContext HttpContext { get; set; } = default!;
+
+    // Account pages (sign-in, sign-out) are static server-rendered forms because they set the session cookie.
+    // Every other page runs interactively on the server. Prerendering is off so each page loads its data once.
+    private IComponentRenderMode? PageRenderMode =>
+        HttpContext.AcceptsInteractiveRouting() ? new InteractiveServerRenderMode(prerender: false) : null;
+}

@@ -16,6 +16,8 @@ public sealed class HomeController(
     ReportingService reportingService,
     IReportingQueries? reportingQueries = null) : Controller
 {
+    // Week 6 A2 (SECURITY-FINDINGS.md, F-15, CA5395): read-only pages accept GET only.
+    [HttpGet]
     public async Task<IActionResult> Index(CancellationToken cancellationToken)
     {
         var role = User.FindFirstValue(ClaimTypes.Role) ?? "Staff";
@@ -51,11 +53,13 @@ public sealed class HomeController(
         return View(new HomeDashboardViewModel(branchName, role, isAdministrator, reports, summary));
     }
 
+    [HttpGet]
     public IActionResult Privacy()
     {
         return View();
     }
 
+    [HttpGet]
     [AllowAnonymous]
     [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
     public IActionResult Error()

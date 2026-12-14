@@ -365,3 +365,37 @@ Last run: 2026-11-16 04:15 UTC on DESKTOP-FB55L35, `scripts/run-tests.ps1`. Full
   (`Support/Hooks.cs`) and context classes (`Support/ShipmentApiContext.cs`, `Support/CourierSyncContext.cs`).
 - **Copilot:** prompts, review decisions and the break-the-code proof in [COPILOT-LOG.md](COPILOT-LOG.md)
   (`scripts/prove-tests-fail.ps1`).
+
+# Week 6: security, quality, observability and the admin panel
+
+| Deliverable | File |
+|---|---|
+| Logging and telemetry (A5) | [OBSERVABILITY.md](OBSERVABILITY.md) |
+| Admin panel (Part B) | [ADMIN-PANEL.md](ADMIN-PANEL.md) |
+| SonarQube quality gate (A1) | [QUALITY-REPORT.md](QUALITY-REPORT.md) |
+| SAST findings and Burp testing (A2, A3) | [SECURITY-FINDINGS.md](SECURITY-FINDINGS.md) |
+| Debugging investigations (A4) | [DEBUGGING-LOG.md](DEBUGGING-LOG.md) |
+| Mobile (courier app) security | [MOBILE-SECURITY.md](MOBILE-SECURITY.md) |
+| Screenshots | [docs/week6/](docs/week6/) |
+
+Two demo branches are pushed but **never merged**: `week6-vuln-demo` (one labelled SQL injection, hard-coded
+secret, insecure storage and XSS example, then the fixes) and `week6-debug-demo` (the memory leak analysed in
+DEBUGGING-LOG.md, then the fix).
+
+## Security scans
+
+```powershell
+./scripts/security-scan.ps1 -Label main -OutFolder ..\security-scan   # NuGet advisories, .NET security analyzers, gitleaks (Docker)
+$s = Read-Host "Sonar token" -AsSecureString
+$env:SONAR_TOKEN = [System.Net.NetworkCredential]::new('', $s).Password
+./scripts/sonar-analyze.ps1 -Version local                            # SonarQube at http://localhost:9000
+```
+
+## Run the admin panel
+
+```powershell
+./scripts/set-admin-user.ps1 -UserName admin                     # once: admin user (hash only) in API User Secrets
+./scripts/start-telemetry-dashboard.ps1                          # optional: traces and metrics on http://localhost:18888
+dotnet run --project ApexPost.Api --launch-profile https          # https://localhost:7301
+dotnet run --project ApexPost.Admin --launch-profile https        # https://localhost:7401
+```

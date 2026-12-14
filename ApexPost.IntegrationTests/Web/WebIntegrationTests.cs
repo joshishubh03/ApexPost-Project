@@ -37,6 +37,26 @@ namespace ApexPost.IntegrationTests;
 public sealed class WebIntegrationTests(SqlServerTestDatabase database)
 {
     [Fact]
+    public async Task The_antiforgery_cookie_is_secure_http_only_and_same_site()
+    {
+        // Week 6 A3 (B-16): found in Burp; the cookie used to be sent without the Secure flag.
+        using var factory = new ApexPostWebFactory(database.ConnectionString);
+        using var client = factory.CreateClient(new WebApplicationFactoryClientOptions
+        {
+            BaseAddress = new Uri("https://localhost"),
+            HandleCookies = false
+        });
+
+        using var response = await client.GetAsync("/Account/Login");
+
+        var cookie = Assert.Single(response.Headers.GetValues("Set-Cookie"),
+            value => value.StartsWith(".AspNetCore.Antiforgery.", StringComparison.Ordinal));
+        Assert.Contains("secure", cookie, StringComparison.OrdinalIgnoreCase);
+        Assert.Contains("httponly", cookie, StringComparison.OrdinalIgnoreCase);
+        Assert.Contains("samesite=strict", cookie, StringComparison.OrdinalIgnoreCase);
+    }
+
+    [Fact]
     public async Task Security_headers_are_added_to_mvc_responses()
     {
         using var factory = new ApexPostWebFactory(database.ConnectionString);
@@ -46,7 +66,12 @@ public sealed class WebIntegrationTests(SqlServerTestDatabase database)
 
         Assert.Equal("nosniff", response.Headers.GetValues("X-Content-Type-Options").Single());
         Assert.Equal("DENY", response.Headers.GetValues("X-Frame-Options").Single());
-        Assert.Contains("default-src 'self'", response.Headers.GetValues("Content-Security-Policy").Single());
+        var csp = response.Headers.GetValues("Content-Security-Policy").Single();
+        Assert.Contains("default-src 'self'", csp);
+        // Week 6 A2 (F-03, Sonar S7039): no inline script or style is allowed any more.
+        Assert.Contains("style-src 'self';", csp);
+        Assert.DoesNotContain("unsafe-inline", csp);
+        Assert.DoesNotContain("unsafe-eval", csp);
     }
 
     [Fact]
@@ -132,6 +157,37 @@ public sealed class WebIntegrationTests(SqlServerTestDatabase database)
 
         Assert.Equal(HttpStatusCode.Forbidden, response.StatusCode);
     }
+    [Fact]
+    public async Task A_form_post_without_an_antiforgery_token_is_rejected()
+    {
+        // Week 6 A2 (F-15): CA5391 flagged every [HttpPost] action because it cannot see the global
+        // AutoValidateAntiforgeryTokenAttribute filter. This proves the filter applies.
+        using var factory = new ApexPostWebFactory(database.ConnectionString);
+        using var client = CreateSecureClient(factory, allowAutoRedirect: false);
+
+        using var response = await client.PostAsync("/Account/Login", new FormUrlEncodedContent(new Dictionary<string, string>
+        {
+            ["Email"] = "unknown@apexpost.local",
+            ["Password"] = "wrong-password"
+        }));
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+    }
+
+    [Fact]
+    public void Read_only_pages_accept_get_only()
+    {
+        // Week 6 A2 (F-15, CA5395): the home, privacy and error pages accept GET only. Checked on the controller
+        // itself: over HTTP the fallback authorization policy answers a wrong verb with a login redirect first.
+        var actions = typeof(ApexPost.Web.Controllers.HomeController)
+            .GetMethods(System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.DeclaredOnly);
+
+        Assert.Equal(3, actions.Length);
+        Assert.All(actions, action => Assert.True(
+            action.IsDefined(typeof(Microsoft.AspNetCore.Mvc.HttpGetAttribute), inherit: false),
+            $"HomeController.{action.Name} must be [HttpGet]."));
+    }
+
     [Fact]
     public async Task Login_post_is_rate_limited_after_five_attempts()
     {
@@ -363,6 +419,44 @@ public sealed class WebIntegrationTests(SqlServerTestDatabase database)
         Assert.True(match.Success, "The login form should contain an antiforgery token.");
         return WebUtility.HtmlDecode(match.Groups[1].Value);
     }
+
+    [Theory]
+    [InlineData("' OR 1=1--")]
+    [InlineData("%' UNION SELECT name FROM sys.tables--")]
+    public async Task Catalog_search_treats_sql_injection_text_as_plain_search_text(string query)
+    {
+        // Week 6 A3 (B-12): the search text never reaches SQL; it filters the cached catalogue in memory.
+        using var factory = new ApexPostWebFactory(database.ConnectionString);
+        using var client = CreateSecureClient(factory, allowAutoRedirect: false);
+        client.DefaultRequestHeaders.Add("X-Test-Role", nameof(StaffRole.CounterClerk));
+
+        using var injected = await client.GetAsync($"/Catalog/Index?query={Uri.EscapeDataString(query)}");
+        using var noMatch = await client.GetAsync("/Catalog/Index?query=no-such-product-w6");
+        var injectedHtml = await injected.Content.ReadAsStringAsync();
+        var noMatchHtml = await noMatch.Content.ReadAsStringAsync();
+
+        Assert.Equal(HttpStatusCode.OK, injected.StatusCode);
+        Assert.Equal(CountTableRows(noMatchHtml), CountTableRows(injectedHtml));
+        Assert.DoesNotContain("SqlException", injectedHtml, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task Catalog_search_text_is_html_encoded_when_echoed_back()
+    {
+        // Week 6 A3 (B-13c): reflected search text must come back as text, never as markup.
+        using var factory = new ApexPostWebFactory(database.ConnectionString);
+        using var client = CreateSecureClient(factory, allowAutoRedirect: false);
+        client.DefaultRequestHeaders.Add("X-Test-Role", nameof(StaffRole.CounterClerk));
+
+        using var response = await client.GetAsync($"/Catalog/Index?query={Uri.EscapeDataString("<script>alert(1)</script>")}");
+        var html = await response.Content.ReadAsStringAsync();
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.DoesNotContain("<script>alert(1)</script>", html, StringComparison.Ordinal);
+        Assert.Contains("&lt;script&gt;alert(1)&lt;/script&gt;", html, StringComparison.Ordinal);
+    }
+
+    private static int CountTableRows(string html) => Regex.Matches(html, "<tr[ >]").Count;
 
     private static HttpClient CreateSecureClient(ApexPostWebFactory factory, bool allowAutoRedirect = true, TestData? data = null)
     {
