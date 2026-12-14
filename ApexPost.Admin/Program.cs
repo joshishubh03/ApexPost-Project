@@ -17,6 +17,13 @@ if (!Uri.TryCreate(apiBaseUrl, UriKind.Absolute, out var apiBaseAddress))
 }
 
 builder.Services.AddRazorComponents().AddInteractiveServerComponents();
+
+// Week 6 A3 (SECURITY-FINDINGS.md, B-16): the antiforgery cookie is only ever sent over HTTPS.
+builder.Services.AddAntiforgery(options =>
+{
+    options.Cookie.SecurePolicy = CookieSecurePolicy.Always;
+    options.Cookie.HttpOnly = true;
+});
 builder.Services.AddCascadingAuthenticationState();
 
 // The admin's session is an encrypted, HttpOnly cookie that holds the API token. The cookie ends when the token

@@ -96,6 +96,13 @@ builder.Services.AddControllersWithViews(options =>
     options.Filters.Add(new ServiceFilterAttribute(typeof(ModelValidationActionFilter)));
 });
 
+// Week 6 A3 (SECURITY-FINDINGS.md, B-16): the antiforgery cookie was issued without the Secure flag.
+builder.Services.AddAntiforgery(options =>
+{
+    options.Cookie.SecurePolicy = CookieSecurePolicy.Always;
+    options.Cookie.HttpOnly = true;
+});
+
 builder.Services.AddScoped<RequestTimingActionFilter>();
 builder.Services.AddScoped<MvcAuditActionFilter>();
 builder.Services.AddScoped<ModelValidationActionFilter>();

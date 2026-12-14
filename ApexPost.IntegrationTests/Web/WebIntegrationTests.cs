@@ -37,6 +37,22 @@ namespace ApexPost.IntegrationTests;
 public sealed class WebIntegrationTests(SqlServerTestDatabase database)
 {
     [Fact]
+    public async Task The_antiforgery_cookie_is_secure_http_only_and_same_site()
+    {
+        // Week 6 A3 (B-16): found in Burp; the cookie used to be sent without the Secure flag.
+        using var factory = new ApexPostWebFactory(database.ConnectionString);
+        using var client = CreateSecureClient(factory);
+
+        using var response = await client.GetAsync("/Account/Login");
+
+        var cookie = Assert.Single(response.Headers.GetValues("Set-Cookie"),
+            value => value.StartsWith(".AspNetCore.Antiforgery.", StringComparison.Ordinal));
+        Assert.Contains("secure", cookie, StringComparison.OrdinalIgnoreCase);
+        Assert.Contains("httponly", cookie, StringComparison.OrdinalIgnoreCase);
+        Assert.Contains("samesite=strict", cookie, StringComparison.OrdinalIgnoreCase);
+    }
+
+    [Fact]
     public async Task Security_headers_are_added_to_mvc_responses()
     {
         using var factory = new ApexPostWebFactory(database.ConnectionString);
@@ -137,6 +153,37 @@ public sealed class WebIntegrationTests(SqlServerTestDatabase database)
 
         Assert.Equal(HttpStatusCode.Forbidden, response.StatusCode);
     }
+    [Fact]
+    public async Task A_form_post_without_an_antiforgery_token_is_rejected()
+    {
+        // Week 6 A2 (F-15): CA5391 flagged every [HttpPost] action because it cannot see the global
+        // AutoValidateAntiforgeryTokenAttribute filter. This proves the filter applies.
+        using var factory = new ApexPostWebFactory(database.ConnectionString);
+        using var client = CreateSecureClient(factory, allowAutoRedirect: false);
+
+        using var response = await client.PostAsync("/Account/Login", new FormUrlEncodedContent(new Dictionary<string, string>
+        {
+            ["Email"] = "unknown@apexpost.local",
+            ["Password"] = "wrong-password"
+        }));
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+    }
+
+    [Fact]
+    public async Task Read_only_pages_reject_other_http_methods()
+    {
+        // Week 6 A2 (F-15, CA5395): the home, privacy and error pages accept GET only. Signed in, because the
+        // fallback policy would otherwise redirect an anonymous request to the login page first.
+        var data = await TestData.LoadAsync(database);
+        using var factory = new ApexPostWebFactory(database.ConnectionString);
+        using var client = CreateSecureClient(factory, allowAutoRedirect: false, data: data);
+
+        using var response = await client.PostAsync("/Home/Privacy", new StringContent(string.Empty));
+
+        Assert.Equal(HttpStatusCode.MethodNotAllowed, response.StatusCode);
+    }
+
     [Fact]
     public async Task Login_post_is_rate_limited_after_five_attempts()
     {

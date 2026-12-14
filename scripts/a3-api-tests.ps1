@@ -87,7 +87,7 @@ function Scan([string] $type, [datetime] $at, [string] $courier, [string] $signa
 }
 
 Write-Host "Getting development tokens..." -ForegroundColor Cyan
-$admin = Token "roles=Admin"
+$adminToken = Token "roles=Admin"
 $courier7 = Token "roles=Courier&courierId=courier-007"
 $courier8 = Token "roles=Courier&courierId=courier-008"
 $expired = Token "roles=Admin&expired=true"
@@ -114,7 +114,7 @@ Record "B-04" "POST /api/v2/shipments, alg none, no signature" "401" "$($r.Statu
 
 # A real shipment for the partner and scan tests
 $tracking = NewTracking
-$r = Send "POST" "$Api/api/v2/shipments" $admin (NewShipment $tracking "Rosa Example")
+$r = Send "POST" "$Api/api/v2/shipments" $adminToken (NewShipment $tracking "Rosa Example")
 if ($r.Status -ne 201) { Write-Host "Could not create the test shipment: HTTP $($r.Status) $($r.Body)" -ForegroundColor Red }
 
 # B-05 partner key (the real key is read from the API's User Secrets and never printed)
@@ -145,7 +145,7 @@ $null = Send "PATCH" "$Api/api/v2/shipments/$tracking/status" $courier7 @{ statu
 $null = Send "POST" "$Api/api/v2/shipments/$tracking/scans" $courier7 @{ scans = @((Scan "Delivered" $at.AddMinutes(25) "courier-007" "Sam Fictional")) }
 $asOther = Send "GET" "$Api/api/v2/shipments/$tracking/scans" $courier8 $null
 $asOwner = Send "GET" "$Api/api/v2/shipments/$tracking/scans" $courier7 $null
-$asAdmin = Send "GET" "$Api/api/v2/shipments/$tracking/scans" $admin $null
+$asAdmin = Send "GET" "$Api/api/v2/shipments/$tracking/scans" $adminToken $null
 $forged = Send "POST" "$Api/api/v2/shipments/$tracking/scans" $courier8 @{ scans = @((Scan "Failed" $at.AddMinutes(26) "courier-007" $null)) }
 $otherSees = $asOther.Body -match 'Sam Fictional'
 $actual = "history as courier-008: $($asOther.Status), signature " + $(if ($otherSees) { "VISIBLE" } else { "hidden" }) +
@@ -154,26 +154,26 @@ $actual = "history as courier-008: $($asOther.Status), signature " + $(if ($othe
 Record "B-07" "courier-008 reads courier-007's scans; courier-008 uploads as courier-007" "signature hidden from courier-008; upload 403" $actual (-not $otherSees -and $forged.Status -eq 403)
 
 # B-08 API security headers
-$r = Send "GET" "$Api/api/v2/shipments?pageSize=1" $admin $null
+$r = Send "GET" "$Api/api/v2/shipments?pageSize=1" $adminToken $null
 $missing = @("X-Content-Type-Options", "X-Frame-Options", "Referrer-Policy") | Where-Object { $r.Headers -notmatch "(?im)^$($_):" }
 $actual = if ($missing) { "missing: " + ($missing -join ", ") } else { "all three present" }
 Record "B-08" "Headers of an API response" "nosniff, DENY, no-referrer" $actual (-not $missing)
 
 # B-11 SQL injection attempts
 $city = [uri]::EscapeDataString("' OR '1'='1")
-$r1 = Send "GET" "$Api/api/v2/shipments?city=$city" $admin $null
+$r1 = Send "GET" "$Api/api/v2/shipments?city=$city" $adminToken $null
 $count = $null
 try { $count = ($r1.Body | ConvertFrom-Json).totalCount } catch { }
-$r2 = Send "GET" "$Api/api/v2/shipments/APX-00000001'%20OR%201=1--" $admin $null
+$r2 = Send "GET" "$Api/api/v2/shipments/APX-00000001'%20OR%201=1--" $adminToken $null
 Record "B-11" "GET ?city=' OR '1'='1 and /shipments/APX-00000001' OR 1=1--" "200 with 0 items; 400 or 404" "$($r1.Status) with totalCount $count; $($r2.Status)" ($r1.Status -eq 200 -and $count -eq 0 -and ($r2.Status -eq 404 -or $r2.Status -eq 400))
 
 # B-13a stored XSS payload through the API (shown later in the admin panel)
 $xssTracking = NewTracking
-$r = Send "POST" "$Api/api/v2/shipments" $admin (NewShipment $xssTracking "<script>alert(1)</script>")
+$r = Send "POST" "$Api/api/v2/shipments" $adminToken (NewShipment $xssTracking "<script>alert(1)</script>")
 Record "B-13a" "POST /api/v2/shipments with recipientName <script>alert(1)</script>" "201 (stored as data); shown as text in the admin panel" "$($r.Status); open $Admin/shipments/$xssTracking to check" ($r.Status -eq 201 -or $r.Status -eq 400)
 
 # B-14 error handling
-$r = Send "POST" "$Api/api/v2/shipments" $admin $null @() '{"trackingNumber": "APX-1", "weightKg": "<b>x</b>",'
+$r = Send "POST" "$Api/api/v2/shipments" $adminToken $null @() '{"trackingNumber": "APX-1", "weightKg": "<b>x</b>",'
 $leak = $r.Body -match '\s+at\s+\w+\.|Exception:|StackTrace'
 $actual = "$($r.Status), stack trace " + $(if ($leak) { "SHOWN" } else { "not shown" })
 Record "B-14" "POST /api/v2/shipments with broken JSON" "400 problem+json, no stack trace" $actual ($r.Status -eq 400 -and -not $leak)
@@ -182,8 +182,11 @@ Record "B-14" "POST /api/v2/shipments with broken JSON" "400 problem+json, no st
 foreach ($site in @(@{ Id = "B-15w"; Url = "$Web/Account/Login" }, @{ Id = "B-15a"; Url = "$Admin/account/login" })) {
     $r = Send "GET" $site.Url $null $null
     $csp = ([regex]::Match($r.Headers, "(?im)^Content-Security-Policy:\s*(.+)$")).Groups[1].Value.Trim()
-    $cookies = ([regex]::Matches($r.Headers, "(?im)^Set-Cookie:\s*([^;=]+)=[^;]*;(.+)$") | ForEach-Object { $_.Groups[1].Value + ": " + $_.Groups[2].Value.Trim() }) -join " | "
-    $ok = $csp -and $csp -notmatch "unsafe-inline" -and $r.Headers -match "(?im)^X-Content-Type-Options:\s*nosniff" -and $r.Headers -match "(?im)^X-Frame-Options:\s*DENY"
+    $cookieList = @([regex]::Matches($r.Headers, "(?im)^Set-Cookie:\s*([^;=]+)=[^;]*;(.+)$") | ForEach-Object { $_.Groups[1].Value + ": " + $_.Groups[2].Value.Trim() })
+    $cookies = $cookieList -join " | "
+    $weakCookies = @($cookieList | Where-Object { $_ -notmatch "secure" -or $_ -notmatch "httponly" -or $_ -notmatch "samesite" })
+    $ok = $csp -and $csp -notmatch "unsafe-inline" -and $r.Headers -match "(?im)^X-Content-Type-Options:\s*nosniff" -and
+          $r.Headers -match "(?im)^X-Frame-Options:\s*DENY" -and $weakCookies.Count -eq 0
     Record $site.Id "GET $($site.Url) headers" "CSP without unsafe-inline, nosniff, DENY; cookies Secure + HttpOnly + SameSite" "HTTP $($r.Status); CSP: $csp; cookies: $cookies" $ok
 }
 
