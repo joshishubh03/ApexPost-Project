@@ -12,3 +12,15 @@ that the real code base does not contain (see SECURITY-FINDINGS.md, findings D-0
 
 Commit 1 adds the vulnerable code and is scanned. Commit 2 fixes each one, adds a regression test, and is
 scanned again. All values are fictional; nothing here was ever deployed.
+
+## Fixes (commit 2)
+
+| ID | Fix | Regression test |
+|---|---|---|
+| D-01 | Constant SQL text with a typed `@transactionNumber` parameter (`SqlDbType.VarChar, 40`) | `VulnDemoTests.Sql_injection_payload_is_treated_as_data` (SQL Server) and `SecurityConfigurationTests.Sql_is_never_built_by_concatenating_or_interpolating_strings` |
+| D-02 | `DemoCredentials` deleted; real settings come from User Secrets / environment variables only | `SecurityConfigurationTests.Source_code_contains_no_hardcoded_credentials`, `Committed_configuration_files_contain_no_secrets`, gitleaks |
+| D-03 | `TempFileTokenStore` deleted; the app keeps `SecureStorageTokenStore` (MAUI SecureStorage) | `TokenStorageTests.The_only_token_store_in_shared_code_is_the_in_memory_one` |
+| D-04 | The view writes `@Model.Text`, which Razor HTML-encodes | `SqlServerWebTests.Vuln_demo_echo_html_encodes_an_xss_payload` and `SecurityConfigurationTests.Views_and_components_never_render_raw_html` |
+
+The fictional demo secrets from commit 1 stay in this branch's history. They were never real, so there is nothing to
+rotate; with a real secret the fix would be to rotate it first and then remove it.

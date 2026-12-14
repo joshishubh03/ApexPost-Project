@@ -135,6 +135,20 @@ public sealed class SqlServerWebTests(SqlServerTestDatabase database)
     }
 
     [Fact]
+    public async Task Vuln_demo_echo_html_encodes_an_xss_payload()
+    {
+        // WEEK 6 A2 DEMO (branch week6-vuln-demo only): regression test for the XSS fix D-04.
+        var data = await TestData.LoadAsync(database);
+        await using var factory = new SqlServerWebFactory(database.ConnectionString);
+        using var client = factory.CreateStaffClient(StaffRole.CounterClerk, data.ClerkId, data.BranchId);
+
+        var html = await client.GetStringAsync("/VulnDemo/Echo?text=" + Uri.EscapeDataString("<script>alert(1)</script>"));
+
+        Assert.Contains("&lt;script&gt;alert(1)&lt;/script&gt;", html, StringComparison.Ordinal);
+        Assert.DoesNotContain("<script>alert(1)</script>", html, StringComparison.Ordinal);
+    }
+
+    [Fact]
     public async Task Daily_sales_report_returns_the_same_totals_as_the_stored_procedure()
     {
         var data = await TestData.LoadAsync(database);

@@ -4,5 +4,6 @@
 }
 
 <h1 class="h4">Week 6 A2 demo: search echo</h1>
-<p class="text-muted">Deliberately vulnerable page on the week6-vuln-demo branch. Never merged.</p>
-<p>You searched for: @Html.Raw(Model.Text)</p>
+<p class="text-muted">Demo page on the week6-vuln-demo branch (fixed version). Never merged.</p>
+@* Fixed: Razor HTML-encodes the value, so markup in the query string is shown as text. *@
+<p>You searched for: @Model.Text</p>
