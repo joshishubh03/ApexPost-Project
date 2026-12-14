@@ -33,20 +33,8 @@ else if (counts is not null)
 @code {
     private Dictionary<CourierShipmentStatus, int>? counts;
 
-    protected override async Task OnInitializedAsync()
-    {
-        var result = new Dictionary<CourierShipmentStatus, int>();
-        foreach (var status in Enum.GetValues<CourierShipmentStatus>())
-        {
-            var page = await CallAsync(api => api.ListShipmentsAsync(1, 1, status, null));
-            if (page is null)
-            {
-                return;
-            }
-
-            result[status] = page.TotalCount;
-        }
-
-        counts = result;
-    }
+    // Week 6 A4 (investigation 2): the six counts used to be fetched one after another in a foreach loop.
+    protected override async Task OnInitializedAsync() =>
+        counts = await ShipmentStatusCounter.CountAllAsync<CourierShipmentStatus>(async status =>
+            (await CallAsync(api => api.ListShipmentsAsync(1, 1, status, null)))?.TotalCount);
 }
