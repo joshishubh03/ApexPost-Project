@@ -96,7 +96,7 @@ The real code has no instance of the four categories, so the branch adds one cle
 | B-07 | `SecurityApiTests.A_courier_sees_the_signature_name_only_on_their_own_scans` |
 | B-08 | `SecurityApiTests.Every_api_response_carries_the_security_headers` |
 | B-16 | `WebIntegrationTests.The_antiforgery_cookie_is_secure_http_only_and_same_site` |
-| F-15 | `WebIntegrationTests.A_form_post_without_an_antiforgery_token_is_rejected`, `Read_only_pages_reject_other_http_methods` |
+| F-15 | `WebIntegrationTests.A_form_post_without_an_antiforgery_token_is_rejected`, `Read_only_pages_accept_get_only` |
 
 ## 6. Burp testing (A3)
 

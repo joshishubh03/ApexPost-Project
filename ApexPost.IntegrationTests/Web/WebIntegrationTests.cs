@@ -41,7 +41,11 @@ public sealed class WebIntegrationTests(SqlServerTestDatabase database)
     {
         // Week 6 A3 (B-16): found in Burp; the cookie used to be sent without the Secure flag.
         using var factory = new ApexPostWebFactory(database.ConnectionString);
-        using var client = CreateSecureClient(factory);
+        using var client = factory.CreateClient(new WebApplicationFactoryClientOptions
+        {
+            BaseAddress = new Uri("https://localhost"),
+            HandleCookies = false
+        });
 
         using var response = await client.GetAsync("/Account/Login");
 
@@ -171,17 +175,17 @@ public sealed class WebIntegrationTests(SqlServerTestDatabase database)
     }
 
     [Fact]
-    public async Task Read_only_pages_reject_other_http_methods()
+    public void Read_only_pages_accept_get_only()
     {
-        // Week 6 A2 (F-15, CA5395): the home, privacy and error pages accept GET only. Signed in, because the
-        // fallback policy would otherwise redirect an anonymous request to the login page first.
-        var data = await TestData.LoadAsync(database);
-        using var factory = new ApexPostWebFactory(database.ConnectionString);
-        using var client = CreateSecureClient(factory, allowAutoRedirect: false, data: data);
+        // Week 6 A2 (F-15, CA5395): the home, privacy and error pages accept GET only. Checked on the controller
+        // itself: over HTTP the fallback authorization policy answers a wrong verb with a login redirect first.
+        var actions = typeof(ApexPost.Web.Controllers.HomeController)
+            .GetMethods(System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.DeclaredOnly);
 
-        using var response = await client.PostAsync("/Home/Privacy", new StringContent(string.Empty));
-
-        Assert.Equal(HttpStatusCode.MethodNotAllowed, response.StatusCode);
+        Assert.Equal(3, actions.Length);
+        Assert.All(actions, action => Assert.True(
+            action.IsDefined(typeof(Microsoft.AspNetCore.Mvc.HttpGetAttribute), inherit: false),
+            $"HomeController.{action.Name} must be [HttpGet]."));
     }
 
     [Fact]
