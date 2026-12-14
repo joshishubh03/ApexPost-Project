@@ -53,7 +53,9 @@ public static class ContractMappings
         TotalPages = page.TotalPages
     };
 
-    public static ScanResponse ToResponse(this CourierScan scan) => new()
+    /// <param name="scan">The stored scan.</param>
+    /// <param name="includeSignature">False hides the recipient's signature name (see ScansController.History).</param>
+    public static ScanResponse ToResponse(this CourierScan scan, bool includeSignature = true) => new()
     {
         ScanId = ScanIdPrefix + scan.Id.ToString("D"),
         ScanType = scan.ScanType,
@@ -61,7 +63,7 @@ public static class ContractMappings
         Location = scan.Location,
         ScannedAtUtc = scan.ScannedAtUtc,
         Notes = scan.Notes,
-        SignatureName = scan.SignatureName,
+        SignatureName = includeSignature ? scan.SignatureName : null,
         ReceivedAtUtc = scan.ReceivedAtUtc
     };
 

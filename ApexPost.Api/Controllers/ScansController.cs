@@ -66,6 +66,15 @@ public sealed class ScansController(CourierShipmentService shipments) : Controll
     [EndpointSummary("Get scan history")]
     [ProducesResponseType<IReadOnlyList<ScanResponse>>(StatusCodes.Status200OK, "application/json")]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound, "application/problem+json")]
-    public async Task<ActionResult<IReadOnlyList<ScanResponse>>> History(string trackingNumber, CancellationToken cancellationToken) =>
-        Ok((await shipments.GetScanHistoryAsync(trackingNumber, cancellationToken)).Select(scan => scan.ToResponse()).ToArray());
+    public async Task<ActionResult<IReadOnlyList<ScanResponse>>> History(string trackingNumber, CancellationToken cancellationToken)
+    {
+        // Week 6 A3 (SECURITY-FINDINGS.md, B-07): any signed-in courier may follow a shipment, but the recipient's
+        // signature name is personal data. Only an admin, or the courier who took that scan, gets to see it.
+        var isAdmin = User.IsInRole(ApexPostClaims.AdminRole);
+        var courierId = User.FindFirstValue(ApexPostClaims.CourierId);
+        var scans = await shipments.GetScanHistoryAsync(trackingNumber, cancellationToken);
+        return Ok(scans
+            .Select(scan => scan.ToResponse(includeSignature: isAdmin || string.Equals(scan.CourierId, courierId, StringComparison.Ordinal)))
+            .ToArray());
+    }
 }

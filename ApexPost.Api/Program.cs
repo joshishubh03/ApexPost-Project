@@ -179,6 +179,7 @@ var app = builder.Build();
 
 // Correlation ID first, so every later log line (including the request summary) carries it.
 app.UseMiddleware<CorrelationIdMiddleware>();
+app.UseMiddleware<ApiSecurityHeadersMiddleware>();
 app.UseApexPostRequestLogging();
 app.UseExceptionHandler();
 app.UseStatusCodePages();
