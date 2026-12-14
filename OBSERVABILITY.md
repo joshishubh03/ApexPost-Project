@@ -33,7 +33,14 @@ OpenTelemetry for traces and metrics. The admin panel (Part B) uses the same pro
 
 **Proof:** `ApexPost.UnitTests/Observability/SensitiveDataMaskingTests.cs` logs a password, a JWT, an API key, a
 destructured login object and a `Bearer` header through the enricher and asserts that none of the values reach the
-sink. Log sample (after running the API and calling `/dev/token`): *(paste a line from the JSON log file here)*
+sink. Log sample from the rolling JSON file (`a5-masking.png`): a sign-in attempt whose user name was the text
+`Bearer Fake-Demo-Token.abc123.def456`. The token never reaches the file:
+
+```json
+{"@t":"2026-12-14T16:46:56.4421809Z","@mt":"Failed sign-in for {UserName}","@l":"Warning","@tr":"8ba89626190ebdb2b0722bdee3c84468","@sp":"a8f956ce35f4804b","UserName":"Bearer ***","SourceContext":"ApexPost.Api.Auth","RequestPath":"/api/auth/token","CourierId":null,"UserId":"anonymous","CorrelationId":"8ba89626190ebdb2b0722bdee3c84468","Application":"ApexPost.Api","EnvironmentName":"Development"}
+```
+
+(`RequestId`, `ConnectionId` and `MachineName` left out here for width.)
 
 ## 3. Telemetry (OpenTelemetry)
 
