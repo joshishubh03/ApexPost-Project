@@ -23,9 +23,9 @@ instead of waiting for the next scan.
 | Tool | Result |
 |---|---|
 | T1 SonarQube | After A1: 0 vulnerabilities, 0 security hotspots, security rating A (QUALITY-REPORT.md). Two S7039 CSP issues surfaced during A1 and were fixed (F-03) |
-| T2 NuGet advisories | Two vulnerable packages found by NuGet audit during Week 6 and fixed (F-01, F-02). Final scan: `<fill from a2-main-vulnerable-packages.txt>` |
+| T2 NuGet advisories | Two vulnerable packages found by NuGet audit during Week 6 and fixed (F-01, F-02). Final scan (13 Dec 2026): **no vulnerable packages** in any of the 16 server projects |
 | T3 .NET security analyzers | `<fill from a2-main-dotnet-analyzers.txt>` |
-| T4 gitleaks | `<fill from a2-main-gitleaks.json>` |
+| T4 gitleaks | 106 commits scanned (all branches), **23 findings, none a live secret**: 20 PBKDF2 password hashes of fictional demo staff in a since-deleted seed file (F-14), 2 README placeholders and 1 sample token in a test (F-12). The reviewed fingerprints are listed in `.gitleaksignore`, so a re-scan reports only new findings |
 
 ## 2. Findings
 
@@ -43,8 +43,9 @@ Severity follows the tool's rating where there is one, otherwise CVSS-style judg
 | F-08 | Manual review | Insecure storage (token) | `ApexPost.Courier/Services/PlatformServices.cs:11-22` | Info | **No instance** | none | The courier's JWT is stored only in MAUI `SecureStorage` (Android Keystore / Windows DPAPI), never in Preferences or files. Guarded by `TokenStorageTests` |
 | F-09 | Manual review | Insecure storage (personal data in a local database) | `ApexPost.Courier.Offline.Domain/Domain/ShipmentScan.cs` (`SignatureName`), stored by `CourierDatabase` (Couchbase Lite) | Medium | **Accepted risk** | none | A Delivered scan keeps the recipient's signature name in the offline database until it is synced. Couchbase Lite Community has no database encryption. Mitigations: app-private storage, `android:allowBackup="false"`, device encryption, no other personal data stored offline. See MOBILE-SECURITY.md |
 | F-10 | Manual review + A5 tests | Insecure storage (logs) | `ApexPost.Observability/SensitiveDataMaskingEnricher.cs` | Info | **No instance** | `a33fdc3` | Passwords, tokens, API keys, cookies, phone, e-mail, recipient name and address are masked before any sink, and bearer tokens/JWTs inside messages are redacted. Proved by `SensitiveDataMaskingTests` |
-| F-11 | T4 + T1 + manual | Hard-coded secrets | `appsettings*.json`, all source, Git history | Info | **No instance** | none | JWT signing keys, partner API keys and admin password hashes live in User Secrets; connection strings use Windows authentication (no password). `<confirm with the gitleaks result>` |
-| F-12 | Manual review | Hard-coded secrets (test code) | `ApexPost.IntegrationTests/Api/ApiTestHost.cs:82`, `SqlServer/SqlServerTestDatabase.cs:20` | Info | **False positive** | none | Fictional test-only passwords for disposable test hosts and databases; never valid anywhere else |
+| F-11 | T4 + T1 + manual | Hard-coded secrets | `appsettings*.json`, all source, Git history | Info | **No instance** | none | JWT signing keys, partner API keys and admin password hashes live in User Secrets; connection strings use Windows authentication (no password). gitleaks found no live secret in the working tree or history (see F-12, F-14) |
+| F-12 | T4 + manual review | Hard-coded secrets (false positives) | `ApexPost.UnitTests/Observability/SensitiveDataMaskingTests.cs:14` (gitleaks `jwt`), `README.md:80,83` in commits `01632fc`/`9781b4c` (`curl-auth-header`), `ApexPost.IntegrationTests/Api/ApiTestHost.cs:82`, `SqlServer/SqlServerTestDatabase.cs:20` | Info | **False positive** | none | A sample token whose "signature" is the text `signature-value`, used to prove log masking; the README value is the placeholder `replace-with-a-local-secret`; the test passwords are fictional and only valid for disposable test hosts and databases. Fingerprints recorded in `.gitleaksignore` |
+| F-14 | T4 (`generic-api-key` ×20) | Hard-coded secrets (password hashes in history) | `data/staff.json` (added in `11cb5f7`, deleted in `5eca7d3`) | Low | **Accepted risk** | none | The Week 1 file-based staff store committed ASP.NET Core Identity v3 hashes (PBKDF2-HMAC-SHA512, 100,000 iterations, salted) of 20 fictional demo accounts. The file no longer exists and the accounts are now seeded into SQL Server from the `DemoData:Password` User Secret. Hashes cannot be reversed directly, but anyone with the history could try offline guessing, so the demo password must never be reused for a real account. History is not rewritten because the accounts are fictional and the repository history is part of the assessment |
 | F-13 | Process review | Secret exposure outside the repository | SonarQube analysis token | Medium | **Fixed (rotated)** | none (not in Git) | Analysis tokens were twice copied into a shared terminal transcript while setting up A1. They were never committed (the scripts read `$env:SONAR_TOKEN` only, and `sonar-project.properties` is refused). Each exposed token was revoked in SonarQube and replaced; the token is now entered with `Read-Host -AsSecureString` so it is never echoed |
 | B-07 | T5 (Burp Repeater) | Authorization / personal data | `ApexPost.Api/Controllers/ScansController.cs` (`History`) | Medium | **Fixed** | "Week 6 A3: hide other couriers' signature names in scan history" | Any signed-in courier could read the recipient's signature name on scans taken by another courier. Now only an admin or the courier who took the scan sees it; tracking itself stays shared |
 | B-08 | T5 (Burp Proxy) | Security headers | `ApexPost.Api/Program.cs` pipeline | Low | **Fixed** | "Week 6 A3: security headers on every API response" | API responses had no `X-Content-Type-Options`, `X-Frame-Options` or `Referrer-Policy`. Added `ApiSecurityHeadersMiddleware` |
@@ -97,7 +98,10 @@ The real code has no instance of the four categories, so the branch adds one cle
 **Setup.** Burp Suite Community, proxy listener `127.0.0.1:8080`, Burp's embedded browser. Target scope set to
 `https://localhost:7301` (API), `https://localhost:7020` (Web) and `https://localhost:7401` (admin panel) only, with
 "drop out-of-scope requests" on. Tokens come from the Development-only `GET /dev/token?roles=...&courierId=...`.
-Never pointed at any external site.
+Never pointed at any external site. The API requests (B-01 to B-08, B-11, B-13a, B-14) and the header checks
+(B-15) are scripted in `scripts/a3-api-tests.ps1`, which sends them **through the Burp proxy** and writes a results
+table; each request was then inspected in Proxy history and the interesting ones replayed and edited in Repeater.
+The script was run before and after the fixes for B-07 and B-08.
 
 Columns: request (what was sent, in Repeater unless noted), expected result, actual result, and for a
 vulnerability the fix and re-test. Screenshots: `docs/week6/a3-<id>.png`.

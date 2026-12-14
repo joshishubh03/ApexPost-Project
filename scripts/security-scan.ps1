@@ -38,7 +38,7 @@ Write-Host "1. NuGet advisories: $($vulnerable.Count) project(s) with vulnerable
 # 2. .NET analyzers with every security rule enabled (CA2100 SQL, CA3001-CA3012 injection, CA5xxx crypto, ...).
 $buildLog = Join-Path $OutFolder "a2-$Label-dotnet-analyzers-build.log"
 dotnet build ApexPost.Server.slnf --no-incremental -nodeReuse:false `
-    -p:AnalysisModeSecurity=All -p:TreatWarningsAsErrors=false -warnaserror- 2>&1 | Set-Content $buildLog
+    -p:AnalysisModeSecurity=All -p:TreatWarningsAsErrors=false 2>&1 | Set-Content $buildLog
 $analyzerFile = Join-Path $OutFolder "a2-$Label-dotnet-analyzers.txt"
 $warnings = Select-String -Path $buildLog -Pattern "warning (CA2100|CA21\d\d|CA30\d\d|CA53\d\d|CA54\d\d|CA5\d{3}|EF1\d{3}|SYSLIB\d{4}|S2068|S2077|S5443|S4790|S5332)" |
     ForEach-Object { ($_.Line -replace "\s+\[[^\]]+\]$", "").Trim() } | Sort-Object -Unique
