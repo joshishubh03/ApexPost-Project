@@ -66,6 +66,7 @@ var jwtSettings = builder.Configuration.GetSection(JwtSettings.SectionName).Get<
 jwtSettings.Validate();
 builder.Services.AddSingleton(jwtSettings);
 builder.Services.AddSingleton<DevelopmentTokenIssuer>();
+builder.Services.AddSingleton<ApexPost.Api.DebugDemo.ScanBatchAuditCache>(); // WEEK 6 A4 DEMO (week6-debug-demo only)
 builder.Services
     .AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
     .AddJwtBearer(options =>
@@ -240,6 +241,13 @@ if (app.Environment.IsDevelopment())
                 return Results.Problem(exception.Message, statusCode: StatusCodes.Status400BadRequest, title: "Invalid token request.");
             }
         })
+        .AllowAnonymous()
+        .ExcludeFromDescription();
+
+    // WEEK 6 A4 DEMO (branch week6-debug-demo only, never merged): every call "remembers" a fake scan batch, so a
+    // loop of calls reproduces the memory leak analysed with dotnet-dump in DEBUGGING-LOG.md (investigation 3).
+    app.MapPost("/debug/scan-batches", (int? scans, ApexPost.Api.DebugDemo.ScanBatchAuditCache cache) =>
+            Results.Ok(new { batchId = cache.Remember(scans ?? 10), cachedBatches = cache.Count }))
         .AllowAnonymous()
         .ExcludeFromDescription();
 }
