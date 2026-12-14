@@ -3,21 +3,27 @@ using System.Collections.Concurrent;
 namespace ApexPost.Api.DebugDemo;
 
 /// <summary>
-/// WEEK 6 A4 DEMO (branch week6-debug-demo only, never merged). DELIBERATELY LEAKY, to practise memory dump analysis
-/// (DEBUGGING-LOG.md, investigation 3). It "remembers" every uploaded scan batch for auditing in a static dictionary
-/// that nothing ever removes from, so the API's memory grows with every request until the process is restarted.
+/// WEEK 6 A4 DEMO (branch week6-debug-demo only, never merged). FIXED version of the leaky audit cache from
+/// DEBUGGING-LOG.md, investigation 3: an instance field of a singleton (no static root) holding at most
+/// <see cref="Capacity"/> batches; the oldest is dropped when a new one arrives, so memory stays flat.
 /// </summary>
 public sealed class ScanBatchAuditCache
 {
-    private static readonly ConcurrentDictionary<Guid, ScanBatchRecord> Batches = new();
+    public const int Capacity = 500;
 
-    public int Count => Batches.Count;
+    private readonly ConcurrentQueue<ScanBatchRecord> batches = new();
+
+    public int Count => batches.Count;
 
     public Guid Remember(int scanCount)
     {
-        // The raw payload is kept "for auditing": 64 KB per batch makes the growth easy to see.
         var record = new ScanBatchRecord(Guid.NewGuid(), DateTimeOffset.UtcNow, scanCount, new byte[64 * 1024]);
-        Batches[record.BatchId] = record;
+        batches.Enqueue(record);
+        while (batches.Count > Capacity && batches.TryDequeue(out _))
+        {
+            // Drop the oldest batches until the cache is back at its capacity.
+        }
+
         return record.BatchId;
     }
 }
