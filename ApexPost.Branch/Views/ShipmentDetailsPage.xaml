@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!--
+  Shipment details (pushed on the navigation stack from the list). Content switching: the "Overview / Scan history"
+  header swaps two ContentViews inside the content host below it.
+-->
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:controls="clr-namespace:ApexPost.Branch.Controls"
+             x:Class="ApexPost.Branch.Views.ShipmentDetailsPage"
+             Title="{Binding Title}">
+    <Grid RowDefinitions="Auto,Auto,*" Style="{StaticResource PageContent}" RowSpacing="12">
+        <!-- Row 0: title, status badge, edit -->
+        <Grid Grid.Row="0" ColumnDefinitions="*,Auto" ColumnSpacing="10">
+            <VerticalStackLayout Grid.Column="0" Spacing="4">
+                <Label Text="{Binding Shipment.TrackingNumber}" Style="{StaticResource PageTitleLabel}" />
+                <controls:StatusBadge Status="{Binding Shipment.Status}" />
+            </VerticalStackLayout>
+            <Button Grid.Column="1" Text="Edit" Command="{Binding EditCommand}" VerticalOptions="Start" />
+        </Grid>
+
+        <!-- Row 1: section header + messages -->
+        <VerticalStackLayout Grid.Row="1" Spacing="8">
+            <HorizontalStackLayout Spacing="8">
+                <Button Text="Overview" Style="{StaticResource ChipButton}" Command="{Binding ShowSectionCommand}" CommandParameter="Overview">
+                    <Button.Triggers>
+                        <DataTrigger TargetType="Button" Binding="{Binding IsOverviewSelected}" Value="True">
+                            <Setter Property="BackgroundColor" Value="{DynamicResource ChipSelectedBackground}" />
+                            <Setter Property="TextColor" Value="{DynamicResource ChipSelectedText}" />
+                        </DataTrigger>
+                    </Button.Triggers>
+                </Button>
+                <Button Text="{Binding ScanCountText, StringFormat='Scan history ({0})'}" Style="{StaticResource ChipButton}" Command="{Binding ShowSectionCommand}" CommandParameter="Scans">
+                    <Button.Triggers>
+                        <DataTrigger TargetType="Button" Binding="{Binding IsScansSelected}" Value="True">
+                            <Setter Property="BackgroundColor" Value="{DynamicResource ChipSelectedBackground}" />
+                            <Setter Property="TextColor" Value="{DynamicResource ChipSelectedText}" />
+                        </DataTrigger>
+                    </Button.Triggers>
+                </Button>
+            </HorizontalStackLayout>
+            <controls:MessageBanner Message="{Binding ErrorMessage}"
+                                    ShowRetry="{Binding CanRetry}"
+                                    RetryCommand="{Binding LoadCommand}" />
+            <ActivityIndicator IsRunning="{Binding IsBusy}" IsVisible="{Binding IsBusy}" HorizontalOptions="Start" />
+        </VerticalStackLayout>
+
+        <!-- Row 2: content host; the code-behind puts the overview or the scan history in it. -->
+        <ContentView x:Name="SectionHost" Grid.Row="2" />
+    </Grid>
+</ContentPage>
