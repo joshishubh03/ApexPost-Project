@@ -5,31 +5,37 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
     xmlns:vm="clr-namespace:ApexPost.Courier.ViewModels"
     xmlns:models="clr-namespace:ApexPost.Courier.Models"
+    xmlns:controls="clr-namespace:ApexPost.Courier.Controls"
+    xmlns:styles="clr-namespace:ApexPost.Courier.Styles"
     x:Class="ApexPost.Courier.Pages.RunSheetRelayCommandPage"
     x:DataType="vm:RunSheetRelayCommandViewModel"
     Title="RelayCommand Lab"
-    BackgroundColor="#F4F6FA">
+    BackgroundColor="{AppThemeBinding Light=#F4F6FA, Dark=#121417}">
+    <ContentPage.Resources>
+        <styles:LabStyles />
+    </ContentPage.Resources>
     <ScrollView>
         <VerticalStackLayout Padding="20" Spacing="14">
-            <Label Text="Delivery run sheet" FontSize="26"
-                   FontAttributes="Bold" TextColor="#1F4E79" />
+            <controls:ThemePicker x:Name="ThemeSwitch" />
 
-            <Border BackgroundColor="White" Padding="16"
-                    StrokeThickness="0"
+            <Label Text="Delivery run sheet" Style="{StaticResource LabTitle}" />
+
+            <Border Style="{StaticResource LabCard}"
                     StrokeShape="RoundRectangle 14">
                 <VerticalStackLayout Spacing="10">
-                    <Label Text="{Binding FormTitle}" FontSize="18"
-                           FontAttributes="Bold" />
+                    <Label Text="{Binding FormTitle}" Style="{StaticResource LabHeading}" />
                     <Entry Placeholder="Tracking number (APX-12345678)"
+                           Style="{StaticResource LabEntry}"
                            Text="{Binding TrackingNumber, Mode=TwoWay}" />
                     <Entry Placeholder="City"
+                           Style="{StaticResource LabEntry}"
                            Text="{Binding City, Mode=TwoWay}" />
                     <Grid ColumnDefinitions="*,*" ColumnSpacing="10">
                         <Button Grid.Column="0"
                                 Text="{Binding SaveButtonText}"
                                 Command="{Binding SaveStopCommand}" />
+                        <!-- Default button style, so it visibly greys out when ClearCommand.CanExecute is false. -->
                         <Button Grid.Column="1" Text="Clear"
-                                BackgroundColor="#5F6B7A" TextColor="White"
                                 Command="{Binding ClearCommand}" />
                     </Grid>
                 </VerticalStackLayout>
@@ -37,15 +43,15 @@
 
             <!-- Exercise 3: the delete confirmation is part of the page, driven by the ViewModel. -->
             <Border IsVisible="{Binding HasPendingDelete}"
-                    BackgroundColor="#FDECEA" Padding="16"
-                    StrokeThickness="0"
+                    Style="{StaticResource LabConfirm}"
                     StrokeShape="RoundRectangle 14">
                 <VerticalStackLayout Spacing="10">
                     <Label Text="{Binding PendingDeleteMessage}"
+                           Style="{StaticResource LabText}"
                            FontAttributes="Bold" />
                     <Grid ColumnDefinitions="*,*" ColumnSpacing="10">
                         <Button Grid.Column="0" Text="Yes, remove"
-                                BackgroundColor="#B3261E" TextColor="White"
+                                Style="{StaticResource LabDangerButton}"
                                 Command="{Binding ConfirmDeleteCommand}" />
                         <Button Grid.Column="1" Text="Keep it"
                                 Command="{Binding CancelDeleteCommand}" />
@@ -55,6 +61,7 @@
 
             <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
                 <Label Grid.Column="0" Text="{Binding StopCountText}"
+                       Style="{StaticResource LabText}"
                        FontSize="20" FontAttributes="Bold"
                        VerticalOptions="Center" />
                 <Button Grid.Column="1" Text="Clear all"
@@ -63,30 +70,29 @@
 
             <CollectionView ItemsSource="{Binding Stops}">
                 <CollectionView.EmptyView>
-                    <Label Text="No stops yet." Padding="12" />
+                    <Label Text="No stops yet." Padding="12" Style="{StaticResource LabMuted}" />
                 </CollectionView.EmptyView>
                 <CollectionView.ItemTemplate>
                     <!-- Inside the template the BindingContext is one DeliveryStop, so the page's commands are
                          reached with RelativeSource, and CommandParameter="{Binding .}" passes the row's stop. -->
                     <DataTemplate x:DataType="models:DeliveryStop">
-                        <Border BackgroundColor="White" Padding="12"
-                                Margin="0,4" StrokeThickness="0"
+                        <Border Style="{StaticResource LabRow}"
                                 StrokeShape="RoundRectangle 12">
                             <Grid ColumnDefinitions="*,Auto,Auto"
                                   ColumnSpacing="8">
                                 <VerticalStackLayout Grid.Column="0"
                                                      Spacing="4">
                                     <Label Text="{Binding TrackingNumber}"
+                                           Style="{StaticResource LabText}"
                                            FontAttributes="Bold" FontSize="16" />
                                     <Label Text="{Binding City}"
-                                           TextColor="Gray" />
+                                           Style="{StaticResource LabMuted}" />
                                 </VerticalStackLayout>
                                 <Button Grid.Column="1" Text="Edit"
                                         Command="{Binding Source={RelativeSource AncestorType={x:Type vm:RunSheetRelayCommandViewModel}}, Path=EditStopCommand, x:DataType=vm:RunSheetRelayCommandViewModel}"
                                         CommandParameter="{Binding .}" />
                                 <Button Grid.Column="2" Text="Delete"
-                                        BackgroundColor="#B3261E"
-                                        TextColor="White"
+                                        Style="{StaticResource LabDangerButton}"
                                         Command="{Binding Source={RelativeSource AncestorType={x:Type vm:RunSheetRelayCommandViewModel}}, Path=DeleteStopCommand, x:DataType=vm:RunSheetRelayCommandViewModel}"
                                         CommandParameter="{Binding .}" />
                             </Grid>

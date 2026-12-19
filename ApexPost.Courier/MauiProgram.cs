@@ -74,6 +74,10 @@ public static class MauiProgram
         builder.Services.AddTransient<RunSheetRelayCommandViewModel>();
         builder.Services.AddTransient<RunSheetRelayCommandPage>();
 
+        // Light / dark theme switch (one shared ViewModel, so both lab pages show the same choice).
+        builder.Services.AddSingleton<IThemeService, MauiThemeService>();
+        builder.Services.AddSingleton<ThemeViewModel>();
+
 #if DEBUG
         builder.Logging.AddDebug();
 #endif

@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- Colours for the lab pages. Every colour has a Light and a Dark value (AppThemeBinding), so the pages follow the
+     theme chosen in the app (or the system theme). -->
+<ResourceDictionary
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    x:Class="ApexPost.Courier.Styles.LabStyles">
+
+    <Style x:Key="LabCard" TargetType="Border">
+        <Setter Property="BackgroundColor" Value="{AppThemeBinding Light=White, Dark=#1F242B}" />
+        <Setter Property="StrokeThickness" Value="0" />
+        <Setter Property="Padding" Value="16" />
+    </Style>
+
+    <Style x:Key="LabRow" TargetType="Border">
+        <Setter Property="BackgroundColor" Value="{AppThemeBinding Light=White, Dark=#1F242B}" />
+        <Setter Property="StrokeThickness" Value="0" />
+        <Setter Property="Padding" Value="12" />
+        <Setter Property="Margin" Value="0,4" />
+    </Style>
+
+    <Style x:Key="LabConfirm" TargetType="Border">
+        <Setter Property="BackgroundColor" Value="{AppThemeBinding Light=#FDECEA, Dark=#3A1D1C}" />
+        <Setter Property="StrokeThickness" Value="0" />
+        <Setter Property="Padding" Value="16" />
+    </Style>
+
+    <Style x:Key="LabTitle" TargetType="Label">
+        <Setter Property="FontSize" Value="26" />
+        <Setter Property="FontAttributes" Value="Bold" />
+        <Setter Property="TextColor" Value="{AppThemeBinding Light=#1F4E79, Dark=#8AB4F8}" />
+    </Style>
+
+    <Style x:Key="LabHeading" TargetType="Label">
+        <Setter Property="FontSize" Value="18" />
+        <Setter Property="FontAttributes" Value="Bold" />
+        <Setter Property="TextColor" Value="{AppThemeBinding Light=#1B1F24, Dark=#E8EAED}" />
+    </Style>
+
+    <Style x:Key="LabText" TargetType="Label">
+        <Setter Property="TextColor" Value="{AppThemeBinding Light=#1B1F24, Dark=#E8EAED}" />
+    </Style>
+
+    <Style x:Key="LabMuted" TargetType="Label">
+        <Setter Property="TextColor" Value="{AppThemeBinding Light=#5F6B7A, Dark=#A0A7B0}" />
+    </Style>
+
+    <Style x:Key="LabEntry" TargetType="Entry">
+        <Setter Property="TextColor" Value="{AppThemeBinding Light=#1B1F24, Dark=#E8EAED}" />
+        <Setter Property="PlaceholderColor" Value="{AppThemeBinding Light=#6B7280, Dark=#9AA0A6}" />
+    </Style>
+
+    <Style x:Key="LabDangerButton" TargetType="Button">
+        <Setter Property="BackgroundColor" Value="#B3261E" />
+        <Setter Property="TextColor" Value="White" />
+    </Style>
+</ResourceDictionary>
