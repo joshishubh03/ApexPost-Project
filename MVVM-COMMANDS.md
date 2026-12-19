@@ -117,15 +117,19 @@ hides it; it comes back when the state changes again.
 
 ## Screenshots (`docs/mvvm-commands/`)
 
-| File | Shows |
-|---|---|
-| `stage1-add-disabled.png` | ICommand Lab: one field empty, Add stop disabled |
-| `stage1-added.png` | ICommand Lab: a new stop added, fields cleared |
-| `stage2-list.png` | RelayCommand Lab: several stops with Edit and Delete |
-| `stage2-delete-confirm.png` | The delete confirmation panel |
-| `stage2-empty.png` | After deleting the last stop: "No stops yet.", Clear all disabled |
-| `stage2-edit.png` | Edit mode: "Edit stop APX-...", Save changes |
-| `exercise5-banner.png` | The offline banner with its Dismiss button |
+As asked: one Windows screenshot in the light theme, the other Windows screenshots in the dark theme, and one on
+Android.
+
+| File | Platform / theme | Shows |
+|---|---|---|
+| `windows-light-stage2-list.png` | Windows, Light | RelayCommand Lab: several stops with Edit and Delete, theme switch at the top |
+| `windows-dark-stage1-add-disabled.png` | Windows, Dark | ICommand Lab: one field empty, Add stop disabled |
+| `windows-dark-stage1-added.png` | Windows, Dark | ICommand Lab: a new stop added, fields cleared |
+| `windows-dark-stage2-delete-confirm.png` | Windows, Dark | The delete confirmation panel |
+| `windows-dark-stage2-edit.png` | Windows, Dark | Edit mode: "Edit stop APX-...", Save changes |
+| `windows-dark-stage2-empty.png` | Windows, Dark | After Clear all: "No stops yet.", Add stop, Clear and Clear all disabled |
+| `windows-dark-exercise5-banner.png` | Windows, Dark | The offline banner with its Dismiss button |
+| `android-stage2-list.png` | Android emulator, Dark | RelayCommand Lab on Android |
 
 ## Completion checklist
 
