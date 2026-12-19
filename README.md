@@ -411,3 +411,46 @@ banner reuses the same `RelayCommand` for a Dismiss button. Details, decisions a
 ```powershell
 dotnet build ApexPost.Courier -f net10.0-windows10.0.19041.0 -t:Run     # Windows; the lab tabs work without the API
 ```
+
+# Weeks 7-8: ApexPost Branch App (.NET MAUI)
+
+`ApexPost.Branch` is the branch staff app for Android and Windows: sign in, dashboard, shipments list (search, status
+filters, paging), details with scan history, create / edit / delete, and settings (theme, API address, sign out). It
+talks only to the ApexPost API, through the Week 4 typed client. Design, layouts, MVVM, navigation, the endpoint table
+and the API limitations: [MAUI-DESIGN.md](MAUI-DESIGN.md). Screenshots: [docs/week7-8/](docs/week7-8/).
+
+## API base addresses
+
+The address is set in one place, `ApexPost.Branch/Config/ApiConfig.cs`:
+
+| Platform | Address | Why |
+|---|---|---|
+| Windows | `https://localhost:7301/` | the API's `https` launch profile; Windows trusts the ASP.NET Core development certificate |
+| Android emulator | `http://10.0.2.2:5302/` | 10.0.2.2 is the PC as seen from the emulator; the emulator does not trust the development certificate, so it uses plain HTTP to a Development-only, http-only API instance (cleartext is allowed for 10.0.2.2 only) |
+
+## Start the API
+
+```powershell
+# once: an API user (Admin role), stored as a hash in the API's User Secrets
+./scripts/set-admin-user.ps1 -UserName admin
+
+# for Windows: the normal https profile (https://localhost:7301)
+dotnet run --project ApexPost.Api --launch-profile https
+
+# for the Android emulator, in a second window: Development, http only, port 5302.
+# The API always redirects http to https when it has an https address; with only an http address it has nothing to
+# redirect to, so the emulator can use plain http. Development only - never expose the API like this.
+$env:ASPNETCORE_ENVIRONMENT = "Development"
+dotnet run --project ApexPost.Api --no-launch-profile --urls http://localhost:5302
+```
+
+## Run the app
+
+```powershell
+dotnet build ApexPost.Branch -f net10.0-windows10.0.19041.0 -t:Run     # Windows
+dotnet build ApexPost.Branch -f net10.0-android -t:Run                    # a running Android emulator
+```
+
+Or in Visual Studio: startup project **ApexPost.Branch**, target **Windows Machine** or the emulator, F5.
+Sign in with the API user created above. Week 7 ran on sample data: in `App.xaml.cs`, swap the one line to
+`new InMemoryShipmentDataService()` (sign in with `demo` / `demo-password`).
