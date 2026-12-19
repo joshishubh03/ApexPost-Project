@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- Custom floating bottom bar (not a Shell TabBar): Dashboard, Shipments, Settings. -->
+<ContentView xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="ApexPost.Branch.Controls.BottomBar">
+    <Border Style="{StaticResource BottomBarBorder}">
+        <HorizontalStackLayout Spacing="6" HorizontalOptions="Center">
+            <Button x:Name="DashboardButton" Text="Dashboard" CommandParameter="dashboard" />
+            <Button x:Name="ShipmentsButton" Text="Shipments" CommandParameter="shipments" />
+            <Button x:Name="SettingsButton" Text="Settings" CommandParameter="settings" />
+        </HorizontalStackLayout>
+    </Border>
+</ContentView>
