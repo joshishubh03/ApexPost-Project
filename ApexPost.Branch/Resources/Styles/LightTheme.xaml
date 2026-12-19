@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- Light theme. Same keys in LightTheme.xaml and DarkTheme.xaml; pages use them through {DynamicResource}, and
+     ThemeManager swaps this dictionary at run time. -->
+<ResourceDictionary xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+                    x:Class="ApexPost.Branch.Resources.Styles.LightTheme">
+    <Color x:Key="PageBackground">#F4F6FA</Color>
+    <Color x:Key="CardBackground">#FFFFFF</Color>
+    <Color x:Key="CardStroke">#DDE3EA</Color>
+    <Color x:Key="TextPrimary">#1B1F24</Color>
+    <Color x:Key="TextSecondary">#5F6B7A</Color>
+    <Color x:Key="Accent">#1F4E79</Color>
+    <Color x:Key="AccentText">#FFFFFF</Color>
+    <Color x:Key="FieldBackground">#FFFFFF</Color>
+    <Color x:Key="BottomBarBackground">#FFFFFF</Color>
+    <Color x:Key="ChipBackground">#E8EDF3</Color>
+    <Color x:Key="ChipSelectedBackground">#1F4E79</Color>
+    <Color x:Key="ChipText">#1B1F24</Color>
+    <Color x:Key="ChipSelectedText">#FFFFFF</Color>
+    <Color x:Key="SecondaryButtonBackground">#E8EDF3</Color>
+    <Color x:Key="SecondaryButtonText">#1F4E79</Color>
+    <Color x:Key="ErrorText">#8C1D18</Color>
+    <Color x:Key="ErrorBackground">#FDECEA</Color>
+    <Color x:Key="SuccessBackground">#E6F4EA</Color>
+    <Color x:Key="SuccessText">#1E5631</Color>
+    <Color x:Key="FlyoutBackground">#FFFFFF</Color>
+    <Color x:Key="NavigationBarBackground">#1F4E79</Color>
+    <Color x:Key="NavigationBarText">#FFFFFF</Color>
+</ResourceDictionary>

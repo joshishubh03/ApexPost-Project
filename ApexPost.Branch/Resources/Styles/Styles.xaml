@@ -1,0 +1,198 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!--
+  Central styles. Implicit styles (no x:Key) apply to every control of that type; explicit styles are picked with
+  Style="{StaticResource ...}"; BasedOn builds a style on top of another one. Colours come from the theme
+  dictionaries through {DynamicResource}, so a theme switch updates the open pages straight away.
+-->
+<ResourceDictionary xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+                    x:Class="ApexPost.Branch.Resources.Styles.AppStyles">
+
+    <!-- ===== Pages and Shell ===== -->
+    <Style TargetType="ContentPage" ApplyToDerivedTypes="True">
+        <Setter Property="BackgroundColor" Value="{DynamicResource PageBackground}" />
+    </Style>
+
+    <Style TargetType="Shell" ApplyToDerivedTypes="True">
+        <Setter Property="Shell.BackgroundColor" Value="{DynamicResource NavigationBarBackground}" />
+        <Setter Property="Shell.ForegroundColor" Value="{DynamicResource NavigationBarText}" />
+        <Setter Property="Shell.TitleColor" Value="{DynamicResource NavigationBarText}" />
+        <Setter Property="Shell.FlyoutBackgroundColor" Value="{DynamicResource FlyoutBackground}" />
+        <Setter Property="Shell.NavBarHasShadow" Value="False" />
+    </Style>
+
+    <!-- ===== Labels ===== -->
+    <Style x:Key="BaseLabel" TargetType="Label">
+        <Setter Property="TextColor" Value="{DynamicResource TextPrimary}" />
+        <Setter Property="FontFamily" Value="OpenSansRegular" />
+        <Setter Property="FontSize" Value="{OnPlatform Android=15, WinUI=14}" />
+    </Style>
+
+    <Style TargetType="Label" BasedOn="{StaticResource BaseLabel}" />
+
+    <Style x:Key="PageTitleLabel" TargetType="Label" BasedOn="{StaticResource BaseLabel}">
+        <Setter Property="FontFamily" Value="OpenSansSemibold" />
+        <Setter Property="FontSize" Value="{OnPlatform Android=24, WinUI=28}" />
+        <Setter Property="TextColor" Value="{DynamicResource Accent}" />
+    </Style>
+
+    <Style x:Key="SectionLabel" TargetType="Label" BasedOn="{StaticResource BaseLabel}">
+        <Setter Property="FontFamily" Value="OpenSansSemibold" />
+        <Setter Property="FontSize" Value="{OnPlatform Android=18, WinUI=18}" />
+    </Style>
+
+    <Style x:Key="CaptionLabel" TargetType="Label" BasedOn="{StaticResource BaseLabel}">
+        <Setter Property="TextColor" Value="{DynamicResource TextSecondary}" />
+        <Setter Property="FontSize" Value="{OnPlatform Android=13, WinUI=12}" />
+    </Style>
+
+    <Style x:Key="StatValueLabel" TargetType="Label" BasedOn="{StaticResource BaseLabel}">
+        <Setter Property="FontFamily" Value="OpenSansSemibold" />
+        <Setter Property="FontSize" Value="{OnPlatform Android=28, WinUI=32}" />
+    </Style>
+
+    <Style x:Key="FieldLabel" TargetType="Label" BasedOn="{StaticResource CaptionLabel}">
+        <Setter Property="FontFamily" Value="OpenSansSemibold" />
+    </Style>
+
+    <Style x:Key="FieldErrorLabel" TargetType="Label" BasedOn="{StaticResource BaseLabel}">
+        <Setter Property="TextColor" Value="{DynamicResource ErrorText}" />
+        <Setter Property="FontSize" Value="12" />
+    </Style>
+
+    <!-- ===== Inputs (the native underline / border is removed by a handler customisation) ===== -->
+    <Style TargetType="Entry">
+        <Setter Property="TextColor" Value="{DynamicResource TextPrimary}" />
+        <Setter Property="PlaceholderColor" Value="{DynamicResource TextSecondary}" />
+        <Setter Property="BackgroundColor" Value="Transparent" />
+        <Setter Property="FontFamily" Value="OpenSansRegular" />
+        <Setter Property="FontSize" Value="{OnPlatform Android=15, WinUI=14}" />
+        <Setter Property="MinimumHeightRequest" Value="40" />
+    </Style>
+
+    <Style TargetType="Picker">
+        <Setter Property="TextColor" Value="{DynamicResource TextPrimary}" />
+        <Setter Property="TitleColor" Value="{DynamicResource TextSecondary}" />
+        <Setter Property="BackgroundColor" Value="Transparent" />
+        <Setter Property="FontFamily" Value="OpenSansRegular" />
+        <Setter Property="MinimumHeightRequest" Value="40" />
+    </Style>
+
+    <Style TargetType="ActivityIndicator">
+        <Setter Property="Color" Value="{DynamicResource Accent}" />
+    </Style>
+
+    <Style TargetType="RefreshView">
+        <Setter Property="RefreshColor" Value="{DynamicResource Accent}" />
+    </Style>
+
+    <!-- ===== Buttons ===== -->
+    <Style x:Key="BaseButton" TargetType="Button">
+        <Setter Property="BackgroundColor" Value="{DynamicResource Accent}" />
+        <Setter Property="TextColor" Value="{DynamicResource AccentText}" />
+        <Setter Property="FontFamily" Value="OpenSansSemibold" />
+        <Setter Property="FontSize" Value="{OnPlatform Android=15, WinUI=14}" />
+        <Setter Property="CornerRadius" Value="{OnPlatform Android=22, WinUI=6}" />
+        <Setter Property="Padding" Value="{OnPlatform Android='18,10', WinUI='16,8'}" />
+        <Setter Property="MinimumHeightRequest" Value="40" />
+        <Setter Property="VisualStateManager.VisualStateGroups">
+            <VisualStateGroupList>
+                <VisualStateGroup Name="CommonStates">
+                    <VisualState Name="Normal" />
+                    <VisualState Name="Disabled">
+                        <VisualState.Setters>
+                            <Setter Property="BackgroundColor" Value="{DynamicResource CardStroke}" />
+                            <Setter Property="TextColor" Value="{DynamicResource TextSecondary}" />
+                        </VisualState.Setters>
+                    </VisualState>
+                </VisualStateGroup>
+            </VisualStateGroupList>
+        </Setter>
+    </Style>
+
+    <Style TargetType="Button" BasedOn="{StaticResource BaseButton}" />
+
+    <Style x:Key="PrimaryButton" TargetType="Button" BasedOn="{StaticResource BaseButton}" />
+
+    <Style x:Key="SecondaryButton" TargetType="Button" BasedOn="{StaticResource BaseButton}">
+        <Setter Property="BackgroundColor" Value="{DynamicResource SecondaryButtonBackground}" />
+        <Setter Property="TextColor" Value="{DynamicResource SecondaryButtonText}" />
+    </Style>
+
+    <Style x:Key="DangerButton" TargetType="Button" BasedOn="{StaticResource BaseButton}">
+        <Setter Property="BackgroundColor" Value="#B3261E" />
+        <Setter Property="TextColor" Value="White" />
+    </Style>
+
+    <Style x:Key="ChipButton" TargetType="Button" BasedOn="{StaticResource BaseButton}">
+        <Setter Property="BackgroundColor" Value="{DynamicResource ChipBackground}" />
+        <Setter Property="TextColor" Value="{DynamicResource ChipText}" />
+        <Setter Property="FontSize" Value="13" />
+        <Setter Property="CornerRadius" Value="16" />
+        <Setter Property="Padding" Value="14,6" />
+        <Setter Property="MinimumHeightRequest" Value="32" />
+        <Setter Property="Margin" Value="0,0,8,8" />
+    </Style>
+
+    <Style x:Key="ChipSelectedButton" TargetType="Button" BasedOn="{StaticResource ChipButton}">
+        <Setter Property="BackgroundColor" Value="{DynamicResource ChipSelectedBackground}" />
+        <Setter Property="TextColor" Value="{DynamicResource ChipSelectedText}" />
+    </Style>
+
+    <Style x:Key="BottomBarButton" TargetType="Button" BasedOn="{StaticResource BaseButton}">
+        <Setter Property="BackgroundColor" Value="Transparent" />
+        <Setter Property="TextColor" Value="{DynamicResource TextSecondary}" />
+        <Setter Property="CornerRadius" Value="20" />
+        <Setter Property="FontSize" Value="13" />
+    </Style>
+
+    <Style x:Key="BottomBarActiveButton" TargetType="Button" BasedOn="{StaticResource BottomBarButton}">
+        <Setter Property="BackgroundColor" Value="{DynamicResource Accent}" />
+        <Setter Property="TextColor" Value="{DynamicResource AccentText}" />
+    </Style>
+
+    <Style x:Key="FabButton" TargetType="Button" BasedOn="{StaticResource BaseButton}">
+        <Setter Property="WidthRequest" Value="56" />
+        <Setter Property="HeightRequest" Value="56" />
+        <Setter Property="CornerRadius" Value="28" />
+        <Setter Property="Padding" Value="0" />
+        <Setter Property="FontSize" Value="26" />
+    </Style>
+
+    <!-- ===== Containers ===== -->
+    <Style x:Key="CardBorder" TargetType="Border">
+        <Setter Property="BackgroundColor" Value="{DynamicResource CardBackground}" />
+        <Setter Property="Stroke" Value="{DynamicResource CardStroke}" />
+        <Setter Property="StrokeThickness" Value="1" />
+        <Setter Property="StrokeShape" Value="RoundRectangle 12" />
+        <Setter Property="Padding" Value="{OnPlatform Android=14, WinUI=16}" />
+    </Style>
+
+    <Style x:Key="FieldBorder" TargetType="Border">
+        <Setter Property="BackgroundColor" Value="{DynamicResource FieldBackground}" />
+        <Setter Property="Stroke" Value="{DynamicResource CardStroke}" />
+        <Setter Property="StrokeThickness" Value="1" />
+        <Setter Property="StrokeShape" Value="RoundRectangle 8" />
+        <Setter Property="Padding" Value="{OnPlatform Android='8,0', WinUI='6,2'}" />
+    </Style>
+
+    <Style x:Key="SuccessBorder" TargetType="Border">
+        <Setter Property="BackgroundColor" Value="{DynamicResource SuccessBackground}" />
+        <Setter Property="StrokeThickness" Value="0" />
+        <Setter Property="StrokeShape" Value="RoundRectangle 8" />
+        <Setter Property="Padding" Value="12,10" />
+    </Style>
+
+    <Style x:Key="BottomBarBorder" TargetType="Border">
+        <Setter Property="BackgroundColor" Value="{DynamicResource BottomBarBackground}" />
+        <Setter Property="Stroke" Value="{DynamicResource CardStroke}" />
+        <Setter Property="StrokeThickness" Value="1" />
+        <Setter Property="StrokeShape" Value="RoundRectangle 28" />
+        <Setter Property="Padding" Value="6" />
+    </Style>
+
+    <!-- Page content padding: a little tighter on a phone. -->
+    <Style x:Key="PageContent" TargetType="Layout">
+        <Setter Property="Padding" Value="{OnIdiom Phone='16,12', Default='28,20'}" />
+    </Style>
+</ResourceDictionary>
