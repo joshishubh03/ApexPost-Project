@@ -399,3 +399,15 @@ $env:SONAR_TOKEN = [System.Net.NetworkCredential]::new('', $s).Password
 dotnet run --project ApexPost.Api --launch-profile https          # https://localhost:7301
 dotnet run --project ApexPost.Admin --launch-profile https        # https://localhost:7401
 ```
+
+# MVVM commands lab: ICommand and RelayCommand (courier app)
+
+Two new tabs in the courier MAUI app show button actions done through `ICommand` on a ViewModel, with no
+`Clicked` handlers in the page code-behind: **ICommand Lab** (Stage 1, MAUI `Command`) and **RelayCommand Lab**
+(Stage 2, a reusable `RelayCommand` with Add, Edit, Delete with confirmation, Clear and Clear all). The offline
+banner reuses the same `RelayCommand` for a Dismiss button. Details, decisions and test steps:
+[MVVM-COMMANDS.md](MVVM-COMMANDS.md).
+
+```powershell
+dotnet build ApexPost.Courier -f net10.0-windows10.0.19041.0 -t:Run     # Windows; the lab tabs work without the API
+```

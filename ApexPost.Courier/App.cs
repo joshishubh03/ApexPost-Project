@@ -38,7 +38,10 @@ public sealed class AppShell : Shell
                 Tab("Login", "login", () => services.GetRequiredService<Pages.LoginPage>()),
                 Tab("New Scan", "newscan", () => services.GetRequiredService<Pages.NewScanPage>()),
                 Tab("Pending", "pending", () => services.GetRequiredService<Pages.PendingScansPage>()),
-                Tab("Sync", "sync", () => services.GetRequiredService<Pages.SyncStatusPage>())
+                Tab("Sync", "sync", () => services.GetRequiredService<Pages.SyncStatusPage>()),
+                // MVVM commands lab: Stage 1 (MAUI Command) and Stage 2 (reusable RelayCommand).
+                Tab("ICommand Lab", "icommandlab", () => services.GetRequiredService<Pages.RunSheetCommandPage>()),
+                Tab("RelayCommand Lab", "relaycommandlab", () => services.GetRequiredService<Pages.RunSheetRelayCommandPage>())
             }
         });
     }
