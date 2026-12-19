@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- Stage 1: the Add button binds to an ICommand on the ViewModel. No Clicked handler anywhere. -->
+<ContentPage
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:vm="clr-namespace:ApexPost.Courier.ViewModels"
+    xmlns:models="clr-namespace:ApexPost.Courier.Models"
+    x:Class="ApexPost.Courier.Pages.RunSheetCommandPage"
+    x:DataType="vm:RunSheetCommandViewModel"
+    Title="ICommand Lab"
+    BackgroundColor="#F4F6FA">
+    <ScrollView>
+        <VerticalStackLayout Padding="20" Spacing="14">
+            <Label Text="Delivery run sheet" FontSize="26"
+                   FontAttributes="Bold" TextColor="#1F4E79" />
+
+            <Border BackgroundColor="White" Padding="16"
+                    StrokeThickness="0"
+                    StrokeShape="RoundRectangle 14">
+                <VerticalStackLayout Spacing="10">
+                    <Label Text="Add a stop" FontSize="18"
+                           FontAttributes="Bold" />
+                    <Entry Placeholder="Tracking number (APX-12345678)"
+                           Text="{Binding TrackingNumber, Mode=TwoWay}" />
+                    <Entry Placeholder="City"
+                           Text="{Binding City, Mode=TwoWay}" />
+                    <Button Text="Add stop"
+                            Command="{Binding AddStopCommand}" />
+                </VerticalStackLayout>
+            </Border>
+
+            <Label Text="Stops" FontSize="20"
+                   FontAttributes="Bold" />
+
+            <CollectionView ItemsSource="{Binding Stops}">
+                <CollectionView.EmptyView>
+                    <Label Text="No stops yet." Padding="12" />
+                </CollectionView.EmptyView>
+                <CollectionView.ItemTemplate>
+                    <!-- Inside the template the BindingContext is one DeliveryStop. -->
+                    <DataTemplate x:DataType="models:DeliveryStop">
+                        <Border BackgroundColor="White" Padding="12"
+                                Margin="0,4" StrokeThickness="0"
+                                StrokeShape="RoundRectangle 12">
+                            <VerticalStackLayout Spacing="4">
+                                <Label Text="{Binding TrackingNumber}"
+                                       FontAttributes="Bold" FontSize="16" />
+                                <Label Text="{Binding City}"
+                                       TextColor="Gray" />
+                            </VerticalStackLayout>
+                        </Border>
+                    </DataTemplate>
+                </CollectionView.ItemTemplate>
+            </CollectionView>
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

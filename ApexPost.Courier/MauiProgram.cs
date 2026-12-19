@@ -7,6 +7,7 @@ using ApexPost.Courier.Offline.Outbox;
 using ApexPost.Courier.Offline.Storage;
 using ApexPost.Courier.Pages;
 using ApexPost.Courier.Services;
+using ApexPost.Courier.ViewModels;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
@@ -66,6 +67,12 @@ public static class MauiProgram
         builder.Services.AddTransient<NewScanPage>();
         builder.Services.AddTransient<PendingScansPage>();
         builder.Services.AddTransient<SyncStatusPage>();
+
+        // MVVM commands lab: each page gets its own ViewModel through the constructor.
+        builder.Services.AddTransient<RunSheetCommandViewModel>();
+        builder.Services.AddTransient<RunSheetCommandPage>();
+        builder.Services.AddTransient<RunSheetRelayCommandViewModel>();
+        builder.Services.AddTransient<RunSheetRelayCommandPage>();
 
 #if DEBUG
         builder.Logging.AddDebug();
