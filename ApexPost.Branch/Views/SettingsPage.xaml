@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- Settings: theme switch, the API address in use, the signed-in user and Sign out. -->
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:controls="clr-namespace:ApexPost.Branch.Controls"
+             xmlns:ext="clr-namespace:ApexPost.Branch.Extensions"
+             x:Class="ApexPost.Branch.Views.SettingsPage"
+             Title="Settings">
+    <AbsoluteLayout>
+        <ScrollView AbsoluteLayout.LayoutBounds="0,0,1,1" AbsoluteLayout.LayoutFlags="All">
+            <VerticalStackLayout Style="{StaticResource PageContent}" Spacing="16" Margin="0,0,0,90"
+                                 MaximumWidthRequest="{OnIdiom Phone=10000, Default=720}">
+                <Label Text="Settings" Style="{StaticResource PageTitleLabel}" />
+
+                <!-- Theme -->
+                <Border Style="{StaticResource CardBorder}">
+                    <VerticalStackLayout Spacing="8">
+                        <Label Text="Theme" Style="{StaticResource SectionLabel}" />
+                        <Label Text="Light and dark colours change at once on every open page." Style="{StaticResource CaptionLabel}" />
+                        <Border Style="{StaticResource FieldBorder}">
+                            <Picker Title="Theme" ItemsSource="{Binding Themes}" SelectedItem="{Binding SelectedTheme, Mode=TwoWay}" />
+                        </Border>
+                    </VerticalStackLayout>
+                </Border>
+
+                <!-- Server -->
+                <Border Style="{StaticResource CardBorder}">
+                    <Grid ColumnDefinitions="{OnIdiom Phone='110,*', Default='160,*'}" RowDefinitions="Auto,Auto,Auto,Auto" ColumnSpacing="12" RowSpacing="8">
+                        <Label Grid.Row="0" Grid.ColumnSpan="2" Text="Server" Style="{StaticResource SectionLabel}" />
+                        <Label Grid.Row="1" Grid.Column="0" Text="API address" Style="{StaticResource FieldLabel}" />
+                        <Label Grid.Row="1" Grid.Column="1" Text="{ext:ApiAddress}" />
+                        <Label Grid.Row="2" Grid.Column="0" Text="Platform" Style="{StaticResource FieldLabel}" />
+                        <Label Grid.Row="2" Grid.Column="1" Text="{Binding PlatformName}" />
+                        <Label Grid.Row="3" Grid.Column="0" Text="Data source" Style="{StaticResource FieldLabel}" />
+                        <Label Grid.Row="3" Grid.Column="1" Text="{Binding SourceName}" />
+                    </Grid>
+                </Border>
+
+                <!-- Account -->
+                <Border Style="{StaticResource CardBorder}">
+                    <VerticalStackLayout Spacing="8">
+                        <Label Text="Account" Style="{StaticResource SectionLabel}" />
+                        <Label Text="{Binding UserName, StringFormat='Signed in as {0}'}" />
+                        <Label Text="{Binding RolesText, StringFormat='Roles: {0}'}" Style="{StaticResource CaptionLabel}" />
+                        <Label Text="{Binding ExpiresText}" Style="{StaticResource CaptionLabel}" />
+                        <HorizontalStackLayout Spacing="10">
+                            <Button Text="Sign out" Style="{StaticResource DangerButton}" Command="{Binding SignOutCommand}" />
+                        </HorizontalStackLayout>
+                    </VerticalStackLayout>
+                </Border>
+
+                <!-- Testing aid (Debug builds only) -->
+                <Border Style="{StaticResource CardBorder}" IsVisible="{Binding ShowTestingTools}">
+                    <VerticalStackLayout Spacing="8">
+                        <Label Text="Testing" Style="{StaticResource SectionLabel}" />
+                        <Label Text="Makes the next API call fail with 401, to check the 'Session expired' return to sign-in without waiting 30 minutes." Style="{StaticResource CaptionLabel}" />
+                        <Button Text="Invalidate my token" Style="{StaticResource SecondaryButton}" Command="{Binding InvalidateSessionCommand}" HorizontalOptions="Start" />
+                        <Label Text="{Binding InfoMessage}" IsVisible="{Binding HasInfo}" Style="{StaticResource CaptionLabel}" />
+                    </VerticalStackLayout>
+                </Border>
+            </VerticalStackLayout>
+        </ScrollView>
+
+        <controls:BottomBar ActiveRoute="settings"
+                            AbsoluteLayout.LayoutBounds="0.5,1,AutoSize,AutoSize"
+                            AbsoluteLayout.LayoutFlags="PositionProportional"
+                            Margin="0,0,0,16" />
+    </AbsoluteLayout>
+</ContentPage>
