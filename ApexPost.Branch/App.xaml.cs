@@ -20,8 +20,8 @@ public partial class App : Application
         InitializeComponent();
 
         // Week 7 ran on sample data; Week 8 switches to the live API. This line is the only change:
-        //   IShipmentDataService data = new ApiShipmentDataService(ApiConfig.BaseAddress, ApiConfig.Timeout);
-        IShipmentDataService data = new InMemoryShipmentDataService();
+        //   IShipmentDataService data = new InMemoryShipmentDataService();
+        IShipmentDataService data = new ApiShipmentDataService(ApiConfig.BaseAddress, ApiConfig.Timeout);
 
         var session = new AppSession();
         var themes = new ThemeManager();
