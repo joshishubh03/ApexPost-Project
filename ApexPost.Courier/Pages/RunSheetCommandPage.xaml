@@ -5,48 +5,54 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
     xmlns:vm="clr-namespace:ApexPost.Courier.ViewModels"
     xmlns:models="clr-namespace:ApexPost.Courier.Models"
+    xmlns:controls="clr-namespace:ApexPost.Courier.Controls"
+    xmlns:styles="clr-namespace:ApexPost.Courier.Styles"
     x:Class="ApexPost.Courier.Pages.RunSheetCommandPage"
     x:DataType="vm:RunSheetCommandViewModel"
     Title="ICommand Lab"
-    BackgroundColor="#F4F6FA">
+    BackgroundColor="{AppThemeBinding Light=#F4F6FA, Dark=#121417}">
+    <ContentPage.Resources>
+        <styles:LabStyles />
+    </ContentPage.Resources>
     <ScrollView>
         <VerticalStackLayout Padding="20" Spacing="14">
-            <Label Text="Delivery run sheet" FontSize="26"
-                   FontAttributes="Bold" TextColor="#1F4E79" />
+            <controls:ThemePicker x:Name="ThemeSwitch" />
 
-            <Border BackgroundColor="White" Padding="16"
-                    StrokeThickness="0"
+            <Label Text="Delivery run sheet" Style="{StaticResource LabTitle}" />
+
+            <Border Style="{StaticResource LabCard}"
                     StrokeShape="RoundRectangle 14">
                 <VerticalStackLayout Spacing="10">
-                    <Label Text="Add a stop" FontSize="18"
-                           FontAttributes="Bold" />
+                    <Label Text="Add a stop" Style="{StaticResource LabHeading}" />
                     <Entry Placeholder="Tracking number (APX-12345678)"
+                           Style="{StaticResource LabEntry}"
                            Text="{Binding TrackingNumber, Mode=TwoWay}" />
                     <Entry Placeholder="City"
+                           Style="{StaticResource LabEntry}"
                            Text="{Binding City, Mode=TwoWay}" />
                     <Button Text="Add stop"
                             Command="{Binding AddStopCommand}" />
                 </VerticalStackLayout>
             </Border>
 
-            <Label Text="Stops" FontSize="20"
+            <Label Text="Stops" FontSize="20" Style="{StaticResource LabText}"
                    FontAttributes="Bold" />
 
             <CollectionView ItemsSource="{Binding Stops}">
                 <CollectionView.EmptyView>
-                    <Label Text="No stops yet." Padding="12" />
+                    <Label Text="No stops yet." Padding="12" Style="{StaticResource LabMuted}" />
                 </CollectionView.EmptyView>
                 <CollectionView.ItemTemplate>
                     <!-- Inside the template the BindingContext is one DeliveryStop. -->
                     <DataTemplate x:DataType="models:DeliveryStop">
-                        <Border BackgroundColor="White" Padding="12"
-                                Margin="0,4" StrokeThickness="0"
+                        <Border Style="{StaticResource LabRow}"
                                 StrokeShape="RoundRectangle 12">
                             <VerticalStackLayout Spacing="4">
                                 <Label Text="{Binding TrackingNumber}"
+                                       Style="{StaticResource LabText}"
                                        FontAttributes="Bold" FontSize="16" />
                                 <Label Text="{Binding City}"
-                                       TextColor="Gray" />
+                                       Style="{StaticResource LabMuted}" />
                             </VerticalStackLayout>
                         </Border>
                     </DataTemplate>

@@ -27,7 +27,10 @@ code-behind. The code-behind of both new pages only calls `InitializeComponent()
 | `ApexPost.Courier/Pages/RunSheetRelayCommandPage.xaml` (+ `.xaml.cs`) | 2 | Tab **RelayCommand Lab** |
 | `ApexPost.Courier/ViewModels/OfflineBannerViewModel.cs` | Exercise 5 | `RelayCommand` reused in a ViewModel of the existing app |
 | `ApexPost.Courier/Pages/OfflineBanner.cs` | Exercise 5 | The red offline banner now binds to that ViewModel and has a Dismiss button |
-| `ApexPost.Courier/App.cs`, `MauiProgram.cs` | 1, 2 | Two new tabs in the shell; pages and ViewModels registered in DI |
+| `ApexPost.Courier/ViewModels/ThemeViewModel.cs`, `Services/ThemeService.cs` | Theme | System / Light / Dark switch: one `RelayCommand`, the theme name as `CommandParameter` |
+| `ApexPost.Courier/Controls/ThemePicker.xaml` (+ `.xaml.cs`) | Theme | The switch shown at the top of both lab pages |
+| `ApexPost.Courier/Styles/LabStyles.xaml` (+ `.xaml.cs`) | Theme | Light and dark colours for the lab pages (`AppThemeBinding`) |
+| `ApexPost.Courier/App.cs`, `MauiProgram.cs` | 1, 2 | Two new tabs in the shell; pages and ViewModels registered in DI; the saved theme applied at start-up |
 
 ### Differences from the lab text, and why
 
@@ -67,6 +70,20 @@ ViewModel. So the Delete and Edit buttons find the ViewModel with `RelativeSourc
 | 4 | Collection-aware command | `ClearAllStopsCommand` is enabled only while `Stops.Count > 0`; `Stops.CollectionChanged` calls `NotifyCanExecuteChanged()` |
 | 5 | Reuse RelayCommand | `OfflineBannerViewModel` (used by the existing offline banner on the New Scan, Pending and Sync tabs) uses the same `RelayCommand` for its new Dismiss button. A new problem shows the banner again |
 
+## Light and dark theme
+
+Both lab pages have a **System / Light / Dark** switch at the top. It is MVVM too:
+
+- `ThemeViewModel.SetThemeCommand` is one `RelayCommand` for all three buttons; each button sends its theme name
+  as `CommandParameter` (`"System"`, `"Light"`, `"Dark"`).
+- `CanExecute` is `false` for the theme already in use, so that button is shown disabled: the disabled button marks
+  the current choice.
+- The ViewModel talks to an `IThemeService`, not to `Application.Current`; `MauiThemeService` sets
+  `Application.UserAppTheme` and remembers the choice in `Preferences`, so it is applied again at the next start.
+- Every colour on the lab pages has a light and a dark value (`AppThemeBinding` in `Styles/LabStyles.xaml`).
+  "System" follows the Windows / Android setting.
+- The other tabs (Login, New Scan, Pending, Sync) use the platform's default colours, so they follow the theme too.
+
 ## How to run
 
 ```powershell
@@ -91,6 +108,9 @@ without the API.
 4. Delete the last stop: "No stops yet." appears and **Clear all** is disabled.
 5. **Edit** on a row fills the form ("Edit stop APX-..."); change the city, **Save changes**: the row updates in place.
 6. **Clear** is disabled on an empty form and cancels an edit.
+
+**Theme** — tap Dark: the page turns dark and the Dark button is disabled; tap Light, then System. Close and reopen
+the app: the last choice is still applied.
 
 **Exercise 5** — stop the API (or switch off the network) and open New Scan: the red banner appears; **Dismiss**
 hides it; it comes back when the state changes again.

@@ -1,6 +1,7 @@
 using Microsoft.Extensions.DependencyInjection;
 using ApexPost.Courier.Core.Auth;
 using ApexPost.Courier.Core.Sync;
+using ApexPost.Courier.Services;
 
 namespace ApexPost.Courier;
 
@@ -11,6 +12,9 @@ public sealed class App : Application
     public App(AppShell shell, SyncCoordinator sync, SessionEvents session)
     {
         this.shell = shell;
+
+        // Light / Dark / System theme chosen on the lab pages, remembered between runs.
+        UserAppTheme = MauiThemeService.LoadSaved();
 
         // D10: a 401 clears the token (AuthHeaderHandler) and sends the courier back to the Login page.
         session.SignedOut += (_, reason) => MainThread.BeginInvokeOnMainThread(async () =>
