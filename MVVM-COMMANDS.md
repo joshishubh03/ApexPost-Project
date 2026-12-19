@@ -128,8 +128,10 @@ Android.
 | `windows-dark-stage2-delete-confirm.png` | Windows, Dark | The delete confirmation panel |
 | `windows-dark-stage2-edit.png` | Windows, Dark | Edit mode: "Edit stop APX-...", Save changes |
 | `windows-dark-stage2-empty.png` | Windows, Dark | After Clear all: "No stops yet.", Add stop, Clear and Clear all disabled |
-| `windows-dark-exercise5-banner.png` | Windows, Dark | The offline banner with its Dismiss button |
 | `android-stage2-list.png` | Android emulator, Dark | RelayCommand Lab on Android |
+
+No screenshot of the offline banner (exercise 5): the app runs in a virtual machine whose network cannot be
+switched off without losing the connection to it. The behaviour is described in the test steps above.
 
 ## Completion checklist
 
