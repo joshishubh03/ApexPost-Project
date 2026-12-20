@@ -1,0 +1,111 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!--
+  Create / edit form. ScrollView → VerticalStackLayout → a Grid that lines up labels and fields (two columns on a
+  desktop, one on a phone). Each field has its own error label for the API's 400 messages.
+-->
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:controls="clr-namespace:ApexPost.Branch.Controls"
+             x:Class="ApexPost.Branch.Views.ShipmentEditPage"
+             Title="{Binding Title}">
+    <ScrollView>
+        <VerticalStackLayout Style="{StaticResource PageContent}" Spacing="14" MaximumWidthRequest="{OnIdiom Phone=10000, Default=760}">
+            <Label Text="{Binding Title}" Style="{StaticResource PageTitleLabel}" />
+
+            <Border Style="{StaticResource SuccessBorder}" IsVisible="{Binding HasSuccess}">
+                <Label Text="{Binding SuccessMessage}" TextColor="{DynamicResource SuccessText}" />
+            </Border>
+            <controls:MessageBanner Message="{Binding ErrorMessage}"
+                                    ShowRetry="{Binding CanRetry}"
+                                    RetryCommand="{Binding SaveCommand}" />
+
+            <Border Style="{StaticResource CardBorder}">
+                <Grid ColumnDefinitions="{OnIdiom Phone='*', Default='170,*'}"
+                      RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto"
+                      ColumnSpacing="14"
+                      RowSpacing="6">
+
+                    <!-- Tracking number (read-only when editing) -->
+                    <Label Grid.Row="0" Grid.Column="0" Text="Tracking number" Style="{StaticResource FieldLabel}" VerticalOptions="Center" />
+                    <Border Grid.Row="{OnIdiom Phone=1, Default=0}" Grid.Column="{OnIdiom Phone=0, Default=1}" Style="{StaticResource FieldBorder}">
+                        <Entry Text="{Binding TrackingNumber, Mode=TwoWay}"
+                               Placeholder="APX-12345678"
+                               IsReadOnly="{Binding IsEditMode}"
+                               Keyboard="Plain"
+                               ReturnType="Next" />
+                    </Border>
+                    <Label Grid.Row="{OnIdiom Phone=2, Default=1}" Grid.Column="{OnIdiom Phone=0, Default=1}"
+                           Text="{Binding TrackingNumberError}" Style="{StaticResource FieldErrorLabel}"
+                           IsVisible="{Binding TrackingNumberError, Converter={StaticResource HasTextConverter}}" />
+
+                    <!-- Weight -->
+                    <Label Grid.Row="{OnIdiom Phone=3, Default=2}" Grid.Column="0" Text="Weight (kg)" Style="{StaticResource FieldLabel}" VerticalOptions="Center" />
+                    <Border Grid.Row="{OnIdiom Phone=4, Default=2}" Grid.Column="{OnIdiom Phone=0, Default=1}" Style="{StaticResource FieldBorder}">
+                        <Entry Text="{Binding WeightText, Mode=TwoWay}" Placeholder="e.g. 2.5" Keyboard="Numeric" ReturnType="Next" />
+                    </Border>
+                    <Label Grid.Row="{OnIdiom Phone=5, Default=3}" Grid.Column="{OnIdiom Phone=0, Default=1}"
+                           Text="{Binding WeightError}" Style="{StaticResource FieldErrorLabel}"
+                           IsVisible="{Binding WeightError, Converter={StaticResource HasTextConverter}}" />
+
+                    <!-- Recipient name -->
+                    <Label Grid.Row="{OnIdiom Phone=6, Default=4}" Grid.Column="0" Text="Recipient name" Style="{StaticResource FieldLabel}" VerticalOptions="Center" />
+                    <Border Grid.Row="{OnIdiom Phone=7, Default=4}" Grid.Column="{OnIdiom Phone=0, Default=1}" Style="{StaticResource FieldBorder}">
+                        <Entry Text="{Binding RecipientName, Mode=TwoWay}" Placeholder="Full name" Keyboard="Text" ReturnType="Next" />
+                    </Border>
+                    <Label Grid.Row="{OnIdiom Phone=8, Default=5}" Grid.Column="{OnIdiom Phone=0, Default=1}"
+                           Text="{Binding RecipientNameError}" Style="{StaticResource FieldErrorLabel}"
+                           IsVisible="{Binding RecipientNameError, Converter={StaticResource HasTextConverter}}" />
+
+                    <!-- Phone -->
+                    <Label Grid.Row="{OnIdiom Phone=9, Default=6}" Grid.Column="0" Text="Recipient phone" Style="{StaticResource FieldLabel}" VerticalOptions="Center" />
+                    <Border Grid.Row="{OnIdiom Phone=10, Default=6}" Grid.Column="{OnIdiom Phone=0, Default=1}" Style="{StaticResource FieldBorder}">
+                        <Entry Text="{Binding RecipientPhone, Mode=TwoWay}" Placeholder="+919876543210" Keyboard="Telephone" ReturnType="Next" />
+                    </Border>
+                    <Label Grid.Row="{OnIdiom Phone=11, Default=7}" Grid.Column="{OnIdiom Phone=0, Default=1}"
+                           Text="{Binding RecipientPhoneError}" Style="{StaticResource FieldErrorLabel}"
+                           IsVisible="{Binding RecipientPhoneError, Converter={StaticResource HasTextConverter}}" />
+
+                    <!-- Address -->
+                    <Label Grid.Row="{OnIdiom Phone=12, Default=8}" Grid.Column="0" Text="Address" Style="{StaticResource FieldLabel}" VerticalOptions="Center" />
+                    <Border Grid.Row="{OnIdiom Phone=13, Default=8}" Grid.Column="{OnIdiom Phone=0, Default=1}" Style="{StaticResource FieldBorder}">
+                        <Entry Text="{Binding RecipientAddress, Mode=TwoWay}" Placeholder="Street and number" Keyboard="Text" ReturnType="Done" />
+                    </Border>
+                    <Label Grid.Row="{OnIdiom Phone=14, Default=9}" Grid.Column="{OnIdiom Phone=0, Default=1}"
+                           Text="{Binding RecipientAddressError}" Style="{StaticResource FieldErrorLabel}"
+                           IsVisible="{Binding RecipientAddressError, Converter={StaticResource HasTextConverter}}" />
+
+                    <!-- City / branch (Picker) -->
+                    <Label Grid.Row="{OnIdiom Phone=15, Default=10}" Grid.Column="0" Text="Destination branch (city)" Style="{StaticResource FieldLabel}" VerticalOptions="Center" />
+                    <Border Grid.Row="{OnIdiom Phone=16, Default=10}" Grid.Column="{OnIdiom Phone=0, Default=1}" Style="{StaticResource FieldBorder}">
+                        <Picker Title="Choose a branch city" ItemsSource="{Binding Cities}" SelectedItem="{Binding City, Mode=TwoWay}" />
+                    </Border>
+                    <Label Grid.Row="{OnIdiom Phone=17, Default=11}" Grid.Column="{OnIdiom Phone=0, Default=1}"
+                           Text="{Binding CityError}" Style="{StaticResource FieldErrorLabel}"
+                           IsVisible="{Binding CityError, Converter={StaticResource HasTextConverter}}" />
+
+                    <!-- Status (edit only, Picker) -->
+                    <Label Grid.Row="{OnIdiom Phone=18, Default=12}" Grid.Column="0" Text="Status" Style="{StaticResource FieldLabel}" VerticalOptions="Center"
+                           IsVisible="{Binding IsEditMode}" />
+                    <Border Grid.Row="{OnIdiom Phone=19, Default=12}" Grid.Column="{OnIdiom Phone=0, Default=1}" Style="{StaticResource FieldBorder}"
+                            IsVisible="{Binding IsEditMode}">
+                        <Picker Title="Status"
+                                ItemsSource="{Binding Statuses}"
+                                SelectedItem="{Binding SelectedStatus, Mode=TwoWay}"
+                                ItemDisplayBinding="{Binding ., Converter={StaticResource StatusToTextConverter}}" />
+                    </Border>
+                    <Label Grid.Row="{OnIdiom Phone=20, Default=13}" Grid.Column="{OnIdiom Phone=0, Default=1}"
+                           Text="{Binding StatusError}" Style="{StaticResource FieldErrorLabel}"
+                           IsVisible="{Binding StatusError, Converter={StaticResource HasTextConverter}}" />
+                </Grid>
+            </Border>
+
+            <!-- Button row -->
+            <FlexLayout Wrap="Wrap" Direction="Row" JustifyContent="Start" Margin="0,0,0,24">
+                <Button Text="{Binding SaveText}" Command="{Binding SaveCommand}" Margin="0,0,10,10" />
+                <Button Text="Cancel" Style="{StaticResource SecondaryButton}" Command="{Binding CancelCommand}" Margin="0,0,10,10" />
+                <Button Text="Delete" Style="{StaticResource DangerButton}" Command="{Binding DeleteCommand}" IsVisible="{Binding IsEditMode}" Margin="0,0,10,10" />
+                <ActivityIndicator IsRunning="{Binding IsBusy}" IsVisible="{Binding IsBusy}" VerticalOptions="Center" />
+            </FlexLayout>
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

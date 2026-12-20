@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!--
+  Dashboard. AbsoluteLayout as the root so the custom bottom bar can float over the content. The statistic cards
+  sit in a Grid: 2 × 2 on a phone, 4 in a row on a desktop (OnIdiom on Grid.Row / Grid.Column / Grid.ColumnSpan).
+  Quick actions are a FlexLayout, so the tiles wrap when the screen is narrow.
+-->
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:controls="clr-namespace:ApexPost.Branch.Controls"
+             x:Class="ApexPost.Branch.Views.DashboardPage"
+             Title="Dashboard">
+    <AbsoluteLayout>
+        <RefreshView AbsoluteLayout.LayoutBounds="0,0,1,1"
+                     AbsoluteLayout.LayoutFlags="All"
+                     Command="{Binding LoadCommand}"
+                     IsRefreshing="{Binding IsBusy, Mode=OneWay}">
+            <ScrollView>
+                <VerticalStackLayout Style="{StaticResource PageContent}" Spacing="16" Margin="0,0,0,90">
+                    <Label Text="{Binding Greeting}" Style="{StaticResource PageTitleLabel}" />
+                    <Label Text="{Binding LastUpdated, StringFormat='Updated {0:t}'}" Style="{StaticResource CaptionLabel}" />
+
+                    <controls:MessageBanner Message="{Binding ErrorMessage}"
+                                            ShowRetry="{Binding CanRetry}"
+                                            RetryCommand="{Binding LoadCommand}" />
+
+                    <Grid ColumnDefinitions="*,*,*,*" RowDefinitions="Auto,Auto" ColumnSpacing="12" RowSpacing="12">
+                        <controls:StatCard Title="Created today" Value="{Binding CreatedToday}" AccentColor="{StaticResource StatToday}"
+                                           Grid.Row="0"
+                                           Grid.Column="0"
+                                           Grid.ColumnSpan="{OnIdiom Phone=2, Default=1}" />
+                        <controls:StatCard Title="In transit" Value="{Binding InTransit}" AccentColor="{StaticResource StatInTransit}"
+                                           Grid.Row="0"
+                                           Grid.Column="{OnIdiom Phone=2, Default=1}"
+                                           Grid.ColumnSpan="{OnIdiom Phone=2, Default=1}" />
+                        <controls:StatCard Title="Delivered" Value="{Binding Delivered}" AccentColor="{StaticResource StatDelivered}"
+                                           Grid.Row="{OnIdiom Phone=1, Default=0}"
+                                           Grid.Column="{OnIdiom Phone=0, Default=2}"
+                                           Grid.ColumnSpan="{OnIdiom Phone=2, Default=1}" />
+                        <controls:StatCard Title="Failed" Value="{Binding Failed}" AccentColor="{StaticResource StatFailed}"
+                                           Grid.Row="{OnIdiom Phone=1, Default=0}"
+                                           Grid.Column="{OnIdiom Phone=2, Default=3}"
+                                           Grid.ColumnSpan="{OnIdiom Phone=2, Default=1}" />
+                    </Grid>
+
+                    <Label Text="Quick actions" Style="{StaticResource SectionLabel}" />
+                    <FlexLayout Wrap="Wrap" Direction="Row" JustifyContent="Start" AlignItems="Start">
+                        <Button Text="New shipment" Command="{Binding NewShipmentCommand}" Margin="0,0,10,10" />
+                        <Button Text="All shipments" Command="{Binding GoToShipmentsCommand}" Style="{StaticResource SecondaryButton}" Margin="0,0,10,10" />
+                        <Button Text="Refresh" Command="{Binding LoadCommand}" Style="{StaticResource SecondaryButton}" Margin="0,0,10,10" />
+                        <Button Text="Settings" Command="{Binding SettingsCommand}" Style="{StaticResource SecondaryButton}" Margin="0,0,10,10" />
+                    </FlexLayout>
+                </VerticalStackLayout>
+            </ScrollView>
+        </RefreshView>
+
+        <controls:BottomBar ActiveRoute="dashboard"
+                            AbsoluteLayout.LayoutBounds="0.5,1,AutoSize,AutoSize"
+                            AbsoluteLayout.LayoutFlags="PositionProportional"
+                            Margin="0,0,0,16" />
+    </AbsoluteLayout>
+</ContentPage>

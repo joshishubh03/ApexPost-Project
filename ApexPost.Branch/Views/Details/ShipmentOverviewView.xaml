@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- Overview section: a label / value table in a Grid, inside a ScrollView (long content on a small phone). -->
+<ContentView xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="ApexPost.Branch.Views.Details.ShipmentOverviewView">
+    <ScrollView>
+        <Border Style="{StaticResource CardBorder}" VerticalOptions="Start">
+            <Grid ColumnDefinitions="{OnIdiom Phone='110,*', Default='160,*'}"
+                  RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto"
+                  ColumnSpacing="12"
+                  RowSpacing="10">
+                <Label Grid.Row="0" Grid.Column="0" Text="Status" Style="{StaticResource FieldLabel}" />
+                <Label Grid.Row="0" Grid.Column="1" Text="{Binding Shipment.StatusText}" />
+
+                <Label Grid.Row="1" Grid.Column="0" Text="Weight" Style="{StaticResource FieldLabel}" />
+                <Label Grid.Row="1" Grid.Column="1" Text="{Binding Shipment.WeightKg, StringFormat='{0:0.00} kg'}" />
+
+                <Label Grid.Row="2" Grid.Column="0" Text="Recipient" Style="{StaticResource FieldLabel}" />
+                <Label Grid.Row="2" Grid.Column="1" Text="{Binding Shipment.RecipientName}" />
+
+                <Label Grid.Row="3" Grid.Column="0" Text="Phone" Style="{StaticResource FieldLabel}" />
+                <Label Grid.Row="3" Grid.Column="1" Text="{Binding Shipment.RecipientPhone}" />
+
+                <Label Grid.Row="4" Grid.Column="0" Text="Address" Style="{StaticResource FieldLabel}" />
+                <Label Grid.Row="4" Grid.Column="1" Text="{Binding Shipment.RecipientAddress}" LineBreakMode="WordWrap" />
+
+                <Label Grid.Row="5" Grid.Column="0" Text="City" Style="{StaticResource FieldLabel}" />
+                <Label Grid.Row="5" Grid.Column="1" Text="{Binding Shipment.City}" />
+
+                <Label Grid.Row="6" Grid.Column="0" Text="Latest scan" Style="{StaticResource FieldLabel}" />
+                <Label Grid.Row="6" Grid.Column="1" Text="{Binding Shipment.LatestScan, TargetNullValue='No scans yet'}" />
+
+                <Label Grid.Row="7" Grid.Column="0" Text="Created" Style="{StaticResource FieldLabel}" />
+                <Label Grid.Row="7" Grid.Column="1" Text="{Binding Shipment.CreatedLocal, StringFormat='{0:g}'}" />
+
+                <Label Grid.Row="8" Grid.Column="0" Text="Last change" Style="{StaticResource FieldLabel}" />
+                <Label Grid.Row="8" Grid.Column="1" Text="{Binding Shipment.UpdatedLocal, StringFormat='{0:g}'}" />
+            </Grid>
+        </Border>
+    </ScrollView>
+</ContentView>

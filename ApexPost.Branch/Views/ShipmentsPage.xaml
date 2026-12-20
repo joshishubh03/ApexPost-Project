@@ -1,0 +1,134 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!--
+  Shipments list. AbsoluteLayout root: the list fills the page, the round "New shipment" button and the bottom bar
+  float above it. Inside: a Grid (search row, chips, list, paging). Status chips are a FlexLayout that wraps.
+  The CollectionView is not inside a ScrollView (it scrolls by itself).
+-->
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:controls="clr-namespace:ApexPost.Branch.Controls"
+             x:Class="ApexPost.Branch.Views.ShipmentsPage"
+             x:Name="ShipmentsRoot"
+             Title="Shipments">
+    <AbsoluteLayout>
+        <Grid AbsoluteLayout.LayoutBounds="0,0,1,1"
+              AbsoluteLayout.LayoutFlags="All"
+              Style="{StaticResource PageContent}"
+              RowDefinitions="Auto,Auto,Auto,*,Auto"
+              RowSpacing="10">
+
+            <!-- Row 0: search -->
+            <Grid Grid.Row="0" ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8">
+                <Border Grid.Column="0" Style="{StaticResource FieldBorder}">
+                    <Entry Text="{Binding SearchText, Mode=TwoWay}"
+                           Placeholder="Tracking number (APX-12345678) or city"
+                           Keyboard="Text"
+                           ReturnType="Search"
+                           ReturnCommand="{Binding SearchCommand}" />
+                </Border>
+                <Button Grid.Column="1" Text="Search" Command="{Binding SearchCommand}" />
+                <Button Grid.Column="2" Text="Clear" Style="{StaticResource SecondaryButton}" Command="{Binding ClearSearchCommand}" />
+            </Grid>
+
+            <!-- Row 1: status filter chips (FlexLayout wraps them on a narrow screen) -->
+            <FlexLayout Grid.Row="1"
+                        Wrap="Wrap"
+                        Direction="Row"
+                        AlignItems="Start"
+                        BindableLayout.ItemsSource="{Binding StatusChips}">
+                <BindableLayout.ItemTemplate>
+                    <DataTemplate>
+                        <Button Text="{Binding Label}"
+                                Style="{StaticResource ChipButton}"
+                                Command="{Binding BindingContext.SelectChipCommand, Source={x:Reference ShipmentsRoot}}"
+                                CommandParameter="{Binding .}">
+                            <Button.Triggers>
+                                <DataTrigger TargetType="Button" Binding="{Binding IsSelected}" Value="True">
+                                    <Setter Property="BackgroundColor" Value="{DynamicResource ChipSelectedBackground}" />
+                                    <Setter Property="TextColor" Value="{DynamicResource ChipSelectedText}" />
+                                </DataTrigger>
+                            </Button.Triggers>
+                        </Button>
+                    </DataTemplate>
+                </BindableLayout.ItemTemplate>
+            </FlexLayout>
+
+            <!-- Row 2: messages -->
+            <VerticalStackLayout Grid.Row="2" Spacing="6">
+                <Label Text="{Binding FilterText}" Style="{StaticResource CaptionLabel}" />
+                <controls:MessageBanner Message="{Binding ErrorMessage}"
+                                        ShowRetry="{Binding CanRetry}"
+                                        RetryCommand="{Binding LoadCommand}" />
+            </VerticalStackLayout>
+
+            <!-- Row 3: the list -->
+            <RefreshView Grid.Row="3" Command="{Binding RefreshCommand}" IsRefreshing="{Binding IsRefreshing, Mode=TwoWay}">
+                <CollectionView x:Name="ShipmentList"
+                                ItemsSource="{Binding Shipments}"
+                                SelectionMode="Single"
+                                SelectedItem="{Binding SelectedShipment, Mode=TwoWay}"
+                                SelectionChangedCommand="{Binding OpenShipmentCommand}"
+                                SelectionChangedCommandParameter="{Binding SelectedItem, Source={x:Reference ShipmentList}}">
+                    <CollectionView.EmptyView>
+                        <VerticalStackLayout Padding="24" Spacing="6" HorizontalOptions="Center">
+                            <Label Text="No shipments" Style="{StaticResource SectionLabel}" HorizontalOptions="Center" />
+                            <Label Text="{Binding EmptyText}" Style="{StaticResource CaptionLabel}" HorizontalOptions="Center" />
+                        </VerticalStackLayout>
+                    </CollectionView.EmptyView>
+                    <CollectionView.ItemTemplate>
+                        <DataTemplate>
+                            <Grid Padding="0,5">
+                                <Border Style="{StaticResource CardBorder}">
+                                    <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto,Auto" ColumnSpacing="10" RowSpacing="2">
+                                        <Label Grid.Row="0" Grid.Column="0" Text="{Binding TrackingNumber}" FontFamily="OpenSansSemibold" FontSize="16" />
+                                        <controls:StatusBadge Grid.Row="0" Grid.Column="1" Status="{Binding Status}" />
+                                        <Label Grid.Row="1" Grid.Column="0" Grid.ColumnSpan="2">
+                                            <Label.FormattedText>
+                                                <FormattedString>
+                                                    <Span Text="{Binding RecipientName}" />
+                                                    <Span Text=" · " />
+                                                    <Span Text="{Binding City}" />
+                                                    <Span Text=" · " />
+                                                    <Span Text="{Binding WeightKg, StringFormat='{0:0.00} kg'}" />
+                                                </FormattedString>
+                                            </Label.FormattedText>
+                                        </Label>
+                                        <Label Grid.Row="2" Grid.Column="0" Grid.ColumnSpan="2"
+                                               Text="{Binding LatestScan, TargetNullValue='No scans yet', StringFormat='Latest: {0}'}"
+                                               Style="{StaticResource CaptionLabel}" />
+                                    </Grid>
+                                </Border>
+                            </Grid>
+                        </DataTemplate>
+                    </CollectionView.ItemTemplate>
+                </CollectionView>
+            </RefreshView>
+
+            <!-- Row 4: paging (leaves room for the floating bottom bar) -->
+            <Grid Grid.Row="4" ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10" Margin="0,0,0,80">
+                <Button Grid.Column="0" Text="Previous" Style="{StaticResource SecondaryButton}" Command="{Binding PreviousPageCommand}" />
+                <Label Grid.Column="1" Text="{Binding PageText}" HorizontalOptions="Center" VerticalOptions="Center" Style="{StaticResource CaptionLabel}" />
+                <Button Grid.Column="2" Text="Next" Style="{StaticResource SecondaryButton}" Command="{Binding NextPageCommand}" />
+            </Grid>
+        </Grid>
+
+        <ActivityIndicator AbsoluteLayout.LayoutBounds="0.5,0.45,40,40"
+                           AbsoluteLayout.LayoutFlags="PositionProportional"
+                           IsRunning="{Binding IsBusy}"
+                           IsVisible="{Binding IsBusy}" />
+
+        <!-- Floating "New shipment" button, bottom right (AbsoluteLayout). -->
+        <Button Text="+"
+                Style="{StaticResource FabButton}"
+                Command="{Binding NewShipmentCommand}"
+                SemanticProperties.Description="New shipment"
+                AbsoluteLayout.LayoutBounds="1,1,56,56"
+                AbsoluteLayout.LayoutFlags="PositionProportional"
+                Margin="0,0,20,90" />
+
+        <controls:BottomBar ActiveRoute="shipments"
+                            AbsoluteLayout.LayoutBounds="0.5,1,AutoSize,AutoSize"
+                            AbsoluteLayout.LayoutFlags="PositionProportional"
+                            Margin="0,0,0,16" />
+    </AbsoluteLayout>
+</ContentPage>

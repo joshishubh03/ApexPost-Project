@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- Sign-in: page → ScrollView → VerticalStackLayout (a simple top-to-bottom form). -->
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:controls="clr-namespace:ApexPost.Branch.Controls"
+             xmlns:ext="clr-namespace:ApexPost.Branch.Extensions"
+             xmlns:config="clr-namespace:ApexPost.Branch.Config"
+             x:Class="ApexPost.Branch.Views.SignInPage"
+             Title="Sign in">
+    <ScrollView>
+        <VerticalStackLayout Style="{StaticResource PageContent}"
+                             Spacing="14"
+                             VerticalOptions="Center"
+                             MaximumWidthRequest="{OnIdiom Phone=10000, Default=420}">
+            <Image Source="apexpost_logo.png" HeightRequest="72" HorizontalOptions="Center" />
+            <Label Text="ApexPost Branch" Style="{StaticResource PageTitleLabel}" HorizontalOptions="Center" />
+            <Label Text="Sign in with your ApexPost account" Style="{StaticResource CaptionLabel}" HorizontalOptions="Center" />
+
+            <Border Style="{StaticResource SuccessBorder}" IsVisible="{Binding HasInfo}">
+                <Label Text="{Binding InfoMessage}" TextColor="{DynamicResource SuccessText}" />
+            </Border>
+
+            <Label Text="User name" Style="{StaticResource FieldLabel}" />
+            <Border Style="{StaticResource FieldBorder}">
+                <Entry x:Name="UserNameEntry"
+                       Text="{Binding UserName, Mode=TwoWay}"
+                       Placeholder="e.g. admin"
+                       Keyboard="Plain"
+                       IsSpellCheckEnabled="False"
+                       IsTextPredictionEnabled="False"
+                       ReturnType="Next" />
+            </Border>
+
+            <Label Text="Password" Style="{StaticResource FieldLabel}" />
+            <Border Style="{StaticResource FieldBorder}">
+                <Entry Text="{Binding Password, Mode=TwoWay}"
+                       Placeholder="Password"
+                       IsPassword="True"
+                       Keyboard="Default"
+                       ReturnType="Go"
+                       ReturnCommand="{Binding SignInCommand}" />
+            </Border>
+
+            <controls:MessageBanner Message="{Binding ErrorMessage}"
+                                    ShowRetry="{Binding CanRetry}"
+                                    RetryCommand="{Binding SignInCommand}" />
+
+            <Button Text="Sign in" Command="{Binding SignInCommand}" />
+            <ActivityIndicator IsRunning="{Binding IsBusy}" IsVisible="{Binding IsBusy}" HorizontalOptions="Center" />
+
+            <!-- x:Static reads a constant; the custom markup extension reads the API address. -->
+            <Label Style="{StaticResource CaptionLabel}" HorizontalOptions="Center">
+                <Label.FormattedText>
+                    <FormattedString>
+                        <Span Text="{x:Static config:ApiConfig.PlatformName}" />
+                        <Span Text=" · " />
+                        <Span Text="{ext:ApiAddress}" />
+                    </FormattedString>
+                </Label.FormattedText>
+            </Label>
+            <Label Text="{Binding SourceName}" Style="{StaticResource CaptionLabel}" HorizontalOptions="Center" />
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

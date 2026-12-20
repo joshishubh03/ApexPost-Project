@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- Scan history section: a second CollectionView (oldest scan first, as the API returns them). -->
+<ContentView xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="ApexPost.Branch.Views.Details.ScanHistoryView">
+    <CollectionView ItemsSource="{Binding Scans}" SelectionMode="None">
+        <CollectionView.EmptyView>
+            <Label Text="No scans yet for this shipment." Style="{StaticResource CaptionLabel}" Padding="8" />
+        </CollectionView.EmptyView>
+        <CollectionView.ItemTemplate>
+            <DataTemplate>
+                <Grid Padding="0,4">
+                    <Border Style="{StaticResource CardBorder}">
+                        <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto,Auto,Auto" RowSpacing="2">
+                            <Label Grid.Row="0" Grid.Column="0" Text="{Binding ScanType}" FontFamily="OpenSansSemibold" />
+                            <Label Grid.Row="0" Grid.Column="1" Text="{Binding ScannedLocal, StringFormat='{0:g}'}" Style="{StaticResource CaptionLabel}" />
+                            <Label Grid.Row="1" Grid.Column="0" Grid.ColumnSpan="2" Text="{Binding Location, StringFormat='at {0}'}" />
+                            <Label Grid.Row="2" Grid.Column="0" Grid.ColumnSpan="2" Text="{Binding CourierId, StringFormat='Courier: {0}'}" Style="{StaticResource CaptionLabel}" />
+                            <VerticalStackLayout Grid.Row="3" Grid.Column="0" Grid.ColumnSpan="2">
+                                <Label Text="{Binding Notes, StringFormat='Notes: {0}'}" IsVisible="{Binding HasNotes}" Style="{StaticResource CaptionLabel}" />
+                                <Label Text="{Binding SignatureName, StringFormat='Signed by: {0}'}" IsVisible="{Binding HasSignature}" Style="{StaticResource CaptionLabel}" />
+                            </VerticalStackLayout>
+                        </Grid>
+                    </Border>
+                </Grid>
+            </DataTemplate>
+        </CollectionView.ItemTemplate>
+    </CollectionView>
+</ContentView>

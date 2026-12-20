@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!--
+  The signed-in app: a Shell flyout (never inside a NavigationPage). The FlyoutItem routes are the ones used with
+  absolute navigation, e.g. Shell.Current.GoToAsync("//shipments"). On a phone the flyout opens from the menu
+  button; on a desktop it stays open next to the content (OnIdiom).
+-->
+<Shell xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+       xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+       xmlns:ext="clr-namespace:ApexPost.Branch.Extensions"
+       x:Class="ApexPost.Branch.AppShell"
+       Title="ApexPost Branch"
+       FlyoutBehavior="{OnIdiom Phone=Flyout, Default=Locked}"
+       FlyoutWidth="{OnIdiom Phone=280, Default=240}">
+
+    <Shell.FlyoutHeader>
+        <VerticalStackLayout Padding="20,24,20,16" Spacing="6" BackgroundColor="{StaticResource Brand}">
+            <Image Source="apexpost_logo.png" HeightRequest="44" HorizontalOptions="Start" />
+            <Label Text="ApexPost Branch" TextColor="White" FontFamily="OpenSansSemibold" FontSize="18" />
+            <Label Text="{Binding UserName, StringFormat='Signed in as {0}'}" TextColor="White" FontSize="13" />
+            <Label Text="{Binding RolesText}" TextColor="#CFE0F5" FontSize="12" />
+        </VerticalStackLayout>
+    </Shell.FlyoutHeader>
+
+    <FlyoutItem Title="Dashboard" Route="dashboard">
+        <ShellContent x:Name="DashboardContent" Title="Dashboard" />
+    </FlyoutItem>
+
+    <FlyoutItem Title="Shipments" Route="shipments">
+        <ShellContent x:Name="ShipmentsContent" Title="Shipments" />
+    </FlyoutItem>
+
+    <FlyoutItem Title="New Shipment" Route="newshipment">
+        <ShellContent x:Name="NewShipmentContent" Title="New shipment" />
+    </FlyoutItem>
+
+    <FlyoutItem Title="Settings" Route="settings">
+        <ShellContent x:Name="SettingsContent" Title="Settings" />
+    </FlyoutItem>
+
+    <Shell.FlyoutFooter>
+        <VerticalStackLayout Padding="16" Spacing="8">
+            <Label Text="{ext:ApiAddress Prefix='API: '}" Style="{StaticResource CaptionLabel}" />
+            <Button Text="Sign out" Style="{StaticResource SecondaryButton}" Command="{Binding SignOutCommand}" />
+        </VerticalStackLayout>
+    </Shell.FlyoutFooter>
+</Shell>
