@@ -25,7 +25,9 @@ public sealed class ApiShipmentDataService : IShipmentDataService, IDisposable
     public ApiShipmentDataService(Uri baseAddress, TimeSpan timeout)
     {
         http = new HttpClient { BaseAddress = baseAddress, Timeout = timeout };
-        client = new ApexPostApiClient(http);
+        // ReadResponseAsString keeps the error body (ProblemDetails) on ApexPostApiException.Response; without it the
+        // typed client streams the body and the field errors (400) and conflict messages (409) are lost.
+        client = new ApexPostApiClient(http) { ReadResponseAsString = true };
     }
 
     public string SourceName => "Live ApexPost API";
