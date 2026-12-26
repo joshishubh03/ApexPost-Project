@@ -1,0 +1,105 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!--
+  UC2 counter intake (intake?trackingNumber=...): photo with retake / remove, condition and notes (two-way), an
+  optional label scan, and "Mark received here" with coordinates, accuracy and time. Saved on the device.
+-->
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:controls="clr-namespace:ApexPost.Branch.Controls"
+             xmlns:vm="clr-namespace:ApexPost.Branch.ViewModels"
+             x:Class="ApexPost.Branch.Views.IntakePage"
+             x:DataType="vm:IntakeViewModel"
+             Title="Receive at counter">
+    <ScrollView>
+        <VerticalStackLayout Style="{StaticResource PageContent}" Spacing="{StaticResource SpaceM}"
+                             MaximumWidthRequest="{OnIdiom Phone=10000, Default=720}">
+            <Label Text="{Binding TrackingNumber}" Style="{StaticResource PageTitleLabel}" />
+            <Label Style="{StaticResource CaptionLabel}">
+                <Label.FormattedText>
+                    <FormattedString>
+                        <Span Text="{Binding Shipment.RecipientName}" />
+                        <Span Text=" · " />
+                        <Span Text="{Binding Shipment.City}" />
+                        <Span Text=" · " />
+                        <Span Text="{Binding Shipment.WeightKg, StringFormat='{0:0.00} kg'}" />
+                    </FormattedString>
+                </Label.FormattedText>
+            </Label>
+
+            <controls:MessageBanner Message="{Binding ErrorMessage}" ShowRetry="{Binding CanRetry}" RetryCommand="{Binding LoadShipmentCommand}" />
+            <controls:MessageBanner Message="{Binding PermissionMessage}" ShowRetry="{Binding CanOpenSettings}"
+                                    RetryCommand="{Binding OpenSettingsCommand}" ActionText="Open settings" />
+
+            <!-- Photo -->
+            <Border Style="{StaticResource CardBorder}">
+                <VerticalStackLayout Spacing="{StaticResource SpaceS}">
+                    <Label Text="Parcel photo" Style="{StaticResource SectionLabel}" />
+                    <Border Style="{StaticResource PhotoFrameBorder}" HeightRequest="{StaticResource PhotoPreviewHeight}">
+                        <Image Source="{Binding PhotoPath, Converter={StaticResource PhotoPathToImageSourceConverter}}" Aspect="AspectFit" />
+                    </Border>
+                    <Label Text="{Binding PhotoInfo}" Style="{StaticResource CaptionLabel}" IsVisible="{Binding HasPhoto}" />
+                    <HorizontalStackLayout Spacing="{StaticResource SpaceS}">
+                        <Button Text="{Binding PhotoButtonText}" Command="{Binding TakePhotoCommand}" />
+                        <Button Text="Remove" Style="{StaticResource SecondaryButton}" Command="{Binding RemovePhotoCommand}" />
+                    </HorizontalStackLayout>
+                </VerticalStackLayout>
+            </Border>
+
+            <!-- Condition and notes (two-way) -->
+            <Border Style="{StaticResource CardBorder}">
+                <VerticalStackLayout Spacing="{StaticResource SpaceS}">
+                    <Label Text="Condition" Style="{StaticResource SectionLabel}" />
+                    <Border Style="{StaticResource FieldBorder}">
+                        <Picker Title="Choose the condition" ItemsSource="{Binding Conditions}" SelectedItem="{Binding SelectedCondition, Mode=TwoWay}" />
+                    </Border>
+                    <Label Text="Notes (optional)" Style="{StaticResource FieldLabel}" />
+                    <Border Style="{StaticResource FieldBorder}">
+                        <Editor Text="{Binding Notes, Mode=TwoWay}" Placeholder="e.g. corner crushed, tape intact"
+                                MaxLength="200" AutoSize="TextChanges" MinimumHeightRequest="80" />
+                    </Border>
+                    <Label Text="{Binding NotesCounterText}" Style="{StaticResource CaptionLabel}" HorizontalOptions="End" />
+                </VerticalStackLayout>
+            </Border>
+
+            <!-- Label check (scanner?purpose=intake returns the value here) -->
+            <Border Style="{StaticResource CardBorder}">
+                <VerticalStackLayout Spacing="{StaticResource SpaceS}">
+                    <Label Text="Label check" Style="{StaticResource SectionLabel}" />
+                    <Label Text="Scan the label on the parcel to make sure it is this shipment." Style="{StaticResource CaptionLabel}" />
+                    <Button Text="Scan label" Style="{StaticResource SecondaryButton}" Command="{Binding ScanLabelCommand}" HorizontalOptions="Start" />
+                    <Label Text="{Binding LabelCheckText}" IsVisible="{Binding LabelCheckText, Converter={StaticResource IsStringNotNullOrEmptyConverter}}">
+                        <Label.Triggers>
+                            <DataTrigger TargetType="Label" Binding="{Binding LabelMatches}" Value="False">
+                                <Setter Property="TextColor" Value="{DynamicResource ErrorText}" />
+                            </DataTrigger>
+                        </Label.Triggers>
+                    </Label>
+                </VerticalStackLayout>
+            </Border>
+
+            <!-- Location -->
+            <Border Style="{StaticResource CardBorder}">
+                <VerticalStackLayout Spacing="{StaticResource SpaceS}">
+                    <Label Text="Where received" Style="{StaticResource SectionLabel}" />
+                    <Button Text="Mark received here" Command="{Binding MarkReceivedHereCommand}" HorizontalOptions="Start" />
+                    <ActivityIndicator IsRunning="{Binding IsLocating}" IsVisible="{Binding IsLocating}" HorizontalOptions="Start" />
+                    <Label Text="{Binding LocationInfo}" Style="{StaticResource CaptionLabel}" LineBreakMode="WordWrap" />
+                    <Grid ColumnDefinitions="110,*" RowDefinitions="Auto,Auto,Auto" ColumnSpacing="{StaticResource SpaceM}" RowSpacing="{StaticResource SpaceXS}"
+                          IsVisible="{Binding HasLocation}">
+                        <Label Grid.Row="0" Text="Coordinates" Style="{StaticResource FieldLabel}" />
+                        <Label Grid.Row="0" Grid.Column="1" Text="{Binding Location, Converter={StaticResource CoordinatesToTextConverter}}" />
+                        <Label Grid.Row="1" Text="Accuracy" Style="{StaticResource FieldLabel}" />
+                        <Label Grid.Row="1" Grid.Column="1" Text="{Binding AccuracyMetres, StringFormat='±{0:0} m', TargetNullValue='not reported'}" />
+                        <Label Grid.Row="2" Text="Time" Style="{StaticResource FieldLabel}" />
+                        <Label Grid.Row="2" Grid.Column="1" Text="{Binding LocationTime, StringFormat='{0:T}'}" />
+                    </Grid>
+                </VerticalStackLayout>
+            </Border>
+
+            <FlexLayout Wrap="Wrap" Direction="Row" JustifyContent="Start" Margin="0,0,0,24">
+                <Button Text="Save intake" Command="{Binding SaveCommand}" Margin="0,0,10,10" />
+                <Button Text="Cancel" Style="{StaticResource SecondaryButton}" Command="{Binding CancelCommand}" Margin="0,0,10,10" />
+            </FlexLayout>
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>
