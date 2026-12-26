@@ -454,3 +454,69 @@ dotnet build ApexPost.Branch -f net10.0-android -t:Run                    # a ru
 Or in Visual Studio: startup project **ApexPost.Branch**, target **Windows Machine** or the emulator, F5.
 Sign in with the API user created above. Week 7 ran on sample data: in `App.xaml.cs`, swap the one line to
 `new InMemoryShipmentDataService()` (sign in with `demo` / `demo-password`).
+
+# Week 9: Branch Operations Toolkit
+
+Repository: https://github.com/joshishubh03/ApexPost-Project
+
+The Branch App gains seven branch use cases: scan to find (UC1), counter intake with photo and GPS (UC2), dispatch
+bag (UC3), QR / Code 128 label (UC4), CSV import (UC5), nearest branch (UC6) and the end-of-day report (UC7). It also
+moves to CommunityToolkit.Mvvm, compiled bindings everywhere and URI-based Shell routes. Design:
+[WEEK9-DESIGN.md](WEEK9-DESIGN.md). Decisions and measurements: [DECISIONS.md](DECISIONS.md). Screenshots and
+evidence: [docs/week9/](docs/week9/). Sample import file: [samples/shipments.csv](samples/shipments.csv).
+
+## Packages
+
+Only these three were added: `CommunityToolkit.Mvvm` 8.4.2, `CommunityToolkit.Maui` 15.0.1 and
+`ZXing.Net.Maui.Controls` 0.10.4 (the barcode library, decision D1). `Microsoft.Maui.Controls` is pinned to 10.0.90,
+the version Toolkit 15 requires. The API is unchanged.
+
+## Run on an Android phone (camera and location)
+
+1. On the phone: Settings > About phone > tap "Build number" 7 times; then Developer options > USB debugging on.
+2. Connect the phone with USB (or pair it with Wireless debugging) and accept the "Allow USB debugging" prompt.
+   `adb devices` must list it as `device`.
+3. Start the API's http instance on port 5302 (see "Start the API" above), then forward the port to the phone:
+
+   ```powershell
+   adb reverse tcp:5302 tcp:5302      # the phone's 127.0.0.1:5302 now reaches the PC's localhost:5302
+   ```
+
+   Run `adb reverse` again after reconnecting the phone. On a real device the app uses `http://127.0.0.1:5302/`; on the
+   emulator it keeps using `http://10.0.2.2:5302/` (no `adb reverse` needed there).
+4. Build and run:
+
+   ```powershell
+   dotnet build ApexPost.Branch -f net10.0-android -t:Run
+   ```
+
+5. Copy the sample CSV to the phone for UC5: `adb push samples/shipments.csv /sdcard/Download/`.
+
+The camera permission is asked for when the scanner opens or the first photo is taken, and location when "Mark
+received here" or the branch finder is used. If a permission is refused, the screen explains it and offers
+**Open settings**. The emulator can run every screen (its camera is simulated; set a location under Extended controls
+> Location).
+
+## What works on Windows
+
+| Feature | Windows |
+|---|---|
+| UC1 / UC3 scanner | no camera view; the tracking number is typed (manual entry) |
+| UC2 photo | "Choose photo file" instead of the camera |
+| UC2 / UC6 location | Windows location if it is turned on; otherwise a message, the intake is saved without a location, and the branch finder sorts from a chosen city |
+| UC4 label, UC5 CSV import, UC7 report | the same as on Android (Windows file dialogs) |
+| Vibration | not available; the colour flash is shown |
+
+## Settings that back the decisions
+
+Bag limit (D7), GPS accuracy, timeout and last-known fallback (D3), photo size, JPEG quality and how long photos are
+kept (D2), CSV row limit and continue / stop on errors (D5). The **Measurements** list in Settings records each
+decode time, GPS fix and photo size on the device, and can be exported as CSV.
+
+## AI usage note (Week 9)
+
+I used Claude (Anthropic) as an assistant for the code of this assignment: to help draft the C# and XAML, the
+PowerShell build script, WEEK9-DESIGN.md and this README section, and to explain build errors. I reviewed every file
+before adding it, fixed what was needed to build and run on my machine, ran every use case on my own phone and on
+Windows, and took all screenshots and the recording myself. DECISIONS.md, all measurements in it and the handwritten
+summary are my own work, written without an AI tool.
