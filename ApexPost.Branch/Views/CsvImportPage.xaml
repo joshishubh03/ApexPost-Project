@@ -1,0 +1,98 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!--
+  UC5 CSV import: pick a file, preview valid / invalid rows (grouped CollectionView with EmptyView), then import with
+  progress ("7 of 12 imported") and Cancel; each row shows its own result (201, 400, 409).
+-->
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:controls="clr-namespace:ApexPost.Branch.Controls"
+             xmlns:vm="clr-namespace:ApexPost.Branch.ViewModels"
+             x:Class="ApexPost.Branch.Views.CsvImportPage"
+             x:DataType="vm:CsvImportViewModel"
+             Title="Import CSV">
+    <Grid RowDefinitions="Auto,Auto,*" Style="{StaticResource PageContent}" RowSpacing="{StaticResource SpaceM}">
+        <!-- Row 0: file and settings -->
+        <VerticalStackLayout Grid.Row="0" Spacing="{StaticResource SpaceS}">
+            <Label Text="Columns: trackingNumber, weightKg, recipientName, recipientPhone, recipientAddress, city" Style="{StaticResource CaptionLabel}" LineBreakMode="WordWrap" />
+            <Grid ColumnDefinitions="Auto,*" ColumnSpacing="{StaticResource SpaceM}">
+                <Button Text="Choose CSV file" Command="{Binding PickFileCommand}" />
+                <Label Grid.Column="1" Text="{Binding FileName, TargetNullValue='No file chosen'}" VerticalOptions="Center" LineBreakMode="MiddleTruncation" />
+            </Grid>
+            <Label Style="{StaticResource CaptionLabel}">
+                <Label.Text>
+                    <MultiBinding StringFormat="{}{0} valid · {1} invalid · limit {2} rows">
+                        <Binding Path="ValidCount" />
+                        <Binding Path="InvalidCount" />
+                        <Binding Path="MaxRows" />
+                    </MultiBinding>
+                </Label.Text>
+            </Label>
+            <Label Text="{Binding FileError}" Style="{StaticResource FieldErrorLabel}" FontSize="14"
+                   IsVisible="{Binding FileError, Converter={StaticResource IsStringNotNullOrEmptyConverter}}" />
+        </VerticalStackLayout>
+
+        <!-- Row 1: import, progress, cancel -->
+        <Border Grid.Row="1" Style="{StaticResource CardBorder}">
+            <VerticalStackLayout Spacing="{StaticResource SpaceS}">
+                <HorizontalStackLayout Spacing="{StaticResource SpaceS}">
+                    <Button Text="Import valid rows" Command="{Binding ImportCommand}" />
+                    <Button Text="Cancel" Style="{StaticResource DangerButton}" Command="{Binding ImportCancelCommand}" IsVisible="{Binding IsImporting}" />
+                </HorizontalStackLayout>
+                <ProgressBar Progress="{Binding Progress}" />
+                <Label>
+                    <Label.Text>
+                        <MultiBinding StringFormat="{}{0} of {1} imported · {2} created · {3} rejected">
+                            <Binding Path="Processed" />
+                            <Binding Path="Total" />
+                            <Binding Path="CreatedCount" />
+                            <Binding Path="RejectedCount" />
+                        </MultiBinding>
+                    </Label.Text>
+                </Label>
+                <Label Text="{Binding ResultText}" Style="{StaticResource CaptionLabel}" LineBreakMode="WordWrap"
+                       IsVisible="{Binding ResultText, Converter={StaticResource IsStringNotNullOrEmptyConverter}}" />
+                <controls:MessageBanner Message="{Binding ErrorMessage}" ShowRetry="{Binding CanRetry}" RetryCommand="{Binding ImportCommand}" />
+            </VerticalStackLayout>
+        </Border>
+
+        <!-- Row 2: grouped preview -->
+        <CollectionView Grid.Row="2" ItemsSource="{Binding Groups}" IsGrouped="True" SelectionMode="None">
+            <CollectionView.EmptyView>
+                <VerticalStackLayout Padding="24" Spacing="6" HorizontalOptions="Center">
+                    <Label Text="No file loaded" Style="{StaticResource SectionLabel}" HorizontalOptions="Center" />
+                    <Label Text="Choose a .csv file to see its rows here before anything is sent." Style="{StaticResource CaptionLabel}" HorizontalOptions="Center" />
+                </VerticalStackLayout>
+            </CollectionView.EmptyView>
+            <CollectionView.GroupHeaderTemplate>
+                <DataTemplate x:DataType="vm:CsvRowGroup">
+                    <Label Text="{Binding Header}" Style="{StaticResource GroupHeaderLabel}" />
+                </DataTemplate>
+            </CollectionView.GroupHeaderTemplate>
+            <CollectionView.ItemTemplate>
+                <DataTemplate x:DataType="vm:CsvRowItem">
+                    <Grid Padding="0,3">
+                        <Border Style="{StaticResource CardBorder}" Padding="12,8">
+                            <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto,Auto" ColumnSpacing="{StaticResource SpaceS}">
+                                <Label Grid.Row="0" FontFamily="OpenSansSemibold">
+                                    <Label.FormattedText>
+                                        <FormattedString>
+                                            <Span Text="{Binding LineNumber, StringFormat='Line {0}: '}" />
+                                            <Span Text="{Binding TrackingNumber}" />
+                                        </FormattedString>
+                                    </Label.FormattedText>
+                                </Label>
+                                <Border Grid.Row="0" Grid.Column="1" StrokeThickness="0" Padding="8,2" StrokeShape="RoundRectangle 10"
+                                        BackgroundColor="{Binding State, Converter={StaticResource CsvRowStateToColorConverter}}">
+                                    <Label Text="{Binding StateText}" TextColor="White" FontSize="12" FontFamily="OpenSansSemibold" />
+                                </Border>
+                                <Label Grid.Row="1" Grid.ColumnSpan="2" Text="{Binding Summary}" Style="{StaticResource CaptionLabel}" />
+                                <Label Grid.Row="2" Grid.ColumnSpan="2" Text="{Binding Message}" Style="{StaticResource FieldErrorLabel}"
+                                       IsVisible="{Binding HasMessage}" LineBreakMode="WordWrap" />
+                            </Grid>
+                        </Border>
+                    </Grid>
+                </DataTemplate>
+            </CollectionView.ItemTemplate>
+        </CollectionView>
+    </Grid>
+</ContentPage>

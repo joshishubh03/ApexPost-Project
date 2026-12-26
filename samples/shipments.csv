@@ -1,0 +1,15 @@
+trackingNumber,weightKg,recipientName,recipientPhone,recipientAddress,city
+APX-90260001,2.5,Asha Kulkarni,+919822012345,"12 FC Road, Shivajinagar",Pune
+APX-90260002,1.2,Rohan Mehta,+919820098765,"Flat 4B, Andheri East",Mumbai
+APX-90260003,0.8,Neha Sharma,+919893011122,45 Vijay Nagar,Indore
+APX-90260004,5,Vikram Rao,+918041234567,"80 Feet Road, Koramangala",Bengaluru
+APX-90260005,3.75,Priya Joshi,+917342555666,"Tower Chowk, Freeganj",Ujjain
+APX-90260006,12.4,Arjun Singh,+911123456789,"Block A, Connaught Place",Delhi
+APX-10000001,1.0,Existing Parcel,+919800000001,1 Test Street,Pune
+APX-90260007,2.0,Kavya Nair,98765 43210,"Hitech City, Madhapur",Hyderabad
+APX-90260008,95,Heavy Crate,+917552555777,"Zone 1, MP Nagar",Bhopal
+APX-9026009,1.0,Short Number,+919811111111,2 MG Road,Pune
+APX-90260010,two kg,Sanjay Patil,+919822222222,9 Station Road,Pune
+APX-90260011,1.5,,+919833333333,7 Park Street,Mumbai
+APX-90260001,2.0,Duplicate Row,+919844444444,3 Lake Road,Pune
+APX-90260012,1.0,Missing Columns
