@@ -1,0 +1,83 @@
+using System.ComponentModel;
+using ApexPost.Branch.Models;
+using ApexPost.Branch.ViewModels;
+using ZXing.Net.Maui;
+using ZXing.Net.Maui.Controls;
+
+namespace ApexPost.Branch.Views;
+
+/// <summary>
+/// View-only code: creates the ZXing camera view once the ViewModel says the camera may be used (Android, permission
+/// granted), keeps the torch in step, and hands each decoded value to the ViewModel's ProcessCommand. All decisions
+/// (what a scan means, where to go next) stay in <see cref="ScannerViewModel"/>.
+/// </summary>
+public partial class ScannerPage : ContentPage
+{
+    private readonly ScannerViewModel viewModel;
+    private CameraBarcodeReaderView? camera;
+
+    public ScannerPage(ScannerViewModel viewModel)
+    {
+        InitializeComponent();
+        this.viewModel = viewModel;
+        BindingContext = viewModel;
+        viewModel.PropertyChanged += OnViewModelPropertyChanged;
+    }
+
+    protected override void OnDisappearing()
+    {
+        base.OnDisappearing();
+        if (camera is not null)
+        {
+            camera.IsTorchOn = false;
+        }
+    }
+
+    private void OnViewModelPropertyChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        switch (e.PropertyName)
+        {
+            case nameof(ScannerViewModel.IsCameraReady) when viewModel.IsCameraReady && camera is null:
+                StartCamera();
+                break;
+            case nameof(ScannerViewModel.IsTorchOn) when camera is not null:
+                camera.IsTorchOn = viewModel.IsTorchOn;
+                break;
+        }
+    }
+
+    private void StartCamera()
+    {
+        camera = new CameraBarcodeReaderView
+        {
+            Options = new BarcodeReaderOptions
+            {
+                Formats = BarcodeFormats.All,
+                AutoRotate = true,
+                Multiple = false
+            },
+            CameraLocation = CameraLocation.Rear
+        };
+        camera.BarcodesDetected += OnBarcodesDetected;
+        CameraHost.Content = camera;
+    }
+
+    // ZXing raises this on a background thread.
+    private void OnBarcodesDetected(object? sender, BarcodeDetectionEventArgs e)
+    {
+        var result = e.Results?.FirstOrDefault();
+        if (result is null || string.IsNullOrWhiteSpace(result.Value))
+        {
+            return;
+        }
+
+        var input = new ScanInput(result.Value, result.Format.ToString(), FromCamera: true);
+        MainThread.BeginInvokeOnMainThread(() =>
+        {
+            if (viewModel.ProcessCommand.CanExecute(input))
+            {
+                viewModel.ProcessCommand.Execute(input);
+            }
+        });
+    }
+}
