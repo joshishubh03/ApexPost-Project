@@ -1,10 +1,14 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <Application xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
              xmlns:styles="clr-namespace:ApexPost.Branch.Resources.Styles"
              xmlns:converters="clr-namespace:ApexPost.Branch.Converters"
              x:Class="ApexPost.Branch.App">
-    <!-- Property-element syntax: Application.Resources holds the app-wide resources. -->
+    <!--
+      Four separate dictionaries, merged here: Colors.xaml (fixed brand colours), LightTheme.xaml / DarkTheme.xaml
+      (theme colours, swapped at run time by ThemeManager) and Styles.xaml (fixed sizes and global styles).
+    -->
     <Application.Resources>
         <ResourceDictionary>
             <ResourceDictionary.MergedDictionaries>
@@ -14,10 +18,20 @@
                 <styles:AppStyles />
             </ResourceDictionary.MergedDictionaries>
 
+            <!-- Own converters -->
             <converters:StatusToColorConverter x:Key="StatusToColorConverter" />
             <converters:StatusToTextConverter x:Key="StatusToTextConverter" />
-            <converters:HasTextConverter x:Key="HasTextConverter" />
-            <converters:InvertedBoolConverter x:Key="InvertedBoolConverter" />
+            <converters:PhotoPathToImageSourceConverter x:Key="PhotoPathToImageSourceConverter" />
+            <converters:CoordinatesToTextConverter x:Key="CoordinatesToTextConverter" />
+            <converters:DistanceToTextConverter x:Key="DistanceToTextConverter" />
+            <converters:CsvRowStateToColorConverter x:Key="CsvRowStateToColorConverter" />
+            <converters:BagFillToColorConverter x:Key="BagFillToColorConverter" />
+
+            <!-- CommunityToolkit.Maui converters -->
+            <toolkit:IsStringNotNullOrEmptyConverter x:Key="IsStringNotNullOrEmptyConverter" />
+            <toolkit:InvertedBoolConverter x:Key="InvertedBoolConverter" />
+            <toolkit:IsNotNullConverter x:Key="IsNotNullConverter" />
+            <toolkit:IsNullConverter x:Key="IsNullConverter" />
         </ResourceDictionary>
     </Application.Resources>
 </Application>
