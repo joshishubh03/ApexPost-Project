@@ -7,10 +7,15 @@ namespace ApexPost.Branch.Config;
 public static class ApiConfig
 {
 #if ANDROID
-    // The Android emulator reaches the PC's localhost through 10.0.2.2. It does not trust the PC's development
-    // certificate, so in Development a second, http-only API instance runs on port 5302 (see README). Only this
-    // host may use cleartext (Platforms/Android/Resources/xml/network_security_config.xml).
-    public static Uri BaseAddress { get; } = new("http://10.0.2.2:5302/");
+    // Android uses the second, http-only API instance on port 5302 (see README), because a phone or emulator does
+    // not trust the PC's development certificate. Only these hosts may use cleartext
+    // (Platforms/Android/Resources/xml/network_security_config.xml):
+    //  - the emulator reaches the PC's localhost through 10.0.2.2;
+    //  - a real phone on USB (or wireless debugging) reaches it through "adb reverse tcp:5302 tcp:5302",
+    //    which makes the PC's port 5302 appear as 127.0.0.1:5302 on the phone.
+    public static Uri BaseAddress { get; } = DeviceInfo.Current.DeviceType == DeviceType.Virtual
+        ? new Uri("http://10.0.2.2:5302/")
+        : new Uri("http://127.0.0.1:5302/");
 
     public const string PlatformName = "Android";
 #elif WINDOWS
