@@ -7,7 +7,7 @@ using Microsoft.Maui.Platform;
 namespace ApexPost.Branch.Handlers;
 
 /// <summary>
-/// Handler mapper customisations. A MAUI control (Entry) is drawn by its handler (EntryHandler) as a native view
+/// Handler mapper customisations (Week 9 adds the Editor). A MAUI control (Entry) is drawn by its handler (EntryHandler) as a native view
 /// (Android AppCompatEditText, WinUI TextBox); a mapper entry runs every time a property is applied, so code added
 /// here changes the native view for every control of that type in the app.
 /// </summary>
@@ -30,6 +30,18 @@ public static class HandlerCustomizations
         {
 #if ANDROID
             handler.PlatformView.BackgroundTintList = ColorStateList.ValueOf(Colors.Transparent.ToPlatform());
+#elif WINDOWS
+            handler.PlatformView.BorderThickness = new Microsoft.UI.Xaml.Thickness(0);
+#endif
+        });
+
+        // 4. Editor (new in Week 9, intake notes): the same borderless look as the entries, and on Android the text
+        //    starts at the top instead of being centred vertically in the multi-line box.
+        EditorHandler.Mapper.AppendToMapping("ApexPostBorderlessEditor", (handler, view) =>
+        {
+#if ANDROID
+            handler.PlatformView.BackgroundTintList = ColorStateList.ValueOf(Colors.Transparent.ToPlatform());
+            handler.PlatformView.Gravity = Android.Views.GravityFlags.Top | Android.Views.GravityFlags.Start;
 #elif WINDOWS
             handler.PlatformView.BorderThickness = new Microsoft.UI.Xaml.Thickness(0);
 #endif
