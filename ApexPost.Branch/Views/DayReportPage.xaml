@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- UC7 end-of-day report: summary by condition first, then the records, then "Export CSV" (Toolkit FileSaver). -->
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
+             xmlns:vm="clr-namespace:ApexPost.Branch.ViewModels"
+             xmlns:models="clr-namespace:ApexPost.Branch.Models"
+             x:Class="ApexPost.Branch.Views.DayReportPage"
+             x:DataType="vm:DayReportViewModel"
+             x:Name="ThisPage"
+             Title="End-of-day report">
+    <ContentPage.Behaviors>
+        <toolkit:EventToCommandBehavior EventName="Appearing"
+                                        BindingContext="{Binding BindingContext, Source={x:Reference ThisPage}, x:DataType=ContentPage}"
+                                        Command="{Binding LoadCommand}" />
+    </ContentPage.Behaviors>
+
+    <Grid RowDefinitions="Auto,Auto,*" Style="{StaticResource PageContent}" RowSpacing="{StaticResource SpaceM}">
+        <!-- Row 0: date and summary -->
+        <Border Grid.Row="0" Style="{StaticResource CardBorder}">
+            <VerticalStackLayout Spacing="{StaticResource SpaceS}">
+                <Grid ColumnDefinitions="Auto,*" ColumnSpacing="{StaticResource SpaceM}">
+                    <Label Text="Day" Style="{StaticResource FieldLabel}" VerticalOptions="Center" />
+                    <DatePicker Grid.Column="1" Date="{Binding ReportDate, Mode=TwoWay}" Format="D" />
+                </Grid>
+                <Label Text="{Binding RecordCount, StringFormat='{0} parcels received'}" Style="{StaticResource SectionLabel}" />
+                <FlexLayout Wrap="Wrap" Direction="Row" BindableLayout.ItemsSource="{Binding Summary}">
+                    <BindableLayout.ItemTemplate>
+                        <DataTemplate x:DataType="vm:ConditionCount">
+                            <Border Style="{StaticResource FieldBorder}" Margin="0,0,8,8" Padding="12,6">
+                                <Label>
+                                    <Label.FormattedText>
+                                        <FormattedString>
+                                            <Span Text="{Binding Condition}" />
+                                            <Span Text=": " />
+                                            <Span Text="{Binding Count}" FontFamily="OpenSansSemibold" />
+                                        </FormattedString>
+                                    </Label.FormattedText>
+                                </Label>
+                            </Border>
+                        </DataTemplate>
+                    </BindableLayout.ItemTemplate>
+                </FlexLayout>
+                <Label Style="{StaticResource CaptionLabel}">
+                    <Label.Text>
+                        <MultiBinding StringFormat="{}{0} with a photo · {1} with a location">
+                            <Binding Path="WithPhotoCount" />
+                            <Binding Path="WithLocationCount" />
+                        </MultiBinding>
+                    </Label.Text>
+                </Label>
+            </VerticalStackLayout>
+        </Border>
+
+        <!-- Row 1: export -->
+        <VerticalStackLayout Grid.Row="1" Spacing="{StaticResource SpaceXS}">
+            <Button Text="Export CSV" Command="{Binding ExportCommand}" HorizontalOptions="Start" />
+            <Label Text="{Binding SaveMessage}" IsVisible="{Binding SaveMessage, Converter={StaticResource IsStringNotNullOrEmptyConverter}}" />
+            <Label Text="{Binding SavedPath, StringFormat='File: {0}'}" Style="{StaticResource CaptionLabel}" LineBreakMode="CharacterWrap"
+                   IsVisible="{Binding SavedPath, Converter={StaticResource IsStringNotNullOrEmptyConverter}}" />
+        </VerticalStackLayout>
+
+        <!-- Row 2: records -->
+        <CollectionView Grid.Row="2" ItemsSource="{Binding Records}" SelectionMode="None">
+            <CollectionView.EmptyView>
+                <Label Text="No parcels were received on this day." Style="{StaticResource CaptionLabel}" Padding="8" />
+            </CollectionView.EmptyView>
+            <CollectionView.ItemTemplate>
+                <DataTemplate x:DataType="models:IntakeRecord">
+                    <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="{StaticResource SpaceM}" Padding="4,6">
+                        <Label Text="{Binding ReceivedAtLocal, StringFormat='{0:HH:mm}'}" Style="{StaticResource CaptionLabel}" VerticalOptions="Center" />
+                        <VerticalStackLayout Grid.Column="1">
+                            <Label Text="{Binding TrackingNumber}" FontFamily="OpenSansSemibold" />
+                            <Label Text="{Binding Location, Converter={StaticResource CoordinatesToTextConverter}}" Style="{StaticResource CaptionLabel}" />
+                        </VerticalStackLayout>
+                        <Label Grid.Column="2" VerticalOptions="Center" Style="{StaticResource CaptionLabel}">
+                            <Label.FormattedText>
+                                <FormattedString>
+                                    <Span Text="{Binding Condition}" FontFamily="OpenSansSemibold" />
+                                    <Span Text=" · photo: " />
+                                    <Span Text="{Binding PhotoText}" />
+                                </FormattedString>
+                            </Label.FormattedText>
+                        </Label>
+                    </Grid>
+                </DataTemplate>
+            </CollectionView.ItemTemplate>
+        </CollectionView>
+    </Grid>
+</ContentPage>
