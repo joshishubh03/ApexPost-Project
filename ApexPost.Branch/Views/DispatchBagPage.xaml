@@ -1,0 +1,116 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!--
+  UC3 dispatch bag: live count against the limit (colour from BagFillToColorConverter), "Scan parcels"
+  (scanner?purpose=bag), manual add, rejected scans, and a grouped CollectionView (by destination city) with an
+  EmptyView. "Close bag" passes the DispatchBag object to the summary.
+-->
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
+             xmlns:controls="clr-namespace:ApexPost.Branch.Controls"
+             xmlns:behaviors="clr-namespace:ApexPost.Branch.Behaviors"
+             xmlns:vm="clr-namespace:ApexPost.Branch.ViewModels"
+             xmlns:models="clr-namespace:ApexPost.Branch.Models"
+             x:Class="ApexPost.Branch.Views.DispatchBagPage"
+             x:DataType="vm:DispatchBagViewModel"
+             x:Name="ThisPage"
+             Title="Dispatch bag">
+    <ContentPage.Behaviors>
+        <toolkit:EventToCommandBehavior EventName="Appearing"
+                                        BindingContext="{Binding BindingContext, Source={x:Reference ThisPage}, x:DataType=ContentPage}"
+                                        Command="{Binding AppearingCommand}" />
+    </ContentPage.Behaviors>
+
+    <Grid RowDefinitions="Auto,Auto,*" Style="{StaticResource PageContent}" RowSpacing="{StaticResource SpaceM}">
+        <!-- Row 0: bag header -->
+        <Border Grid.Row="0" Style="{StaticResource CardBorder}">
+            <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto,Auto" ColumnSpacing="{StaticResource SpaceM}">
+                <Label Grid.Row="0" Text="{Binding BagNumber}" Style="{StaticResource SectionLabel}" />
+                <Label Grid.Row="1" Text="{Binding StartedAt, StringFormat='Started {0:t}', TargetNullValue='Not started'}" Style="{StaticResource CaptionLabel}" />
+                <Label Grid.Row="2" Style="{StaticResource CaptionLabel}">
+                    <Label.Text>
+                        <MultiBinding StringFormat="{}Rejected: {0} duplicate, {1} unknown">
+                            <Binding Path="DuplicatesRejected" />
+                            <Binding Path="UnknownRejected" />
+                        </MultiBinding>
+                    </Label.Text>
+                </Label>
+                <Label Grid.Row="0" Grid.RowSpan="3" Grid.Column="1" FontSize="28" FontFamily="OpenSansSemibold" VerticalOptions="Center"
+                       TextColor="{Binding Fill, Converter={StaticResource BagFillToColorConverter}}">
+                    <Label.Text>
+                        <MultiBinding StringFormat="{}{0} / {1}">
+                            <Binding Path="Count" />
+                            <Binding Path="Limit" />
+                        </MultiBinding>
+                    </Label.Text>
+                </Label>
+            </Grid>
+        </Border>
+
+        <!-- Row 1: actions and last result -->
+        <VerticalStackLayout Grid.Row="1" Spacing="{StaticResource SpaceS}">
+            <FlexLayout Wrap="Wrap" Direction="Row" JustifyContent="Start">
+                <Button Text="Scan parcels" Command="{Binding ScanCommand}" Margin="0,0,8,8" />
+                <Button Text="Close bag" Style="{StaticResource SecondaryButton}" Command="{Binding CloseBagCommand}" Margin="0,0,8,8" />
+            </FlexLayout>
+            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{StaticResource SpaceS}">
+                <Border Style="{StaticResource FieldBorder}">
+                    <Entry Text="{Binding ManualText, Mode=TwoWay}" Placeholder="Type APX-12345678" Keyboard="Plain"
+                           ReturnType="Go" ReturnCommand="{Binding AddManualCommand}">
+                        <Entry.Behaviors>
+                            <behaviors:TrackingNumberBehavior IsValid="{Binding IsManualValid}" />
+                        </Entry.Behaviors>
+                    </Entry>
+                </Border>
+                <Button Grid.Column="1" Text="Add" Command="{Binding AddManualCommand}" />
+            </Grid>
+            <Label Text="{Binding LastMessage}" IsVisible="{Binding LastMessage, Converter={StaticResource IsStringNotNullOrEmptyConverter}}"
+                   TextColor="{DynamicResource SuccessText}">
+                <Label.Triggers>
+                    <DataTrigger TargetType="Label" Binding="{Binding LastWasRejected}" Value="True">
+                        <Setter Property="TextColor" Value="{DynamicResource ErrorText}" />
+                    </DataTrigger>
+                </Label.Triggers>
+            </Label>
+            <controls:MessageBanner Message="{Binding ErrorMessage}" ShowRetry="{Binding CanRetry}" RetryCommand="{Binding AddManualCommand}" />
+        </VerticalStackLayout>
+
+        <!-- Row 2: bag contents grouped by city -->
+        <CollectionView Grid.Row="2" ItemsSource="{Binding Groups}" IsGrouped="True" SelectionMode="None">
+            <CollectionView.EmptyView>
+                <VerticalStackLayout Padding="24" Spacing="6" HorizontalOptions="Center">
+                    <Label Text="The bag is empty" Style="{StaticResource SectionLabel}" HorizontalOptions="Center" />
+                    <Label Text="Tap Scan parcels, or type a tracking number." Style="{StaticResource CaptionLabel}" HorizontalOptions="Center" />
+                </VerticalStackLayout>
+            </CollectionView.EmptyView>
+            <CollectionView.GroupHeaderTemplate>
+                <DataTemplate x:DataType="vm:BagCityGroup">
+                    <Label Text="{Binding Header}" Style="{StaticResource GroupHeaderLabel}" />
+                </DataTemplate>
+            </CollectionView.GroupHeaderTemplate>
+            <CollectionView.ItemTemplate>
+                <DataTemplate x:DataType="models:BagItem">
+                    <Grid Padding="0,3">
+                        <Border Style="{StaticResource CardBorder}" Padding="12,8">
+                            <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto">
+                                <Label Text="{Binding TrackingNumber}" FontFamily="OpenSansSemibold" />
+                                <Label Grid.Row="1" Style="{StaticResource CaptionLabel}">
+                                    <Label.FormattedText>
+                                        <FormattedString>
+                                            <Span Text="{Binding WeightKg, StringFormat='{0:0.00} kg'}" />
+                                            <Span Text=" · scanned " />
+                                            <Span Text="{Binding ScannedAtLocal, StringFormat='{0:T}'}" />
+                                        </FormattedString>
+                                    </Label.FormattedText>
+                                </Label>
+                                <Button Grid.RowSpan="2" Grid.Column="1" Text="Remove" Style="{StaticResource SecondaryButton}" VerticalOptions="Center"
+                                        Command="{Binding RemoveCommand, Source={RelativeSource AncestorType={x:Type vm:DispatchBagViewModel}}, x:DataType=vm:DispatchBagViewModel}"
+                                        CommandParameter="{Binding .}" />
+                            </Grid>
+                        </Border>
+                    </Grid>
+                </DataTemplate>
+            </CollectionView.ItemTemplate>
+        </CollectionView>
+    </Grid>
+</ContentPage>
