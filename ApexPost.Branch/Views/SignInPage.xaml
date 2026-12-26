@@ -5,7 +5,9 @@
              xmlns:controls="clr-namespace:ApexPost.Branch.Controls"
              xmlns:ext="clr-namespace:ApexPost.Branch.Extensions"
              xmlns:config="clr-namespace:ApexPost.Branch.Config"
+             xmlns:vm="clr-namespace:ApexPost.Branch.ViewModels"
              x:Class="ApexPost.Branch.Views.SignInPage"
+             x:DataType="vm:SignInViewModel"
              Title="Sign in">
     <ScrollView>
         <VerticalStackLayout Style="{StaticResource PageContent}"

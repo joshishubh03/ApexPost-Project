@@ -2,7 +2,7 @@ using System.Windows.Input;
 
 namespace ApexPost.Branch.Controls;
 
-/// <summary>Error banner: Message (hidden when empty), ShowRetry and RetryCommand are BindableProperties.</summary>
+/// <summary>Message banner: Message (hidden when empty), ShowRetry, RetryCommand and ActionText are BindableProperties.</summary>
 public partial class MessageBanner : ContentView
 {
     public static readonly BindableProperty MessageProperty = BindableProperty.Create(
@@ -17,6 +17,10 @@ public partial class MessageBanner : ContentView
         nameof(RetryCommand), typeof(ICommand), typeof(MessageBanner), null,
         propertyChanged: (bindable, _, newValue) => ((MessageBanner)bindable).RetryButton.Command = (ICommand?)newValue);
 
+    public static readonly BindableProperty ActionTextProperty = BindableProperty.Create(
+        nameof(ActionText), typeof(string), typeof(MessageBanner), "Retry",
+        propertyChanged: (bindable, _, newValue) => ((MessageBanner)bindable).RetryButton.Text = (string)newValue);
+
     public MessageBanner()
     {
         InitializeComponent();
@@ -28,6 +32,9 @@ public partial class MessageBanner : ContentView
     public bool ShowRetry { get => (bool)GetValue(ShowRetryProperty); set => SetValue(ShowRetryProperty, value); }
 
     public ICommand? RetryCommand { get => (ICommand?)GetValue(RetryCommandProperty); set => SetValue(RetryCommandProperty, value); }
+
+    /// <summary>The action button's text ("Retry" by default, "Open settings" for permission messages).</summary>
+    public string ActionText { get => (string)GetValue(ActionTextProperty); set => SetValue(ActionTextProperty, value); }
 
     // Purely visual.
     private void Refresh()

@@ -6,9 +6,20 @@
 -->
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
              xmlns:controls="clr-namespace:ApexPost.Branch.Controls"
+             xmlns:vm="clr-namespace:ApexPost.Branch.ViewModels"
              x:Class="ApexPost.Branch.Views.DashboardPage"
+             x:DataType="vm:DashboardViewModel"
+             x:Name="ThisPage"
              Title="Dashboard">
+    <!-- Toolkit EventToCommandBehavior: reload the numbers every time the page appears. Toolkit behaviors don't
+         inherit the BindingContext, so it is bound to the page's ViewModel explicitly. -->
+    <ContentPage.Behaviors>
+        <toolkit:EventToCommandBehavior EventName="Appearing"
+                                        BindingContext="{Binding BindingContext, Source={x:Reference ThisPage}, x:DataType=ContentPage}"
+                                        Command="{Binding LoadCommand}" />
+    </ContentPage.Behaviors>
     <AbsoluteLayout>
         <RefreshView AbsoluteLayout.LayoutBounds="0,0,1,1"
                      AbsoluteLayout.LayoutFlags="All"
@@ -47,7 +58,17 @@
                         <Button Text="New shipment" Command="{Binding NewShipmentCommand}" Margin="0,0,10,10" />
                         <Button Text="All shipments" Command="{Binding GoToShipmentsCommand}" Style="{StaticResource SecondaryButton}" Margin="0,0,10,10" />
                         <Button Text="Refresh" Command="{Binding LoadCommand}" Style="{StaticResource SecondaryButton}" Margin="0,0,10,10" />
-                        <Button Text="Settings" Command="{Binding SettingsCommand}" Style="{StaticResource SecondaryButton}" Margin="0,0,10,10" />
+                        <Button Text="Settings" Command="{Binding GoToSettingsCommand}" Style="{StaticResource SecondaryButton}" Margin="0,0,10,10" />
+                    </FlexLayout>
+
+                    <Label Text="Branch tools" Style="{StaticResource SectionLabel}" />
+                    <FlexLayout Wrap="Wrap" Direction="Row" JustifyContent="Start" AlignItems="Start">
+                        <Button Text="Scan a parcel" Command="{Binding ScanCommand}" Margin="0,0,10,10" />
+                        <Button Text="Dispatch bag" Command="{Binding OpenToolCommand}" CommandParameter="dispatch-bag" Style="{StaticResource SecondaryButton}" Margin="0,0,10,10" />
+                        <Button Text="Import CSV" Command="{Binding OpenToolCommand}" CommandParameter="csv-import" Style="{StaticResource SecondaryButton}" Margin="0,0,10,10" />
+                        <Button Text="Nearest branch" Command="{Binding OpenToolCommand}" CommandParameter="branch-finder" Style="{StaticResource SecondaryButton}" Margin="0,0,10,10" />
+                        <Button Text="End-of-day report" Command="{Binding OpenToolCommand}" CommandParameter="day-report" Style="{StaticResource SecondaryButton}" Margin="0,0,10,10" />
+                        <Button Text="QR generator" Command="{Binding OpenToolCommand}" CommandParameter="label" Style="{StaticResource SecondaryButton}" Margin="0,0,10,10" />
                     </FlexLayout>
                 </VerticalStackLayout>
             </ScrollView>

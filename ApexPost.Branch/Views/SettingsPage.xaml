@@ -1,25 +1,128 @@
 <?xml version="1.0" encoding="utf-8" ?>
-<!-- Settings: theme switch, the API address in use, the signed-in user and Sign out. -->
+<!--
+  Settings: theme (Light / Dark / System), the device feature settings behind decisions D2, D3, D5 and D7 (all
+  two-way bound, saved in Preferences), the measurements list for D1-D3, the API address, the signed-in user and
+  Sign out.
+-->
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              xmlns:controls="clr-namespace:ApexPost.Branch.Controls"
              xmlns:ext="clr-namespace:ApexPost.Branch.Extensions"
+             xmlns:vm="clr-namespace:ApexPost.Branch.ViewModels"
+             xmlns:models="clr-namespace:ApexPost.Branch.Models"
              x:Class="ApexPost.Branch.Views.SettingsPage"
+             x:DataType="vm:SettingsViewModel"
              Title="Settings">
     <AbsoluteLayout>
         <ScrollView AbsoluteLayout.LayoutBounds="0,0,1,1" AbsoluteLayout.LayoutFlags="All">
-            <VerticalStackLayout Style="{StaticResource PageContent}" Spacing="16" Margin="0,0,0,90"
+            <VerticalStackLayout Style="{StaticResource PageContent}" Spacing="{StaticResource SpaceL}" Margin="0,0,0,90"
                                  MaximumWidthRequest="{OnIdiom Phone=10000, Default=720}">
                 <Label Text="Settings" Style="{StaticResource PageTitleLabel}" />
 
                 <!-- Theme -->
                 <Border Style="{StaticResource CardBorder}">
-                    <VerticalStackLayout Spacing="8">
+                    <VerticalStackLayout Spacing="{StaticResource SpaceS}">
                         <Label Text="Theme" Style="{StaticResource SectionLabel}" />
-                        <Label Text="Light and dark colours change at once on every open page." Style="{StaticResource CaptionLabel}" />
+                        <Label Text="System follows the device's light / dark setting, also while the app is open. The choice is remembered." Style="{StaticResource CaptionLabel}" />
                         <Border Style="{StaticResource FieldBorder}">
                             <Picker Title="Theme" ItemsSource="{Binding Themes}" SelectedItem="{Binding SelectedTheme, Mode=TwoWay}" />
                         </Border>
+                    </VerticalStackLayout>
+                </Border>
+
+                <!-- Dispatch bag (D7) -->
+                <Border Style="{StaticResource CardBorder}">
+                    <VerticalStackLayout Spacing="{StaticResource SpaceS}">
+                        <Label Text="Dispatch bag" Style="{StaticResource SectionLabel}" />
+                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{StaticResource SpaceM}">
+                            <Label Text="{Binding BagLimit, StringFormat='Bag limit: {0} parcels'}" VerticalOptions="Center" />
+                            <Stepper Grid.Column="1" Minimum="1" Maximum="200" Increment="1" Value="{Binding BagLimit, Mode=TwoWay}" />
+                        </Grid>
+                    </VerticalStackLayout>
+                </Border>
+
+                <!-- Location (D3) -->
+                <Border Style="{StaticResource CardBorder}">
+                    <VerticalStackLayout Spacing="{StaticResource SpaceS}">
+                        <Label Text="Location" Style="{StaticResource SectionLabel}" />
+                        <Label Text="Accuracy" Style="{StaticResource FieldLabel}" />
+                        <Border Style="{StaticResource FieldBorder}">
+                            <Picker Title="GPS accuracy" ItemsSource="{Binding AccuracyChoices}" SelectedItem="{Binding GpsAccuracy, Mode=TwoWay}" />
+                        </Border>
+                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{StaticResource SpaceM}">
+                            <Label Text="{Binding GpsTimeoutSeconds, StringFormat='Timeout: {0} s'}" VerticalOptions="Center" />
+                            <Stepper Grid.Column="1" Minimum="2" Maximum="60" Increment="1" Value="{Binding GpsTimeoutSeconds, Mode=TwoWay}" />
+                        </Grid>
+                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{StaticResource SpaceM}">
+                            <Label Text="Use the last known location when there is no fix in time" VerticalOptions="Center" LineBreakMode="WordWrap" />
+                            <Switch Grid.Column="1" IsToggled="{Binding UseLastKnownLocation, Mode=TwoWay}" />
+                        </Grid>
+                    </VerticalStackLayout>
+                </Border>
+
+                <!-- Photos (D2) -->
+                <Border Style="{StaticResource CardBorder}">
+                    <VerticalStackLayout Spacing="{StaticResource SpaceS}">
+                        <Label Text="Intake photos" Style="{StaticResource SectionLabel}" />
+                        <Label Text="Photo size" Style="{StaticResource FieldLabel}" />
+                        <Border Style="{StaticResource FieldBorder}">
+                            <Picker Title="Photo size" ItemsSource="{Binding PhotoSizeChoices}" SelectedIndex="{Binding PhotoSizeIndex, Mode=TwoWay}" />
+                        </Border>
+                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{StaticResource SpaceM}">
+                            <Label Text="{Binding PhotoQuality, StringFormat='JPEG quality: {0}'}" VerticalOptions="Center" />
+                            <Stepper Grid.Column="1" Minimum="30" Maximum="89" Increment="5" Value="{Binding PhotoQuality, Mode=TwoWay}" />
+                        </Grid>
+                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{StaticResource SpaceM}">
+                            <Label Text="{Binding KeepPhotosDays, StringFormat='Delete photos after {0} days'}" VerticalOptions="Center" />
+                            <Stepper Grid.Column="1" Minimum="1" Maximum="365" Increment="1" Value="{Binding KeepPhotosDays, Mode=TwoWay}" />
+                        </Grid>
+                    </VerticalStackLayout>
+                </Border>
+
+                <!-- CSV import (D5) -->
+                <Border Style="{StaticResource CardBorder}">
+                    <VerticalStackLayout Spacing="{StaticResource SpaceS}">
+                        <Label Text="CSV import" Style="{StaticResource SectionLabel}" />
+                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{StaticResource SpaceM}">
+                            <Label Text="{Binding CsvMaxRows, StringFormat='Largest file: {0} rows'}" VerticalOptions="Center" />
+                            <Stepper Grid.Column="1" Minimum="10" Maximum="1000" Increment="10" Value="{Binding CsvMaxRows, Mode=TwoWay}" />
+                        </Grid>
+                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{StaticResource SpaceM}">
+                            <Label Text="Stop at the first row the API rejects" VerticalOptions="Center" />
+                            <Switch Grid.Column="1" IsToggled="{Binding CsvStopOnFirstError, Mode=TwoWay}" />
+                        </Grid>
+                    </VerticalStackLayout>
+                </Border>
+
+                <!-- Measurements (raw numbers for D1-D3) -->
+                <Border Style="{StaticResource CardBorder}">
+                    <VerticalStackLayout Spacing="{StaticResource SpaceS}">
+                        <Label Text="Measurements" Style="{StaticResource SectionLabel}" />
+                        <Label Text="Recorded by the app on this device: barcode decode times, GPS fixes and photo sizes." Style="{StaticResource CaptionLabel}" />
+                        <VerticalStackLayout BindableLayout.ItemsSource="{Binding Measurements}" Spacing="2">
+                            <BindableLayout.EmptyView>
+                                <Label Text="Nothing measured yet." Style="{StaticResource CaptionLabel}" />
+                            </BindableLayout.EmptyView>
+                            <BindableLayout.ItemTemplate>
+                                <DataTemplate x:DataType="models:MeasurementEntry">
+                                    <Label Style="{StaticResource CaptionLabel}" LineBreakMode="WordWrap">
+                                        <Label.FormattedText>
+                                            <FormattedString>
+                                                <Span Text="{Binding TakenAtLocal, StringFormat='{0:HH:mm:ss}'}" />
+                                                <Span Text="  " />
+                                                <Span Text="{Binding Kind}" FontFamily="OpenSansSemibold" />
+                                                <Span Text="  " />
+                                                <Span Text="{Binding Detail}" />
+                                            </FormattedString>
+                                        </Label.FormattedText>
+                                    </Label>
+                                </DataTemplate>
+                            </BindableLayout.ItemTemplate>
+                        </VerticalStackLayout>
+                        <HorizontalStackLayout Spacing="{StaticResource SpaceS}">
+                            <Button Text="Export CSV" Style="{StaticResource SecondaryButton}" Command="{Binding ExportMeasurementsCommand}" />
+                            <Button Text="Clear" Style="{StaticResource SecondaryButton}" Command="{Binding ClearMeasurementsCommand}" />
+                        </HorizontalStackLayout>
                     </VerticalStackLayout>
                 </Border>
 
@@ -38,7 +141,7 @@
 
                 <!-- Account -->
                 <Border Style="{StaticResource CardBorder}">
-                    <VerticalStackLayout Spacing="8">
+                    <VerticalStackLayout Spacing="{StaticResource SpaceS}">
                         <Label Text="Account" Style="{StaticResource SectionLabel}" />
                         <Label Text="{Binding UserName, StringFormat='Signed in as {0}'}" />
                         <Label Text="{Binding RolesText, StringFormat='Roles: {0}'}" Style="{StaticResource CaptionLabel}" />
@@ -49,13 +152,14 @@
                     </VerticalStackLayout>
                 </Border>
 
+                <Label Text="{Binding InfoMessage}" IsVisible="{Binding HasInfo}" Style="{StaticResource CaptionLabel}" />
+
                 <!-- Testing aid (Debug builds only) -->
                 <Border Style="{StaticResource CardBorder}" IsVisible="{Binding ShowTestingTools}">
-                    <VerticalStackLayout Spacing="8">
+                    <VerticalStackLayout Spacing="{StaticResource SpaceS}">
                         <Label Text="Testing" Style="{StaticResource SectionLabel}" />
                         <Label Text="Makes the next API call fail with 401, to check the 'Session expired' return to sign-in without waiting 30 minutes." Style="{StaticResource CaptionLabel}" />
                         <Button Text="Invalidate my token" Style="{StaticResource SecondaryButton}" Command="{Binding InvalidateSessionCommand}" HorizontalOptions="Start" />
-                        <Label Text="{Binding InfoMessage}" IsVisible="{Binding HasInfo}" Style="{StaticResource CaptionLabel}" />
                     </VerticalStackLayout>
                 </Border>
             </VerticalStackLayout>
@@ -64,6 +168,6 @@
         <controls:BottomBar ActiveRoute="settings"
                             AbsoluteLayout.LayoutBounds="0.5,1,AutoSize,AutoSize"
                             AbsoluteLayout.LayoutFlags="PositionProportional"
-                            Margin="0,0,0,16" />
+                            Margin="{StaticResource BottomBarMargin}" />
     </AbsoluteLayout>
 </ContentPage>

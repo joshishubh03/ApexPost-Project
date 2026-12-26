@@ -1,9 +1,13 @@
 <?xml version="1.0" encoding="utf-8" ?>
-<!-- Overview section: a label / value table in a Grid, inside a ScrollView (long content on a small phone). -->
+<!-- Overview section: a label / value table in a Grid and, Week 9, the counter intake kept on the device (UC2),
+     inside a ScrollView (long content on a small phone). -->
 <ContentView xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
-             x:Class="ApexPost.Branch.Views.Details.ShipmentOverviewView">
+             xmlns:vm="clr-namespace:ApexPost.Branch.ViewModels"
+             x:Class="ApexPost.Branch.Views.Details.ShipmentOverviewView"
+             x:DataType="vm:ShipmentDetailsViewModel">
     <ScrollView>
+        <VerticalStackLayout Spacing="{StaticResource SpaceM}">
         <Border Style="{StaticResource CardBorder}" VerticalOptions="Start">
             <Grid ColumnDefinitions="{OnIdiom Phone='110,*', Default='160,*'}"
                   RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto"
@@ -37,5 +41,30 @@
                 <Label Grid.Row="8" Grid.Column="1" Text="{Binding Shipment.UpdatedLocal, StringFormat='{0:g}'}" />
             </Grid>
         </Border>
+
+        <!-- Counter intake (UC2): photo, condition, where and when it was received. -->
+        <Border Style="{StaticResource CardBorder}" IsVisible="{Binding HasIntake}">
+            <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto" ColumnSpacing="{StaticResource SpaceM}" RowSpacing="{StaticResource SpaceXS}">
+                <Label Grid.Row="0" Grid.ColumnSpan="2" Text="Counter intake" Style="{StaticResource SectionLabel}" />
+                <Border Grid.Row="1" Grid.RowSpan="4" Grid.Column="0" Style="{StaticResource PhotoFrameBorder}"
+                        WidthRequest="{StaticResource ThumbnailSize}" HeightRequest="{StaticResource ThumbnailSize}" VerticalOptions="Start">
+                    <Image Source="{Binding Intake.PhotoPath, Converter={StaticResource PhotoPathToImageSourceConverter}}" Aspect="AspectFill" />
+                </Border>
+                <Label Grid.Row="1" Grid.Column="1" Text="{Binding Intake.Condition, StringFormat='Condition: {0}'}" FontFamily="OpenSansSemibold" />
+                <Label Grid.Row="2" Grid.Column="1" Text="{Binding Intake.ReceivedAtLocal, StringFormat='Received {0:g}'}" Style="{StaticResource CaptionLabel}" />
+                <Label Grid.Row="3" Grid.Column="1" Style="{StaticResource CaptionLabel}">
+                    <Label.FormattedText>
+                        <FormattedString>
+                            <Span Text="{Binding Intake.Location, Converter={StaticResource CoordinatesToTextConverter}}" />
+                            <Span Text="  " />
+                            <Span Text="{Binding Intake.AccuracyText}" />
+                        </FormattedString>
+                    </Label.FormattedText>
+                </Label>
+                <Label Grid.Row="4" Grid.Column="1" Text="{Binding Intake.Notes, StringFormat='Notes: {0}'}" Style="{StaticResource CaptionLabel}"
+                       IsVisible="{Binding Intake.HasNotes}" LineBreakMode="WordWrap" />
+            </Grid>
+        </Border>
+        </VerticalStackLayout>
     </ScrollView>
 </ContentView>
