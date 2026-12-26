@@ -32,8 +32,12 @@ public partial class App : Application
         session.Ended += (_, message) => MainThread.BeginInvokeOnMainThread(() =>
         {
             services.Data.SignOut();
+            services.Bags.Reset();
             SetRoot(CreateSignInPage(message));
         });
+
+        // Week 9 (decision D2): intake photos older than the kept period are deleted at start-up.
+        _ = services.Intake.DeleteOldPhotosAsync(services.Settings.KeepPhotosDays);
     }
 
     protected override Window CreateWindow(IActivationState? activationState)
