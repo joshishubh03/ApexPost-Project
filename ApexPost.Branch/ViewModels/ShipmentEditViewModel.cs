@@ -1,163 +1,182 @@
 using System.Collections.ObjectModel;
 using System.Globalization;
 using ApexPost.Branch.Models;
-using ApexPost.Branch.Mvvm;
+using ApexPost.Branch.Navigation;
 using ApexPost.Branch.Services;
+using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
 
 namespace ApexPost.Branch.ViewModels;
 
 /// <summary>
-/// Create and edit form (one ViewModel, two modes). Save is enabled when the required fields are filled (simple form
-/// validation through CanExecute); the API is the final judge and its 400 errors are shown next to the matching
-/// fields. Status changes go to the API's status endpoint. Delete asks for confirmation first.
+/// Create and edit form (one ViewModel, three ways in):
+/// - the "New shipment" flyout item: empty create form;
+/// - shipment-edit?newTrackingNumber=APX-...: create form with the scanned number filled in (UC1);
+/// - shipment-edit?trackingNumber=APX-...: edit; the shipment is reloaded from the API (decision D6).
+/// Save is enabled when the required fields are filled; the API is the final judge and its 400 errors are shown next
+/// to the matching fields.
 /// </summary>
-public sealed class ShipmentEditViewModel : ViewModelBase
+public sealed partial class ShipmentEditViewModel : ViewModelBase, IQueryAttributable
 {
     /// <summary>Branch cities offered by the Picker (the API has no branch field; MAUI-DESIGN.md).</summary>
-    private static readonly string[] BranchCities = ["Bengaluru", "Delhi", "Indore", "Mumbai", "Pune", "Ujjain"];
+    private static readonly string[] BranchCities = ["Bengaluru", "Bhopal", "Delhi", "Hyderabad", "Indore", "Mumbai", "Pune", "Ujjain"];
 
-    private readonly Shipment? original;
-    private string trackingNumber = string.Empty;
-    private string weightText = string.Empty;
-    private string recipientName = string.Empty;
-    private string recipientPhone = string.Empty;
-    private string recipientAddress = string.Empty;
-    private string? city;
-    private ShipmentStatus selectedStatus;
-    private string? trackingNumberError;
-    private string? weightError;
-    private string? recipientNameError;
-    private string? recipientPhoneError;
-    private string? recipientAddressError;
-    private string? cityError;
-    private string? statusError;
-    private string? successMessage;
+    /// <summary>True when this form was pushed by route (not the flyout's root page).</summary>
+    private bool openedByRoute;
 
-    /// <summary>Create mode.</summary>
     public ShipmentEditViewModel(AppServices services)
-        : this(services, null)
-    {
-    }
-
-    /// <summary>Edit mode when <paramref name="shipment"/> is not null.</summary>
-    public ShipmentEditViewModel(AppServices services, Shipment? shipment)
         : base(services)
     {
-        original = shipment;
         Cities = new ObservableCollection<string>(BranchCities);
         Statuses = new ObservableCollection<ShipmentStatus>(ShipmentStatusInfo.All);
-
-        SaveCommand = new AsyncRelayCommand(SaveAsync, CanSave);
-        CancelCommand = new AsyncRelayCommand(CancelAsync);
-        DeleteCommand = new AsyncRelayCommand(DeleteAsync, () => IsEditMode);
-
-        if (shipment is not null)
-        {
-            trackingNumber = shipment.TrackingNumber;
-            weightText = shipment.WeightKg.ToString("0.##", CultureInfo.CurrentCulture);
-            recipientName = shipment.RecipientName;
-            recipientPhone = shipment.RecipientPhone;
-            recipientAddress = shipment.RecipientAddress;
-            if (!Cities.Contains(shipment.City))
-            {
-                Cities.Add(shipment.City);
-            }
-
-            city = shipment.City;
-            selectedStatus = shipment.Status;
-        }
     }
 
     public ObservableCollection<string> Cities { get; }
 
     public ObservableCollection<ShipmentStatus> Statuses { get; }
 
-    public AsyncRelayCommand SaveCommand { get; }
+    /// <summary>The shipment being edited; null in create mode.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsEditMode), nameof(IsCreateMode), nameof(Title), nameof(SaveText))]
+    [NotifyCanExecuteChangedFor(nameof(DeleteCommand), nameof(SaveCommand))]
+    public partial Shipment? Original { get; private set; }
 
-    public AsyncRelayCommand CancelCommand { get; }
+    public bool IsEditMode => Original is not null;
 
-    public AsyncRelayCommand DeleteCommand { get; }
+    public bool IsCreateMode => Original is null;
 
-    public bool IsEditMode => original is not null;
+    public string Title => Original is null ? "New shipment" : $"Edit {Original.TrackingNumber}";
 
-    public bool IsCreateMode => original is null;
+    public string SaveText => Original is null ? "Create shipment" : "Save changes";
 
-    public string Title => original is null ? "New shipment" : $"Edit {original.TrackingNumber}";
+    [ObservableProperty]
+    [NotifyCanExecuteChangedFor(nameof(SaveCommand))]
+    public partial string TrackingNumber { get; set; } = string.Empty;
 
-    public string SaveText => original is null ? "Create shipment" : "Save changes";
+    [ObservableProperty]
+    [NotifyCanExecuteChangedFor(nameof(SaveCommand))]
+    public partial string WeightText { get; set; } = string.Empty;
 
-    public string TrackingNumber { get => trackingNumber; set => SetField(ref trackingNumber, value ?? string.Empty, nameof(TrackingNumberError)); }
+    [ObservableProperty]
+    [NotifyCanExecuteChangedFor(nameof(SaveCommand))]
+    public partial string RecipientName { get; set; } = string.Empty;
 
-    public string WeightText { get => weightText; set => SetField(ref weightText, value ?? string.Empty, nameof(WeightError)); }
+    [ObservableProperty]
+    [NotifyCanExecuteChangedFor(nameof(SaveCommand))]
+    public partial string RecipientPhone { get; set; } = string.Empty;
 
-    public string RecipientName { get => recipientName; set => SetField(ref recipientName, value ?? string.Empty, nameof(RecipientNameError)); }
+    [ObservableProperty]
+    [NotifyCanExecuteChangedFor(nameof(SaveCommand))]
+    public partial string RecipientAddress { get; set; } = string.Empty;
 
-    public string RecipientPhone { get => recipientPhone; set => SetField(ref recipientPhone, value ?? string.Empty, nameof(RecipientPhoneError)); }
+    [ObservableProperty]
+    [NotifyCanExecuteChangedFor(nameof(SaveCommand))]
+    public partial string? City { get; set; }
 
-    public string RecipientAddress { get => recipientAddress; set => SetField(ref recipientAddress, value ?? string.Empty, nameof(RecipientAddressError)); }
+    [ObservableProperty]
+    public partial ShipmentStatus SelectedStatus { get; set; }
 
-    public string? City
-    {
-        get => city;
-        set
-        {
-            if (SetProperty(ref city, value))
-            {
-                CityError = null;
-                SaveCommand.NotifyCanExecuteChanged();
-            }
-        }
-    }
+    /// <summary>Set by TrackingNumberBehavior (OneWayToSource) while the field does not match APX-########.</summary>
+    [ObservableProperty]
+    [NotifyCanExecuteChangedFor(nameof(SaveCommand))]
+    public partial bool IsTrackingNumberValid { get; set; }
 
-    public ShipmentStatus SelectedStatus
-    {
-        get => selectedStatus;
-        set
-        {
-            if (SetProperty(ref selectedStatus, value))
-            {
-                StatusError = null;
-            }
-        }
-    }
+    /// <summary>Set by NumericRangeBehavior (OneWayToSource) while the weight is outside 0.1-70 kg.</summary>
+    [ObservableProperty]
+    public partial bool IsWeightInRange { get; set; } = true;
 
-    public string? TrackingNumberError { get => trackingNumberError; private set => SetProperty(ref trackingNumberError, value); }
+    [ObservableProperty]
+    public partial string? TrackingNumberError { get; private set; }
 
-    public string? WeightError { get => weightError; private set => SetProperty(ref weightError, value); }
+    [ObservableProperty]
+    public partial string? WeightError { get; private set; }
 
-    public string? RecipientNameError { get => recipientNameError; private set => SetProperty(ref recipientNameError, value); }
+    [ObservableProperty]
+    public partial string? RecipientNameError { get; private set; }
 
-    public string? RecipientPhoneError { get => recipientPhoneError; private set => SetProperty(ref recipientPhoneError, value); }
+    [ObservableProperty]
+    public partial string? RecipientPhoneError { get; private set; }
 
-    public string? RecipientAddressError { get => recipientAddressError; private set => SetProperty(ref recipientAddressError, value); }
+    [ObservableProperty]
+    public partial string? RecipientAddressError { get; private set; }
 
-    public string? CityError { get => cityError; private set => SetProperty(ref cityError, value); }
+    [ObservableProperty]
+    public partial string? CityError { get; private set; }
 
-    public string? StatusError { get => statusError; private set => SetProperty(ref statusError, value); }
+    [ObservableProperty]
+    public partial string? StatusError { get; private set; }
 
-    public string? SuccessMessage
-    {
-        get => successMessage;
-        private set
-        {
-            if (SetProperty(ref successMessage, value))
-            {
-                OnPropertyChanged(nameof(HasSuccess));
-            }
-        }
-    }
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasSuccess))]
+    public partial string? SuccessMessage { get; private set; }
 
     public bool HasSuccess => !string.IsNullOrEmpty(SuccessMessage);
 
-    /// <summary>Simple form validation: every required field has a value. Formats and ranges are the API's job.</summary>
+    public void ApplyQueryAttributes(IDictionary<string, object> query)
+    {
+        if (Routes.ReadString(query, Routes.Query.TrackingNumber) is { } editNumber)
+        {
+            openedByRoute = true;
+            LoadCommand.Execute(editNumber.ToUpperInvariant());
+        }
+        else if (Routes.ReadString(query, Routes.Query.NewTrackingNumber) is { } newNumber)
+        {
+            openedByRoute = true;
+            ResetForm();
+            TrackingNumber = newNumber.ToUpperInvariant();
+        }
+    }
+
+    /// <summary>Edit mode: reload the shipment by ID from the API.</summary>
+    [RelayCommand(AllowConcurrentExecutions = false)]
+    private Task LoadAsync(string? trackingNumber) => RunAsync(async () =>
+    {
+        if (string.IsNullOrEmpty(trackingNumber))
+        {
+            return;
+        }
+
+        var shipment = await Data.GetShipmentAsync(trackingNumber);
+        TrackingNumber = shipment.TrackingNumber;
+        WeightText = shipment.WeightKg.ToString("0.##", CultureInfo.CurrentCulture);
+        RecipientName = shipment.RecipientName;
+        RecipientPhone = shipment.RecipientPhone;
+        RecipientAddress = shipment.RecipientAddress;
+        if (!Cities.Contains(shipment.City))
+        {
+            Cities.Add(shipment.City);
+        }
+
+        City = shipment.City;
+        SelectedStatus = shipment.Status;
+        Original = shipment;
+    });
+
+    // Typing in a field clears its old API error.
+    partial void OnTrackingNumberChanged(string value) => TrackingNumberError = null;
+
+    partial void OnWeightTextChanged(string value) => WeightError = null;
+
+    partial void OnRecipientNameChanged(string value) => RecipientNameError = null;
+
+    partial void OnRecipientPhoneChanged(string value) => RecipientPhoneError = null;
+
+    partial void OnRecipientAddressChanged(string value) => RecipientAddressError = null;
+
+    partial void OnCityChanged(string? value) => CityError = null;
+
+    partial void OnSelectedStatusChanged(ShipmentStatus value) => StatusError = null;
+
+    /// <summary>Simple form validation: required fields are filled and the tracking number has the right format.</summary>
     private bool CanSave() =>
-        !string.IsNullOrWhiteSpace(TrackingNumber) &&
+        (IsEditMode || IsTrackingNumberValid || TrackingNumbers.IsValid(TrackingNumber)) &&
         !string.IsNullOrWhiteSpace(WeightText) &&
         !string.IsNullOrWhiteSpace(RecipientName) &&
         !string.IsNullOrWhiteSpace(RecipientPhone) &&
         !string.IsNullOrWhiteSpace(RecipientAddress) &&
         !string.IsNullOrWhiteSpace(City);
 
+    [RelayCommand(CanExecute = nameof(CanSave), AllowConcurrentExecutions = false)]
     private async Task SaveAsync()
     {
         ClearFieldErrors();
@@ -172,14 +191,17 @@ public sealed class ShipmentEditViewModel : ViewModelBase
             City = City?.Trim() ?? string.Empty
         };
 
+        var original = Original;
         if (original is null)
         {
             Shipment? created = null;
             if (await RunAsync(async () => created = await Data.CreateShipmentAsync(draft), ShowFieldErrors) && created is not null)
             {
+                var details = $"{Routes.ShipmentDetails}?{Routes.Query.TrackingNumber}={Routes.Encode(created.TrackingNumber)}";
                 ResetForm();
-                SuccessMessage = $"Shipment {created.TrackingNumber} was created.";
-                await Shell.Current.GoToAsync("//shipments");
+                // "../route" replaces this form with the new shipment's details; from the flyout page the absolute
+                // route opens it on the Shipments tab.
+                await GoToAsync(openedByRoute ? $"../{details}" : $"//{Routes.Shipments}/{details}");
             }
 
             return;
@@ -196,13 +218,17 @@ public sealed class ShipmentEditViewModel : ViewModelBase
 
         if (saved)
         {
-            // Back to the list, which reloads from the API (ShipmentsChanged).
-            await Shell.Current.Navigation.PopToRootAsync();
+            // Back to the details page, which reloads from the API when it appears.
+            await GoToAsync("..");
         }
     }
 
+    private bool CanDelete() => IsEditMode;
+
+    [RelayCommand(CanExecute = nameof(CanDelete), AllowConcurrentExecutions = false)]
     private async Task DeleteAsync()
     {
+        var original = Original;
         if (original is null)
         {
             return;
@@ -220,27 +246,28 @@ public sealed class ShipmentEditViewModel : ViewModelBase
 
         if (await RunAsync(() => Data.DeleteShipmentAsync(original.TrackingNumber)))
         {
-            await Shell.Current.Navigation.PopToRootAsync();
+            // The details page under this one shows a deleted shipment, so go back to the list.
+            await GoToAsync($"//{Routes.Shipments}");
         }
     }
 
+    [RelayCommand]
     private async Task CancelAsync()
     {
-        if (original is null)
+        if (openedByRoute)
         {
-            ResetForm();
-            await Shell.Current.GoToAsync("//shipments");
+            await GoToAsync("..");
+            return;
         }
-        else
-        {
-            await Shell.Current.Navigation.PopAsync();
-        }
+
+        ResetForm();
+        await GoToAsync($"//{Routes.Shipments}");
     }
 
     /// <summary>Puts each 400 error next to its field; anything else stays in the message at the top.</summary>
     private void ShowFieldErrors(DataServiceException exception)
     {
-        if (exception.Kind == DataErrorKind.Forbidden && original is not null && SelectedStatus != original.Status)
+        if (exception.Kind == DataErrorKind.Forbidden && Original is { } original && SelectedStatus != original.Status)
         {
             StatusError = "Changing the status needs the Courier role; the details were saved.";
         }
@@ -275,6 +302,7 @@ public sealed class ShipmentEditViewModel : ViewModelBase
 
     private void ResetForm()
     {
+        Original = null;
         TrackingNumber = string.Empty;
         WeightText = string.Empty;
         RecipientName = string.Empty;
@@ -291,24 +319,4 @@ public sealed class ShipmentEditViewModel : ViewModelBase
         decimal.TryParse(text, NumberStyles.Number, CultureInfo.InvariantCulture, out value)
             ? value
             : null;
-
-    /// <summary>Sets a form field, clears its old error message and re-checks whether Save is allowed.</summary>
-    private void SetField(ref string field, string value, string errorPropertyName, [System.Runtime.CompilerServices.CallerMemberName] string? propertyName = null)
-    {
-        if (!SetProperty(ref field, value, propertyName))
-        {
-            return;
-        }
-
-        switch (errorPropertyName)
-        {
-            case nameof(TrackingNumberError): TrackingNumberError = null; break;
-            case nameof(WeightError): WeightError = null; break;
-            case nameof(RecipientNameError): RecipientNameError = null; break;
-            case nameof(RecipientPhoneError): RecipientPhoneError = null; break;
-            case nameof(RecipientAddressError): RecipientAddressError = null; break;
-        }
-
-        SaveCommand.NotifyCanExecuteChanged();
-    }
 }

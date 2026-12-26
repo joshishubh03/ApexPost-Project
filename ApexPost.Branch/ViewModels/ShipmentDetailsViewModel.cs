@@ -1,57 +1,40 @@
 using System.Collections.ObjectModel;
 using ApexPost.Branch.Models;
-using ApexPost.Branch.Mvvm;
+using ApexPost.Branch.Navigation;
 using ApexPost.Branch.Services;
-using ApexPost.Branch.Views;
+using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
 
 namespace ApexPost.Branch.ViewModels;
 
 /// <summary>
-/// One shipment and its scan history. The page switches between two ContentViews ("Overview" and "Scan history")
-/// in a content host; this ViewModel only says which one is selected.
+/// One shipment, its scan history and its counter intake. Opened by route: shipment-details?trackingNumber=...
+/// Only the ID travels (decision D6): the shipment is always reloaded from the API, so the page never shows stale
+/// data after an edit, a status change or an intake. The page switches between "Overview" and "Scan history".
 /// </summary>
-public sealed class ShipmentDetailsViewModel : ViewModelBase
+public sealed partial class ShipmentDetailsViewModel(AppServices services) : ViewModelBase(services), IQueryAttributable
 {
     public const string OverviewSection = "Overview";
     public const string ScansSection = "Scans";
 
-    private Shipment shipment;
-    private string selectedSection = OverviewSection;
-
-    public ShipmentDetailsViewModel(AppServices services, Shipment shipment)
-        : base(services)
-    {
-        this.shipment = shipment;
-        LoadCommand = new AsyncRelayCommand(LoadAsync);
-        ShowSectionCommand = new RelayCommand(parameter => SelectedSection = parameter as string ?? OverviewSection);
-        EditCommand = new AsyncRelayCommand(EditAsync);
-        LoadCommand.Execute(null);
-    }
-
     public ObservableCollection<ScanEntry> Scans { get; } = [];
 
-    public AsyncRelayCommand LoadCommand { get; }
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(Title))]
+    public partial string TrackingNumber { get; private set; } = string.Empty;
 
-    public RelayCommand ShowSectionCommand { get; }
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasShipment))]
+    [NotifyCanExecuteChangedFor(nameof(EditCommand), nameof(ReceiveCommand), nameof(ShowLabelCommand))]
+    public partial Shipment? Shipment { get; private set; }
 
-    public AsyncRelayCommand EditCommand { get; }
+    public bool HasShipment => Shipment is not null;
 
-    public Shipment Shipment { get => shipment; private set => SetProperty(ref shipment, value); }
+    public string Title => string.IsNullOrEmpty(TrackingNumber) ? "Shipment" : TrackingNumber;
 
-    public string Title => shipment.TrackingNumber;
-
-    public string SelectedSection
-    {
-        get => selectedSection;
-        set
-        {
-            if (SetProperty(ref selectedSection, value))
-            {
-                OnPropertyChanged(nameof(IsOverviewSelected));
-                OnPropertyChanged(nameof(IsScansSelected));
-            }
-        }
-    }
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsOverviewSelected), nameof(IsScansSelected))]
+    public partial string SelectedSection { get; set; } = OverviewSection;
 
     public bool IsOverviewSelected => SelectedSection == OverviewSection;
 
@@ -59,24 +42,68 @@ public sealed class ShipmentDetailsViewModel : ViewModelBase
 
     public string ScanCountText => Scans.Count == 1 ? "1 scan" : $"{Scans.Count} scans";
 
-    /// <summary>Reloads the shipment and its scans from the data service (404 → "Shipment not found").</summary>
-    private Task LoadAsync() => RunAsync(async () =>
-    {
-        var current = Data.GetShipmentAsync(shipment.TrackingNumber);
-        var history = Data.GetScansAsync(shipment.TrackingNumber);
-        await Task.WhenAll(current, history);
+    /// <summary>The latest counter intake for this parcel (kept on the device, UC2).</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasIntake))]
+    public partial IntakeRecord? Intake { get; private set; }
 
-        Shipment = await current;
-        Scans.Clear();
-        foreach (var scan in await history)
+    public bool HasIntake => Intake is not null;
+
+    /// <summary>shipment-details?trackingNumber=APX-12345678</summary>
+    public void ApplyQueryAttributes(IDictionary<string, object> query)
+    {
+        if (Routes.ReadString(query, Routes.Query.TrackingNumber) is { } trackingNumber)
         {
-            Scans.Add(scan);
+            TrackingNumber = trackingNumber.ToUpperInvariant();
+        }
+    }
+
+    /// <summary>Page Appearing (EventToCommandBehavior): reload every time, also after coming back from edit or intake.</summary>
+    [RelayCommand(AllowConcurrentExecutions = false)]
+    private async Task AppearingAsync()
+    {
+        if (string.IsNullOrEmpty(TrackingNumber))
+        {
+            return;
         }
 
-        OnPropertyChanged(nameof(ScanCountText));
-    });
+        await LoadAsync();
+    }
 
-    /// <summary>Stack navigation: the edit page gets the shipment through its constructor.</summary>
+    [RelayCommand(AllowConcurrentExecutions = false)]
+    private async Task LoadAsync()
+    {
+        await RunAsync(async () =>
+        {
+            var current = Data.GetShipmentAsync(TrackingNumber);
+            var history = Data.GetScansAsync(TrackingNumber);
+            await Task.WhenAll(current, history);
+
+            Shipment = await current;
+            Scans.Clear();
+            foreach (var scan in await history)
+            {
+                Scans.Add(scan);
+            }
+
+            OnPropertyChanged(nameof(ScanCountText));
+        });
+
+        Intake = await Services.Intake.GetLatestForAsync(TrackingNumber);
+    }
+
+    [RelayCommand]
+    private void ShowSection(string? section) => SelectedSection = section ?? OverviewSection;
+
+    [RelayCommand(CanExecute = nameof(HasShipment))]
     private Task EditAsync() =>
-        Shell.Current.Navigation.PushAsync(new ShipmentEditPage(new ShipmentEditViewModel(Services, Shipment)));
+        GoToAsync($"{Routes.ShipmentEdit}?{Routes.Query.TrackingNumber}={Routes.Encode(TrackingNumber)}");
+
+    [RelayCommand(CanExecute = nameof(HasShipment))]
+    private Task ReceiveAsync() =>
+        GoToAsync($"{Routes.Intake}?{Routes.Query.TrackingNumber}={Routes.Encode(TrackingNumber)}");
+
+    [RelayCommand(CanExecute = nameof(HasShipment))]
+    private Task ShowLabelAsync() =>
+        GoToAsync($"{Routes.Label}?{Routes.Query.TrackingNumber}={Routes.Encode(TrackingNumber)}");
 }

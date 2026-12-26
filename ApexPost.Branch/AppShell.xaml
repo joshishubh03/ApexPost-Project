@@ -1,13 +1,16 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <!--
-  The signed-in app: a Shell flyout (never inside a NavigationPage). The FlyoutItem routes are the ones used with
-  absolute navigation, e.g. Shell.Current.GoToAsync("//shipments"). On a phone the flyout opens from the menu
-  button; on a desktop it stays open next to the content (OnIdiom).
+  The signed-in app: a Shell flyout (never inside a NavigationPage). The FlyoutItem routes are absolute
+  (Shell.Current.GoToAsync("//shipments")); the other pages are registered routes pushed with query parameters
+  (AppShell.xaml.cs, route table in WEEK9-DESIGN.md). On a phone the flyout opens from the menu button; on a desktop
+  it stays open next to the content (OnIdiom).
 -->
 <Shell xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
        xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
        xmlns:ext="clr-namespace:ApexPost.Branch.Extensions"
+       xmlns:vm="clr-namespace:ApexPost.Branch.ViewModels"
        x:Class="ApexPost.Branch.AppShell"
+       x:DataType="vm:ShellViewModel"
        Title="ApexPost Branch"
        FlyoutBehavior="{OnIdiom Phone=Flyout, Default=Locked}"
        FlyoutWidth="{OnIdiom Phone=280, Default=240}">
@@ -36,6 +39,14 @@
     <FlyoutItem Title="Settings" Route="settings">
         <ShellContent x:Name="SettingsContent" Title="Settings" />
     </FlyoutItem>
+
+    <!-- Week 9 branch tools: each pushes a registered route onto the current page. -->
+    <MenuItem Text="Scan a parcel" Command="{Binding OpenToolCommand}" CommandParameter="scanner?purpose=find" />
+    <MenuItem Text="Dispatch bag" Command="{Binding OpenToolCommand}" CommandParameter="dispatch-bag" />
+    <MenuItem Text="Import CSV" Command="{Binding OpenToolCommand}" CommandParameter="csv-import" />
+    <MenuItem Text="Nearest branch" Command="{Binding OpenToolCommand}" CommandParameter="branch-finder" />
+    <MenuItem Text="End-of-day report" Command="{Binding OpenToolCommand}" CommandParameter="day-report" />
+    <MenuItem Text="QR generator" Command="{Binding OpenToolCommand}" CommandParameter="label" />
 
     <Shell.FlyoutFooter>
         <VerticalStackLayout Padding="16" Spacing="8">
