@@ -42,6 +42,9 @@
                         <Button Text="{Binding PhotoButtonText}" Command="{Binding TakePhotoCommand}" />
                         <Button Text="Remove" Style="{StaticResource SecondaryButton}" Command="{Binding RemovePhotoCommand}" />
                     </HorizontalStackLayout>
+                    <!-- Fallback for a PC without a webcam, or a photo already on the device -->
+                    <Button Text="Choose photo file" Style="{StaticResource SecondaryButton}" HorizontalOptions="Start"
+                            Command="{Binding ChoosePhotoFileCommand}" IsVisible="{Binding CanChooseFileSeparately}" />
                 </VerticalStackLayout>
             </Border>
 

@@ -8,7 +8,7 @@ public sealed record SavedPhoto(string Path, long Bytes, string SettingText);
 /// <summary>
 /// Takes the intake photo with MediaPicker and copies it under FileSystem.AppDataDirectory/intake-photos (private to
 /// the app). Size and quality come from Settings (D2). Windows fallback: where the camera can't be opened by
-/// MediaPicker, the user picks an existing photo file instead.
+/// MediaPicker (or the PC has no webcam), the user picks an existing photo file instead.
 /// </summary>
 public sealed class PhotoService(AppSettings settings, MeasurementLog measurements)
 {
@@ -16,8 +16,11 @@ public sealed class PhotoService(AppSettings settings, MeasurementLog measuremen
 
     public bool IsCaptureSupported => MediaPicker.Default.IsCaptureSupported;
 
-    /// <summary>Takes (or on Windows picks) a photo; null when the user cancelled.</summary>
-    public async Task<SavedPhoto?> TakeAsync(string trackingNumber)
+    /// <summary>
+    /// Takes a photo with the camera, or lets the user pick an existing photo file when <paramref name="fromFile"/>
+    /// is true or the device has no camera support; null when the user cancelled.
+    /// </summary>
+    public async Task<SavedPhoto?> TakeAsync(string trackingNumber, bool fromFile = false)
     {
         var maxWidth = settings.PhotoMaxWidth;
         var quality = settings.PhotoQuality;
@@ -33,7 +36,7 @@ public sealed class PhotoService(AppSettings settings, MeasurementLog measuremen
         }
 
         FileResult? file;
-        if (IsCaptureSupported)
+        if (IsCaptureSupported && !fromFile)
         {
             file = await MediaPicker.Default.CapturePhotoAsync(options);
         }

@@ -103,6 +103,9 @@ public sealed partial class IntakeViewModel : ViewModelBase, IQueryAttributable
     [RelayCommand]
     private Task LoadShipmentAsync() => RunAsync(async () => Shipment = await Data.GetShipmentAsync(TrackingNumber));
 
+    /// <summary>Shown next to the camera button only where a camera button exists; otherwise the main button already picks a file.</summary>
+    public bool CanChooseFileSeparately => Services.Photos.IsCaptureSupported;
+
     [RelayCommand(AllowConcurrentExecutions = false)]
     private async Task TakePhotoAsync()
     {
@@ -113,9 +116,21 @@ public sealed partial class IntakeViewModel : ViewModelBase, IQueryAttributable
             return;
         }
 
+        await SavePhotoAsync(fromFile: false);
+    }
+
+    /// <summary>
+    /// Fallback for a PC without a webcam (and for a photo already on the device): pick an existing image file.
+    /// No camera permission is needed for this.
+    /// </summary>
+    [RelayCommand(AllowConcurrentExecutions = false)]
+    private Task ChoosePhotoFileAsync() => SavePhotoAsync(fromFile: true);
+
+    private async Task SavePhotoAsync(bool fromFile)
+    {
         try
         {
-            var photo = await Services.Photos.TakeAsync(TrackingNumber);
+            var photo = await Services.Photos.TakeAsync(TrackingNumber, fromFile);
             if (photo is null)
             {
                 return; // cancelled
