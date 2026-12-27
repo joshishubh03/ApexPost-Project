@@ -200,7 +200,8 @@ public sealed partial class ScannerViewModel(AppServices services) : ViewModelBa
         {
             case ScanPurpose.Bag:
                 await AddToBagAsync(input.Value);
-                RestartTimer();
+                // Time the next parcel, but keep the added / duplicate / unknown message on screen.
+                decodeTimer.Restart();
                 break;
             case ScanPurpose.Intake:
                 Accept("Label read");
