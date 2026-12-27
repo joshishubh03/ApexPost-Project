@@ -23,7 +23,7 @@
                     <Label Text="Day" Style="{StaticResource FieldLabel}" VerticalOptions="Center" />
                     <DatePicker Grid.Column="1" Date="{Binding ReportDate, Mode=TwoWay}" Format="D" />
                 </Grid>
-                <Label Text="{Binding RecordCount, StringFormat='{0} parcels received'}" Style="{StaticResource SectionLabel}" />
+                <Label Text="{Binding RecordCountText}" Style="{StaticResource SectionLabel}" />
                 <FlexLayout Wrap="Wrap" Direction="Row" BindableLayout.ItemsSource="{Binding Summary}">
                     <BindableLayout.ItemTemplate>
                         <DataTemplate x:DataType="vm:ConditionCount">

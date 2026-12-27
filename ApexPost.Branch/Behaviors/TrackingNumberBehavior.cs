@@ -52,6 +52,9 @@ public sealed class TrackingNumberBehavior : Behavior<Entry>
         if (filtered != (e.NewTextValue ?? string.Empty))
         {
             entry.Text = filtered; // raises TextChanged again with the filtered text
+            // Put the cursor back at the end, so the next typed character lands after the inserted prefix.
+            var target = entry;
+            target.Dispatcher.Dispatch(() => target.CursorPosition = target.Text?.Length ?? 0);
             return;
         }
 

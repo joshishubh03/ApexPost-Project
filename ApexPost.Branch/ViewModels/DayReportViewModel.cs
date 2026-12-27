@@ -26,7 +26,10 @@ public sealed partial class DayReportViewModel(AppServices services) : ViewModel
 
     [ObservableProperty]
     [NotifyCanExecuteChangedFor(nameof(ExportCommand))]
+    [NotifyPropertyChangedFor(nameof(RecordCountText))]
     public partial int RecordCount { get; private set; }
+
+    public string RecordCountText => RecordCount == 1 ? "1 parcel received" : $"{RecordCount} parcels received";
 
     [ObservableProperty]
     public partial int WithPhotoCount { get; private set; }

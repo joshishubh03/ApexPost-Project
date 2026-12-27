@@ -24,13 +24,21 @@ public partial class ScannerPage : ContentPage
         viewModel.PropertyChanged += OnViewModelPropertyChanged;
     }
 
+    protected override void OnAppearing()
+    {
+        base.OnAppearing();
+        if (viewModel.IsCameraReady && camera is null)
+        {
+            StartCamera();
+        }
+    }
+
+    // Release the camera as soon as the page leaves the screen. Waiting for the handler to be cleaned up later
+    // leaves the camera busy, and the next scanner page then shows a black preview.
     protected override void OnDisappearing()
     {
         base.OnDisappearing();
-        if (camera is not null)
-        {
-            camera.IsTorchOn = false;
-        }
+        StopCamera();
     }
 
     private void OnViewModelPropertyChanged(object? sender, PropertyChangedEventArgs e)
@@ -62,6 +70,20 @@ public partial class ScannerPage : ContentPage
         };
         camera.BarcodesDetected += OnBarcodesDetected;
         CameraHost.Content = camera;
+    }
+
+    private void StopCamera()
+    {
+        if (camera is null)
+        {
+            return;
+        }
+
+        camera.BarcodesDetected -= OnBarcodesDetected;
+        camera.IsTorchOn = false;
+        CameraHost.Content = null;
+        camera.Handler?.DisconnectHandler();
+        camera = null;
     }
 
     // ZXing raises this on a background thread.
