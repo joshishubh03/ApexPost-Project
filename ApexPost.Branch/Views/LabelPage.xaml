@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!--
+  UC4 printable label (label?trackingNumber=...): a white "paper" view, the same in both themes so it can be printed
+  and scanned from another device, with the tracking number, recipient city, weight, a QR code and a Code 128
+  barcode. Below it, a QR generator for any text.
+-->
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:controls="clr-namespace:ApexPost.Branch.Controls"
+             xmlns:vm="clr-namespace:ApexPost.Branch.ViewModels"
+             x:Class="ApexPost.Branch.Views.LabelPage"
+             x:DataType="vm:LabelViewModel"
+             Title="Label">
+    <ScrollView>
+        <VerticalStackLayout Style="{StaticResource PageContent}" Spacing="{StaticResource SpaceL}">
+            <controls:MessageBanner Message="{Binding ErrorMessage}" ShowRetry="{Binding CanRetry}" RetryCommand="{Binding LoadCommand}" />
+            <ActivityIndicator IsRunning="{Binding IsBusy}" IsVisible="{Binding IsBusy}" HorizontalOptions="Center" />
+
+            <!-- The label -->
+            <Border Style="{StaticResource LabelPaperBorder}" WidthRequest="{StaticResource LabelWidth}" HorizontalOptions="Center"
+                    IsVisible="{Binding HasLabel}">
+                <VerticalStackLayout Spacing="{StaticResource SpaceS}">
+                    <Grid ColumnDefinitions="*,Auto">
+                        <Label Text="ApexPost" Style="{StaticResource LabelPaperText}" FontFamily="OpenSansSemibold" FontSize="20" />
+                        <Label Grid.Column="1" Text="{Binding Shipment.City}" Style="{StaticResource LabelPaperText}" FontFamily="OpenSansSemibold" FontSize="20" />
+                    </Grid>
+                    <BoxView HeightRequest="2" Color="#1B1F24" />
+                    <Label Text="{Binding Shipment.TrackingNumber}" Style="{StaticResource LabelPaperText}" FontFamily="OpenSansSemibold" FontSize="26" HorizontalOptions="Center" />
+                    <Image Source="{Binding QrImage}" WidthRequest="{StaticResource QrCodeSize}" HeightRequest="{StaticResource QrCodeSize}" HorizontalOptions="Center" />
+                    <Image Source="{Binding BarcodeImage}" HeightRequest="{StaticResource BarcodeHeight}" Aspect="Fill" />
+                    <Grid ColumnDefinitions="*,Auto">
+                        <Label Text="{Binding Shipment.RecipientName, StringFormat='To: {0}'}" Style="{StaticResource LabelPaperText}" />
+                        <Label Grid.Column="1" Text="{Binding Shipment.WeightKg, StringFormat='{0:0.00} kg'}" Style="{StaticResource LabelPaperText}" FontFamily="OpenSansSemibold" />
+                    </Grid>
+                </VerticalStackLayout>
+            </Border>
+
+            <!-- QR generator for any text (for example a code to scan with UC1) -->
+            <Border Style="{StaticResource CardBorder}" MaximumWidthRequest="{OnIdiom Phone=10000, Default=560}">
+                <VerticalStackLayout Spacing="{StaticResource SpaceS}">
+                    <Label Text="QR code for any text" Style="{StaticResource SectionLabel}" />
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{StaticResource SpaceS}">
+                        <Border Style="{StaticResource FieldBorder}">
+                            <Entry Text="{Binding CustomText, Mode=TwoWay}" Placeholder="Text to encode" ReturnType="Done"
+                                   ReturnCommand="{Binding GenerateCustomCommand}" />
+                        </Border>
+                        <Button Grid.Column="1" Text="Generate" Command="{Binding GenerateCustomCommand}" />
+                    </Grid>
+                    <Border Style="{StaticResource LabelPaperBorder}" HorizontalOptions="Center"
+                            IsVisible="{Binding CustomQrImage, Converter={StaticResource IsNotNullConverter}}">
+                        <VerticalStackLayout Spacing="{StaticResource SpaceXS}">
+                            <Image Source="{Binding CustomQrImage}" WidthRequest="{StaticResource QrCodeSize}" HeightRequest="{StaticResource QrCodeSize}" />
+                            <Label Text="{Binding CustomValue}" Style="{StaticResource LabelPaperText}" HorizontalOptions="Center" />
+                        </VerticalStackLayout>
+                    </Border>
+                </VerticalStackLayout>
+            </Border>
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

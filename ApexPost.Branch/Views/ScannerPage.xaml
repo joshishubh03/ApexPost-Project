@@ -1,0 +1,127 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!--
+  One scanner page for scanner?purpose=find | intake | bag. A Grid layers the camera preview (added by the
+  code-behind on Android only) under an overlay: a scan frame that flashes green / red, a status bar, the torch
+  button, the bag counter and, at the bottom, manual entry (the Windows fallback, and a fallback everywhere).
+-->
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
+             xmlns:controls="clr-namespace:ApexPost.Branch.Controls"
+             xmlns:behaviors="clr-namespace:ApexPost.Branch.Behaviors"
+             xmlns:vm="clr-namespace:ApexPost.Branch.ViewModels"
+             x:Class="ApexPost.Branch.Views.ScannerPage"
+             x:DataType="vm:ScannerViewModel"
+             x:Name="ThisPage"
+             Title="{Binding Title}"
+             BackgroundColor="Black">
+    <ContentPage.Behaviors>
+        <toolkit:EventToCommandBehavior EventName="Appearing"
+                                        BindingContext="{Binding BindingContext, Source={x:Reference ThisPage}, x:DataType=ContentPage}"
+                                        Command="{Binding AppearingCommand}" />
+    </ContentPage.Behaviors>
+
+    <Grid RowDefinitions="*,Auto">
+        <!-- Row 0: camera + overlay -->
+        <Grid Grid.Row="0">
+            <ContentView x:Name="CameraHost" />
+
+            <!-- Scan frame: white, green after an accepted scan, red after a rejected one. -->
+            <Border Style="{StaticResource ScanFrameBorder}"
+                    WidthRequest="{StaticResource ScanFrameSize}"
+                    HeightRequest="{StaticResource ScanFrameSize}"
+                    HorizontalOptions="Center"
+                    VerticalOptions="Center"
+                    InputTransparent="True">
+                <Border.Triggers>
+                    <DataTrigger TargetType="Border" Binding="{Binding IsAcceptedFlash}" Value="True">
+                        <Setter Property="Stroke" Value="#2E7D32" />
+                        <Setter Property="BackgroundColor" Value="{StaticResource ScanAcceptedFlash}" />
+                    </DataTrigger>
+                    <DataTrigger TargetType="Border" Binding="{Binding IsRejectedFlash}" Value="True">
+                        <Setter Property="Stroke" Value="#C62828" />
+                        <Setter Property="BackgroundColor" Value="{StaticResource ScanRejectedFlash}" />
+                    </DataTrigger>
+                </Border.Triggers>
+            </Border>
+
+            <!-- Top: status, decode time, torch and bag counter. -->
+            <Border Style="{StaticResource ScannerBarBorder}" VerticalOptions="Start" Margin="{StaticResource CardPadding}">
+                <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto,Auto" ColumnSpacing="{StaticResource SpaceS}">
+                    <Label Grid.Row="0" Grid.Column="0" Text="{Binding StatusText}" Style="{StaticResource ScannerStatusLabel}" HorizontalTextAlignment="Start" />
+                    <Label Grid.Row="1" Grid.Column="0" Text="{Binding DecodeTimeText}" TextColor="#CFE0F5" FontSize="13"
+                           IsVisible="{Binding DecodeTimeText, Converter={StaticResource IsStringNotNullOrEmptyConverter}}" />
+                    <Label Grid.Row="2" Grid.Column="0" Text="{Binding LastDecoded, StringFormat='Decoded: {0}'}" TextColor="White" FontSize="13"
+                           LineBreakMode="CharacterWrap"
+                           IsVisible="{Binding LastDecoded, Converter={StaticResource IsStringNotNullOrEmptyConverter}}" />
+                    <Button Grid.Row="0" Grid.RowSpan="2" Grid.Column="1" Text="Torch" Command="{Binding ToggleTorchCommand}"
+                            Style="{StaticResource SecondaryButton}" IsVisible="{Binding IsCameraReady}" VerticalOptions="Start">
+                        <Button.Triggers>
+                            <DataTrigger TargetType="Button" Binding="{Binding IsTorchOn}" Value="True">
+                                <Setter Property="Text" Value="Torch on" />
+                                <Setter Property="BackgroundColor" Value="#F2C94C" />
+                                <Setter Property="TextColor" Value="#1B1F24" />
+                            </DataTrigger>
+                        </Button.Triggers>
+                    </Button>
+                </Grid>
+            </Border>
+
+            <!-- Bag mode counter, coloured by how full the bag is. -->
+            <Border Style="{StaticResource ScannerBarBorder}" VerticalOptions="End" HorizontalOptions="Center" Margin="0,0,0,16"
+                    IsVisible="{Binding IsBagMode}">
+                <HorizontalStackLayout Spacing="{StaticResource SpaceM}">
+                    <Label VerticalOptions="Center" FontSize="22" FontFamily="OpenSansSemibold"
+                           TextColor="{Binding BagFill, Converter={StaticResource BagFillToColorConverter}}">
+                        <Label.Text>
+                            <MultiBinding StringFormat="{}{0} / {1}">
+                                <Binding Path="BagCount" />
+                                <Binding Path="BagLimit" />
+                            </MultiBinding>
+                        </Label.Text>
+                    </Label>
+                    <Label Text="in bag" TextColor="White" VerticalOptions="Center" />
+                    <Button Text="Done" Command="{Binding DoneCommand}" />
+                </HorizontalStackLayout>
+            </Border>
+        </Grid>
+
+        <!-- Row 1: messages, "not found" offer, manual entry -->
+        <Border Grid.Row="1" Style="{StaticResource CardBorder}" StrokeShape="RoundRectangle 16,16,0,0" StrokeThickness="0">
+            <VerticalStackLayout Spacing="{StaticResource SpaceS}">
+                <Label Text="{Binding Instructions}" Style="{StaticResource CaptionLabel}" />
+                <Label Text="{Binding FallbackMessage}" IsVisible="{Binding FallbackMessage, Converter={StaticResource IsStringNotNullOrEmptyConverter}}" LineBreakMode="WordWrap" />
+                <controls:MessageBanner Message="{Binding PermissionMessage}" ShowRetry="{Binding CanOpenSettings}"
+                                        RetryCommand="{Binding OpenSettingsCommand}" ActionText="Open settings" />
+                <controls:MessageBanner Message="{Binding ErrorMessage}" ShowRetry="{Binding CanRetry}" RetryCommand="{Binding ScanAgainCommand}" />
+
+                <!-- UC1: the scanned number is not a shipment yet. -->
+                <Border Style="{StaticResource SuccessBorder}" IsVisible="{Binding HasNotFound}">
+                    <VerticalStackLayout Spacing="{StaticResource SpaceS}">
+                        <Label Text="{Binding NotFoundTrackingNumber, StringFormat='{0} is not a shipment yet.'}" TextColor="{DynamicResource SuccessText}" />
+                        <HorizontalStackLayout Spacing="{StaticResource SpaceS}">
+                            <Button Text="Create shipment" Command="{Binding CreateShipmentCommand}" />
+                            <Button Text="Scan again" Style="{StaticResource SecondaryButton}" Command="{Binding ScanAgainCommand}" />
+                        </HorizontalStackLayout>
+                    </VerticalStackLayout>
+                </Border>
+
+                <Button Text="Scan again (new timing)" Style="{StaticResource SecondaryButton}" Command="{Binding ScanAgainCommand}"
+                        IsVisible="{Binding IsCameraReady}" HorizontalOptions="Start" />
+
+                <Label Text="Or type the tracking number" Style="{StaticResource FieldLabel}" />
+                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{StaticResource SpaceS}">
+                    <Border Style="{StaticResource FieldBorder}">
+                        <Entry Text="{Binding ManualText, Mode=TwoWay}" Placeholder="APX-12345678" Keyboard="Plain"
+                               ReturnType="Go" ReturnCommand="{Binding SubmitManualCommand}">
+                            <Entry.Behaviors>
+                                <behaviors:TrackingNumberBehavior IsValid="{Binding IsManualValid}" />
+                            </Entry.Behaviors>
+                        </Entry>
+                    </Border>
+                    <Button Grid.Column="1" Text="Use" Command="{Binding SubmitManualCommand}" />
+                </Grid>
+            </VerticalStackLayout>
+        </Border>
+    </Grid>
+</ContentPage>

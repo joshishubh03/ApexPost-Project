@@ -21,7 +21,13 @@ public partial class App : Application
 
         // Week 7 ran on sample data; Week 8 switches to the live API. This line is the only change:
         //   IShipmentDataService data = new InMemoryShipmentDataService();
+        // Week 9: "dotnet build -p:BranchSampleData=true" builds a sample-data version for a phone that cannot reach
+        // the development API (sign in with demo / demo-password).
+#if SAMPLE_DATA
+        IShipmentDataService data = new InMemoryShipmentDataService();
+#else
         IShipmentDataService data = new ApiShipmentDataService(ApiConfig.BaseAddress, ApiConfig.Timeout);
+#endif
 
         var session = new AppSession();
         var themes = new ThemeManager();
@@ -32,8 +38,12 @@ public partial class App : Application
         session.Ended += (_, message) => MainThread.BeginInvokeOnMainThread(() =>
         {
             services.Data.SignOut();
+            services.Bags.Reset();
             SetRoot(CreateSignInPage(message));
         });
+
+        // Week 9 (decision D2): intake photos older than the kept period are deleted at start-up.
+        _ = services.Intake.DeleteOldPhotosAsync(services.Settings.KeepPhotosDays);
     }
 
     protected override Window CreateWindow(IActivationState? activationState)

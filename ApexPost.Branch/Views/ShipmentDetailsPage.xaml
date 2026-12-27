@@ -5,18 +5,30 @@
 -->
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
              xmlns:controls="clr-namespace:ApexPost.Branch.Controls"
+             xmlns:vm="clr-namespace:ApexPost.Branch.ViewModels"
              x:Class="ApexPost.Branch.Views.ShipmentDetailsPage"
+             x:DataType="vm:ShipmentDetailsViewModel"
+             x:Name="ThisPage"
              Title="{Binding Title}">
+    <!-- Reload on every Appearing (also after coming back from edit, intake or the label). -->
+    <ContentPage.Behaviors>
+        <toolkit:EventToCommandBehavior EventName="Appearing"
+                                        BindingContext="{Binding BindingContext, Source={x:Reference ThisPage}, x:DataType=ContentPage}"
+                                        Command="{Binding AppearingCommand}" />
+    </ContentPage.Behaviors>
     <Grid RowDefinitions="Auto,Auto,*" Style="{StaticResource PageContent}" RowSpacing="12">
-        <!-- Row 0: title, status badge, edit -->
-        <Grid Grid.Row="0" ColumnDefinitions="*,Auto" ColumnSpacing="10">
-            <VerticalStackLayout Grid.Column="0" Spacing="4">
-                <Label Text="{Binding Shipment.TrackingNumber}" Style="{StaticResource PageTitleLabel}" />
-                <controls:StatusBadge Status="{Binding Shipment.Status}" />
-            </VerticalStackLayout>
-            <Button Grid.Column="1" Text="Edit" Command="{Binding EditCommand}" VerticalOptions="Start" />
-        </Grid>
+        <!-- Row 0: title, status badge, actions (edit, Week 9: receive at counter, label) -->
+        <VerticalStackLayout Grid.Row="0" Spacing="8">
+            <Label Text="{Binding TrackingNumber}" Style="{StaticResource PageTitleLabel}" />
+            <controls:StatusBadge Status="{Binding Shipment.Status}" IsVisible="{Binding HasShipment}" />
+            <FlexLayout Wrap="Wrap" Direction="Row" JustifyContent="Start">
+                <Button Text="Receive at counter" Command="{Binding ReceiveCommand}" Margin="0,0,8,8" />
+                <Button Text="Label" Command="{Binding ShowLabelCommand}" Style="{StaticResource SecondaryButton}" Margin="0,0,8,8" />
+                <Button Text="Edit" Command="{Binding EditCommand}" Style="{StaticResource SecondaryButton}" Margin="0,0,8,8" />
+            </FlexLayout>
+        </VerticalStackLayout>
 
         <!-- Row 1: section header + messages -->
         <VerticalStackLayout Grid.Row="1" Spacing="8">

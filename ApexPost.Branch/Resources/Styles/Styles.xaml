@@ -8,6 +8,22 @@
                     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
                     x:Class="ApexPost.Branch.Resources.Styles.AppStyles">
 
+    <!-- ===== Fixed values (StaticResource: they never change at run time, so no DynamicResource lookups) ===== -->
+    <x:Double x:Key="SpaceXS">4</x:Double>
+    <x:Double x:Key="SpaceS">8</x:Double>
+    <x:Double x:Key="SpaceM">12</x:Double>
+    <x:Double x:Key="SpaceL">16</x:Double>
+    <x:Double x:Key="SpaceXL">24</x:Double>
+    <x:Double x:Key="ThumbnailSize">96</x:Double>
+    <x:Double x:Key="PhotoPreviewHeight">220</x:Double>
+    <x:Double x:Key="QrCodeSize">200</x:Double>
+    <x:Double x:Key="BarcodeHeight">80</x:Double>
+    <x:Double x:Key="LabelWidth">340</x:Double>
+    <x:Double x:Key="ScanFrameSize">240</x:Double>
+    <x:Double x:Key="BottomBarClearance">90</x:Double>
+    <Thickness x:Key="CardPadding">14</Thickness>
+    <Thickness x:Key="BottomBarMargin">0,0,0,16</Thickness>
+
     <!-- ===== Pages and Shell ===== -->
     <Style TargetType="ContentPage" ApplyToDerivedTypes="True">
         <Setter Property="BackgroundColor" Value="{DynamicResource PageBackground}" />
@@ -194,5 +210,84 @@
     <!-- Page content padding: a little tighter on a phone. -->
     <Style x:Key="PageContent" TargetType="Layout">
         <Setter Property="Padding" Value="{OnIdiom Phone='16,12', Default='28,20'}" />
+    </Style>
+
+    <!-- ===== Week 9: device feature screens ===== -->
+
+    <!-- Platform-specific style (OnPlatform): the scanner status text is larger on a phone held at arm's length. -->
+    <Style x:Key="ScannerStatusLabel" TargetType="Label" BasedOn="{StaticResource BaseLabel}">
+        <Setter Property="TextColor" Value="White" />
+        <Setter Property="FontFamily" Value="OpenSansSemibold" />
+        <Setter Property="FontSize" Value="{OnPlatform Android=17, WinUI=15}" />
+        <Setter Property="HorizontalTextAlignment" Value="Center" />
+        <Setter Property="Padding" Value="{OnPlatform Android='12,8', WinUI='10,6'}" />
+    </Style>
+
+    <Style x:Key="ScanFrameBorder" TargetType="Border">
+        <Setter Property="Stroke" Value="#FFFFFF" />
+        <Setter Property="StrokeThickness" Value="3" />
+        <Setter Property="StrokeShape" Value="RoundRectangle 16" />
+        <Setter Property="BackgroundColor" Value="Transparent" />
+    </Style>
+
+    <!-- AppThemeBinding: the bars over the camera follow the light / dark theme without a theme dictionary key. -->
+    <Style x:Key="ScannerBarBorder" TargetType="Border">
+        <Setter Property="BackgroundColor" Value="{AppThemeBinding Light=#B31F4E79, Dark=#CC000000}" />
+        <Setter Property="StrokeThickness" Value="0" />
+        <Setter Property="StrokeShape" Value="RoundRectangle 14" />
+        <Setter Property="Padding" Value="10" />
+    </Style>
+
+    <Style x:Key="PhotoFrameBorder" TargetType="Border">
+        <Setter Property="BackgroundColor" Value="{AppThemeBinding Light=#E8EDF3, Dark=#262C34}" />
+        <Setter Property="Stroke" Value="{DynamicResource CardStroke}" />
+        <Setter Property="StrokeThickness" Value="1" />
+        <Setter Property="StrokeShape" Value="RoundRectangle 10" />
+        <Setter Property="Padding" Value="0" />
+    </Style>
+
+    <!-- The printable label stays black on white in both themes, so it can be scanned and printed. -->
+    <Style x:Key="LabelPaperBorder" TargetType="Border">
+        <Setter Property="BackgroundColor" Value="White" />
+        <Setter Property="Stroke" Value="#1B1F24" />
+        <Setter Property="StrokeThickness" Value="2" />
+        <Setter Property="StrokeShape" Value="RoundRectangle 6" />
+        <Setter Property="Padding" Value="16" />
+    </Style>
+
+    <Style x:Key="LabelPaperText" TargetType="Label" BasedOn="{StaticResource BaseLabel}">
+        <Setter Property="TextColor" Value="#1B1F24" />
+    </Style>
+
+    <Style x:Key="GroupHeaderLabel" TargetType="Label" BasedOn="{StaticResource SectionLabel}">
+        <Setter Property="FontSize" Value="15" />
+        <Setter Property="Padding" Value="0,12,0,4" />
+        <Setter Property="TextColor" Value="{DynamicResource Accent}" />
+    </Style>
+
+    <Style x:Key="BottomBarScanButton" TargetType="Button" BasedOn="{StaticResource BottomBarButton}">
+        <Setter Property="BackgroundColor" Value="{DynamicResource SecondaryButtonBackground}" />
+        <Setter Property="TextColor" Value="{DynamicResource SecondaryButtonText}" />
+    </Style>
+
+    <Style TargetType="Editor">
+        <Setter Property="TextColor" Value="{DynamicResource TextPrimary}" />
+        <Setter Property="PlaceholderColor" Value="{DynamicResource TextSecondary}" />
+        <Setter Property="BackgroundColor" Value="Transparent" />
+        <Setter Property="FontFamily" Value="OpenSansRegular" />
+        <Setter Property="FontSize" Value="{OnPlatform Android=15, WinUI=14}" />
+    </Style>
+
+    <Style TargetType="ProgressBar">
+        <Setter Property="ProgressColor" Value="{DynamicResource Accent}" />
+    </Style>
+
+    <Style TargetType="Switch">
+        <Setter Property="OnColor" Value="{DynamicResource Accent}" />
+    </Style>
+
+    <Style TargetType="DatePicker">
+        <Setter Property="TextColor" Value="{DynamicResource TextPrimary}" />
+        <Setter Property="BackgroundColor" Value="Transparent" />
     </Style>
 </ResourceDictionary>

@@ -1,55 +1,62 @@
-using ApexPost.Branch.Mvvm;
+using System.Globalization;
+using ApexPost.Branch.Models;
+using ApexPost.Branch.Navigation;
 using ApexPost.Branch.Services;
+using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
 
 namespace ApexPost.Branch.ViewModels;
 
-/// <summary>Today's totals and quick actions. Reloads by itself after any shipment changes.</summary>
-public sealed class DashboardViewModel : ViewModelBase
+/// <summary>Today's totals and quick actions (Week 9 adds the branch tools). Reloads after any shipment change.</summary>
+public sealed partial class DashboardViewModel : ViewModelBase
 {
-    private string createdToday = "–";
-    private string inTransit = "–";
-    private string delivered = "–";
-    private string failed = "–";
-    private DateTime? lastUpdated;
-
     public DashboardViewModel(AppServices services)
         : base(services)
     {
-        LoadCommand = new AsyncRelayCommand(LoadAsync);
-        GoToShipmentsCommand = new AsyncRelayCommand(() => Shell.Current.GoToAsync("//shipments"));
-        NewShipmentCommand = new AsyncRelayCommand(() => Shell.Current.GoToAsync("//newshipment"));
-        SettingsCommand = new AsyncRelayCommand(() => Shell.Current.GoToAsync("//settings"));
         Data.ShipmentsChanged += (_, _) => LoadCommand.Execute(null);
-        LoadCommand.Execute(null);
     }
-
-    public AsyncRelayCommand LoadCommand { get; }
-
-    public AsyncRelayCommand GoToShipmentsCommand { get; }
-
-    public AsyncRelayCommand NewShipmentCommand { get; }
-
-    public AsyncRelayCommand SettingsCommand { get; }
 
     public string Greeting => $"Hello, {Services.Session.User?.UserName ?? "colleague"}";
 
-    public string CreatedToday { get => createdToday; private set => SetProperty(ref createdToday, value); }
+    [ObservableProperty]
+    public partial string CreatedToday { get; private set; } = "–";
 
-    public string InTransit { get => inTransit; private set => SetProperty(ref inTransit, value); }
+    [ObservableProperty]
+    public partial string InTransit { get; private set; } = "–";
 
-    public string Delivered { get => delivered; private set => SetProperty(ref delivered, value); }
+    [ObservableProperty]
+    public partial string Delivered { get; private set; } = "–";
 
-    public string Failed { get => failed; private set => SetProperty(ref failed, value); }
+    [ObservableProperty]
+    public partial string Failed { get; private set; } = "–";
 
-    public DateTime? LastUpdated { get => lastUpdated; private set => SetProperty(ref lastUpdated, value); }
+    [ObservableProperty]
+    public partial DateTime? LastUpdated { get; private set; }
 
+    [RelayCommand(AllowConcurrentExecutions = false)]
     private Task LoadAsync() => RunAsync(async () =>
     {
         var stats = await Data.GetDashboardStatsAsync();
-        CreatedToday = stats.CreatedToday.ToString(System.Globalization.CultureInfo.CurrentCulture);
-        InTransit = stats.InTransit.ToString(System.Globalization.CultureInfo.CurrentCulture);
-        Delivered = stats.Delivered.ToString(System.Globalization.CultureInfo.CurrentCulture);
-        Failed = stats.Failed.ToString(System.Globalization.CultureInfo.CurrentCulture);
+        CreatedToday = stats.CreatedToday.ToString(CultureInfo.CurrentCulture);
+        InTransit = stats.InTransit.ToString(CultureInfo.CurrentCulture);
+        Delivered = stats.Delivered.ToString(CultureInfo.CurrentCulture);
+        Failed = stats.Failed.ToString(CultureInfo.CurrentCulture);
         LastUpdated = DateTime.Now;
     });
+
+    [RelayCommand]
+    private Task GoToShipmentsAsync() => GoToAsync($"//{Routes.Shipments}");
+
+    [RelayCommand]
+    private Task NewShipmentAsync() => GoToAsync($"//{Routes.NewShipment}");
+
+    [RelayCommand]
+    private Task GoToSettingsAsync() => GoToAsync($"//{Routes.Settings}");
+
+    [RelayCommand]
+    private Task ScanAsync() => GoToAsync($"{Routes.Scanner}?{Routes.Query.Purpose}={ScanPurpose.Find}");
+
+    /// <summary>Quick action tiles: the parameter is the registered route.</summary>
+    [RelayCommand]
+    private Task OpenToolAsync(string? route) => string.IsNullOrEmpty(route) ? Task.CompletedTask : GoToAsync(route);
 }

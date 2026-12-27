@@ -1,30 +1,26 @@
 using System.Collections.ObjectModel;
-using System.Text.RegularExpressions;
 using ApexPost.Branch.Models;
-using ApexPost.Branch.Mvvm;
+using ApexPost.Branch.Navigation;
 using ApexPost.Branch.Services;
-using ApexPost.Branch.Views;
+using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
 
 namespace ApexPost.Branch.ViewModels;
 
 /// <summary>
 /// Shipments list: search, status filter chips and paging, all done by the API (page, pageSize, status, city).
 /// The API has no free-text search, so the search box takes either a full tracking number (opens that shipment)
-/// or a city (exact match, the API's city filter). Selecting a row opens the details page.
+/// or a city (exact match, the API's city filter). Selecting a row opens shipment-details?trackingNumber=...
 /// </summary>
 public sealed partial class ShipmentsViewModel : ViewModelBase
 {
     private const int PageSize = 20;
 
-    private string searchText = string.Empty;
     private string? appliedCity;
     private StatusChip selectedChip;
     private int page = 1;
     private int totalPages;
     private int totalCount;
-    private bool isRefreshing;
-    private Shipment? selectedShipment;
-    private string emptyText = "No shipments match these filters.";
 
     public ShipmentsViewModel(AppServices services)
         : base(services)
@@ -35,16 +31,6 @@ public sealed partial class ShipmentsViewModel : ViewModelBase
         selectedChip = StatusChips[0];
         selectedChip.IsSelected = true;
 
-        LoadCommand = new AsyncRelayCommand(LoadAsync);
-        RefreshCommand = new AsyncRelayCommand(RefreshAsync);
-        SearchCommand = new AsyncRelayCommand(SearchAsync);
-        ClearSearchCommand = new AsyncRelayCommand(ClearSearchAsync, () => !string.IsNullOrEmpty(SearchText) || appliedCity is not null);
-        SelectChipCommand = new AsyncRelayCommand(SelectChipAsync);
-        NextPageCommand = new AsyncRelayCommand(() => GoToPageAsync(page + 1), () => page < totalPages);
-        PreviousPageCommand = new AsyncRelayCommand(() => GoToPageAsync(page - 1), () => page > 1);
-        OpenShipmentCommand = new AsyncRelayCommand(OpenShipmentAsync);
-        NewShipmentCommand = new AsyncRelayCommand(() => Shell.Current.GoToAsync("//newshipment"));
-
         Data.ShipmentsChanged += (_, _) => LoadCommand.Execute(null);
         LoadCommand.Execute(null);
     }
@@ -53,41 +39,18 @@ public sealed partial class ShipmentsViewModel : ViewModelBase
 
     public ObservableCollection<StatusChip> StatusChips { get; }
 
-    public AsyncRelayCommand LoadCommand { get; }
+    [ObservableProperty]
+    [NotifyCanExecuteChangedFor(nameof(ClearSearchCommand))]
+    public partial string SearchText { get; set; } = string.Empty;
 
-    public AsyncRelayCommand RefreshCommand { get; }
+    [ObservableProperty]
+    public partial bool IsRefreshing { get; set; }
 
-    public AsyncRelayCommand SearchCommand { get; }
+    [ObservableProperty]
+    public partial Shipment? SelectedShipment { get; set; }
 
-    public AsyncRelayCommand ClearSearchCommand { get; }
-
-    public AsyncRelayCommand SelectChipCommand { get; }
-
-    public AsyncRelayCommand NextPageCommand { get; }
-
-    public AsyncRelayCommand PreviousPageCommand { get; }
-
-    public AsyncRelayCommand OpenShipmentCommand { get; }
-
-    public AsyncRelayCommand NewShipmentCommand { get; }
-
-    public string SearchText
-    {
-        get => searchText;
-        set
-        {
-            if (SetProperty(ref searchText, value ?? string.Empty))
-            {
-                ClearSearchCommand.NotifyCanExecuteChanged();
-            }
-        }
-    }
-
-    public bool IsRefreshing { get => isRefreshing; set => SetProperty(ref isRefreshing, value); }
-
-    public Shipment? SelectedShipment { get => selectedShipment; set => SetProperty(ref selectedShipment, value); }
-
-    public string EmptyText { get => emptyText; private set => SetProperty(ref emptyText, value); }
+    [ObservableProperty]
+    public partial string EmptyText { get; private set; } = "No shipments match these filters.";
 
     public string PageText => totalPages == 0
         ? "No results"
@@ -95,6 +58,7 @@ public sealed partial class ShipmentsViewModel : ViewModelBase
 
     public string FilterText => appliedCity is null ? "All cities" : $"City: {appliedCity}";
 
+    [RelayCommand(AllowConcurrentExecutions = false)]
     private Task LoadAsync() => RunAsync(async () =>
     {
         var result = await Data.GetShipmentsAsync(new ShipmentQuery
@@ -122,6 +86,7 @@ public sealed partial class ShipmentsViewModel : ViewModelBase
         EmptyText = appliedCity is null ? "No shipments match these filters." : $"No shipments for city \"{appliedCity}\".";
     });
 
+    [RelayCommand]
     private async Task RefreshAsync()
     {
         IsRefreshing = true;
@@ -129,19 +94,14 @@ public sealed partial class ShipmentsViewModel : ViewModelBase
         IsRefreshing = false;
     }
 
+    [RelayCommand(AllowConcurrentExecutions = false)]
     private async Task SearchAsync()
     {
         var text = SearchText.Trim();
-        if (TrackingNumberPattern().IsMatch(text))
+        if (TrackingNumbers.Normalize(text) is { } trackingNumber)
         {
-            // A full tracking number: open it directly (404 → "Shipment not found").
-            Shipment? found = null;
-            await RunAsync(async () => found = await Data.GetShipmentAsync(text.ToUpperInvariant()));
-            if (found is not null)
-            {
-                await OpenShipmentAsync(found);
-            }
-
+            // A full tracking number: the details page loads it (404 → "Shipment not found").
+            await OpenTrackingNumberAsync(trackingNumber);
             return;
         }
 
@@ -152,6 +112,9 @@ public sealed partial class ShipmentsViewModel : ViewModelBase
         await LoadAsync();
     }
 
+    private bool CanClearSearch() => !string.IsNullOrEmpty(SearchText) || appliedCity is not null;
+
+    [RelayCommand(CanExecute = nameof(CanClearSearch))]
     private async Task ClearSearchAsync()
     {
         SearchText = string.Empty;
@@ -162,9 +125,10 @@ public sealed partial class ShipmentsViewModel : ViewModelBase
         await LoadAsync();
     }
 
-    private async Task SelectChipAsync(object? parameter)
+    [RelayCommand]
+    private async Task SelectChipAsync(StatusChip? chip)
     {
-        if (parameter is not StatusChip chip || ReferenceEquals(chip, selectedChip))
+        if (chip is null || ReferenceEquals(chip, selectedChip))
         {
             return;
         }
@@ -176,23 +140,42 @@ public sealed partial class ShipmentsViewModel : ViewModelBase
         await LoadAsync();
     }
 
-    private async Task GoToPageAsync(int newPage)
+    private bool CanGoNext() => page < totalPages;
+
+    private bool CanGoPrevious() => page > 1;
+
+    [RelayCommand(CanExecute = nameof(CanGoNext))]
+    private Task NextPageAsync()
     {
-        page = newPage;
-        await LoadAsync();
+        page++;
+        return LoadAsync();
     }
 
-    /// <summary>Stack navigation: the selected shipment goes to the details page through its constructor.</summary>
-    private async Task OpenShipmentAsync(object? parameter)
+    [RelayCommand(CanExecute = nameof(CanGoPrevious))]
+    private Task PreviousPageAsync()
     {
-        if (parameter is not Shipment shipment)
+        page--;
+        return LoadAsync();
+    }
+
+    /// <summary>Route with a simple query parameter: shipment-details?trackingNumber=APX-12345678.</summary>
+    [RelayCommand]
+    private async Task OpenShipmentAsync(Shipment? shipment)
+    {
+        if (shipment is null)
         {
             return;
         }
 
         SelectedShipment = null; // so the same row can be tapped again later
-        await Shell.Current.Navigation.PushAsync(new ShipmentDetailsPage(new ShipmentDetailsViewModel(Services, shipment)));
+        await OpenTrackingNumberAsync(shipment.TrackingNumber);
     }
+
+    [RelayCommand]
+    private Task NewShipmentAsync() => GoToAsync($"//{Routes.NewShipment}");
+
+    private Task OpenTrackingNumberAsync(string trackingNumber) =>
+        GoToAsync($"{Routes.ShipmentDetails}?{Routes.Query.TrackingNumber}={Routes.Encode(trackingNumber)}");
 
     private void SetPaging(int currentPage, int pages, int count)
     {
@@ -203,7 +186,4 @@ public sealed partial class ShipmentsViewModel : ViewModelBase
         NextPageCommand.NotifyCanExecuteChanged();
         PreviousPageCommand.NotifyCanExecuteChanged();
     }
-
-    [GeneratedRegex(@"^APX-\d{8}$", RegexOptions.IgnoreCase)]
-    private static partial Regex TrackingNumberPattern();
 }

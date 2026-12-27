@@ -1,61 +1,31 @@
 using ApexPost.Branch.Config;
-using ApexPost.Branch.Mvvm;
 using ApexPost.Branch.Services;
+using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
 
 namespace ApexPost.Branch.ViewModels;
 
 /// <summary>Sign-in screen. The button stays disabled until both fields are filled; the API decides the rest.</summary>
-public sealed class SignInViewModel : ViewModelBase
+public sealed partial class SignInViewModel : ViewModelBase
 {
-    private string userName = string.Empty;
-    private string password = string.Empty;
-    private string? infoMessage;
-
     public SignInViewModel(AppServices services, string? infoMessage = null)
         : base(services)
     {
-        this.infoMessage = infoMessage;
-        SignInCommand = new AsyncRelayCommand(SignInAsync, CanSignIn);
+        InfoMessage = infoMessage;
     }
 
-    public AsyncRelayCommand SignInCommand { get; }
+    [ObservableProperty]
+    [NotifyCanExecuteChangedFor(nameof(SignInCommand))]
+    public partial string UserName { get; set; } = string.Empty;
 
-    public string UserName
-    {
-        get => userName;
-        set
-        {
-            if (SetProperty(ref userName, value ?? string.Empty))
-            {
-                SignInCommand.NotifyCanExecuteChanged();
-            }
-        }
-    }
-
-    public string Password
-    {
-        get => password;
-        set
-        {
-            if (SetProperty(ref password, value ?? string.Empty))
-            {
-                SignInCommand.NotifyCanExecuteChanged();
-            }
-        }
-    }
+    [ObservableProperty]
+    [NotifyCanExecuteChangedFor(nameof(SignInCommand))]
+    public partial string Password { get; set; } = string.Empty;
 
     /// <summary>"Session expired" or "You have signed out", from the previous session.</summary>
-    public string? InfoMessage
-    {
-        get => infoMessage;
-        private set
-        {
-            if (SetProperty(ref infoMessage, value))
-            {
-                OnPropertyChanged(nameof(HasInfo));
-            }
-        }
-    }
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasInfo))]
+    public partial string? InfoMessage { get; private set; }
 
     public bool HasInfo => !string.IsNullOrEmpty(InfoMessage);
 
@@ -65,6 +35,7 @@ public sealed class SignInViewModel : ViewModelBase
 
     private bool CanSignIn() => !string.IsNullOrWhiteSpace(UserName) && !string.IsNullOrEmpty(Password);
 
+    [RelayCommand(CanExecute = nameof(CanSignIn), AllowConcurrentExecutions = false)]
     private async Task SignInAsync()
     {
         InfoMessage = null;

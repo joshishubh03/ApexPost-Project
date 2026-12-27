@@ -1,0 +1,12 @@
+[
+  { "code": "PNQ-01", "name": "ApexPost Pune Shivajinagar", "city": "Pune", "address": "FC Road, Shivajinagar, Pune 411005", "phone": "+912025530101", "hours": "Mon-Sat 09:00-19:00", "latitude": 18.5308, "longitude": 73.8475 },
+  { "code": "PNQ-02", "name": "ApexPost Pune Hinjewadi", "city": "Pune", "address": "Phase 1, Hinjewadi, Pune 411057", "phone": "+912025530102", "hours": "Mon-Sat 09:00-20:00", "latitude": 18.5912, "longitude": 73.7389 },
+  { "code": "BOM-01", "name": "ApexPost Mumbai Andheri", "city": "Mumbai", "address": "Andheri Kurla Road, Andheri East, Mumbai 400069", "phone": "+912226830201", "hours": "Mon-Sat 09:00-20:00", "latitude": 19.1136, "longitude": 72.8697 },
+  { "code": "BOM-02", "name": "ApexPost Mumbai Fort", "city": "Mumbai", "address": "Walchand Hirachand Marg, Fort, Mumbai 400001", "phone": "+912222620202", "hours": "Mon-Fri 09:30-18:30", "latitude": 18.9388, "longitude": 72.8354 },
+  { "code": "IDR-01", "name": "ApexPost Indore Vijay Nagar", "city": "Indore", "address": "Scheme 54, Vijay Nagar, Indore 452010", "phone": "+917314030301", "hours": "Mon-Sat 09:00-19:00", "latitude": 22.7533, "longitude": 75.8937 },
+  { "code": "UJN-01", "name": "ApexPost Ujjain Freeganj", "city": "Ujjain", "address": "Tower Chowk, Freeganj, Ujjain 456010", "phone": "+917342510401", "hours": "Mon-Sat 09:30-18:30", "latitude": 23.1793, "longitude": 75.7849 },
+  { "code": "DEL-01", "name": "ApexPost Delhi Connaught Place", "city": "Delhi", "address": "Block A, Connaught Place, New Delhi 110001", "phone": "+911123410501", "hours": "Mon-Sat 09:00-20:00", "latitude": 28.6315, "longitude": 77.2167 },
+  { "code": "BLR-01", "name": "ApexPost Bengaluru Koramangala", "city": "Bengaluru", "address": "80 Feet Road, Koramangala, Bengaluru 560034", "phone": "+918041100601", "hours": "Mon-Sat 09:00-20:00", "latitude": 12.9352, "longitude": 77.6245 },
+  { "code": "HYD-01", "name": "ApexPost Hyderabad Hitech City", "city": "Hyderabad", "address": "Madhapur, Hitech City, Hyderabad 500081", "phone": "+914023110701", "hours": "Mon-Sat 09:00-19:30", "latitude": 17.4474, "longitude": 78.3762 },
+  { "code": "BHO-01", "name": "ApexPost Bhopal MP Nagar", "city": "Bhopal", "address": "Zone 1, MP Nagar, Bhopal 462011", "phone": "+917552550801", "hours": "Mon-Sat 09:30-18:30", "latitude": 23.2330, "longitude": 77.4343 }
+]

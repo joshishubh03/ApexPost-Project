@@ -7,8 +7,10 @@
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              xmlns:controls="clr-namespace:ApexPost.Branch.Controls"
+             xmlns:vm="clr-namespace:ApexPost.Branch.ViewModels"
+             xmlns:models="clr-namespace:ApexPost.Branch.Models"
              x:Class="ApexPost.Branch.Views.ShipmentsPage"
-             x:Name="ShipmentsRoot"
+             x:DataType="vm:ShipmentsViewModel"
              Title="Shipments">
     <AbsoluteLayout>
         <Grid AbsoluteLayout.LayoutBounds="0,0,1,1"
@@ -37,10 +39,10 @@
                         AlignItems="Start"
                         BindableLayout.ItemsSource="{Binding StatusChips}">
                 <BindableLayout.ItemTemplate>
-                    <DataTemplate>
+                    <DataTemplate x:DataType="vm:StatusChip">
                         <Button Text="{Binding Label}"
                                 Style="{StaticResource ChipButton}"
-                                Command="{Binding BindingContext.SelectChipCommand, Source={x:Reference ShipmentsRoot}}"
+                                Command="{Binding SelectChipCommand, Source={RelativeSource AncestorType={x:Type vm:ShipmentsViewModel}}, x:DataType=vm:ShipmentsViewModel}"
                                 CommandParameter="{Binding .}">
                             <Button.Triggers>
                                 <DataTrigger TargetType="Button" Binding="{Binding IsSelected}" Value="True">
@@ -68,7 +70,7 @@
                                 SelectionMode="Single"
                                 SelectedItem="{Binding SelectedShipment, Mode=TwoWay}"
                                 SelectionChangedCommand="{Binding OpenShipmentCommand}"
-                                SelectionChangedCommandParameter="{Binding SelectedItem, Source={x:Reference ShipmentList}}">
+                                SelectionChangedCommandParameter="{Binding SelectedItem, Source={x:Reference ShipmentList}, x:DataType=CollectionView}">
                     <CollectionView.EmptyView>
                         <VerticalStackLayout Padding="24" Spacing="6" HorizontalOptions="Center">
                             <Label Text="No shipments" Style="{StaticResource SectionLabel}" HorizontalOptions="Center" />
@@ -76,7 +78,7 @@
                         </VerticalStackLayout>
                     </CollectionView.EmptyView>
                     <CollectionView.ItemTemplate>
-                        <DataTemplate>
+                        <DataTemplate x:DataType="models:Shipment">
                             <Grid Padding="0,5">
                                 <Border Style="{StaticResource CardBorder}">
                                     <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto,Auto" ColumnSpacing="10" RowSpacing="2">

@@ -13,4 +13,10 @@
     <Color x:Key="StatDelivered">#2E7D32</Color>
     <Color x:Key="StatFailed">#C62828</Color>
 
+    <!-- Week 9: scan feedback (the same in both themes, drawn over the camera preview). -->
+    <Color x:Key="ScanAccepted">#2E7D32</Color>
+    <Color x:Key="ScanRejected">#C62828</Color>
+    <Color x:Key="ScanAcceptedFlash">#662E7D32</Color>
+    <Color x:Key="ScanRejectedFlash">#66C62828</Color>
+
 </ResourceDictionary>
