@@ -468,8 +468,8 @@ evidence: [docs/week9/](docs/week9/). Sample import file: [samples/shipments.csv
 ## Packages
 
 Only these three were added: `CommunityToolkit.Mvvm` 8.4.2, `CommunityToolkit.Maui` 15.0.1 and
-`ZXing.Net.Maui.Controls` 0.10.4 (the barcode library, decision D1). `Microsoft.Maui.Controls` is pinned to 10.0.90,
-the version Toolkit 15 requires. The API is unchanged.
+`ZXing.Net.Maui.Controls` 0.10.4 (the barcode library, decision D1). `Microsoft.Maui.Controls` stays on the installed
+MAUI workload's version (10.0.110); Toolkit 15 needs 10.0.90 or later. The API is unchanged.
 
 ## Run on an Android phone (camera and location)
 

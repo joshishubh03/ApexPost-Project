@@ -49,8 +49,8 @@
   </ItemGroup>
 
   <ItemGroup>
-    <!-- Pinned: CommunityToolkit.Maui 15 needs Microsoft.Maui.Controls 10.0.90 or later. -->
-    <PackageReference Include="Microsoft.Maui.Controls" Version="10.0.90" />
+    <!-- The installed MAUI workload's version (10.0.110 here). CommunityToolkit.Maui 15 needs 10.0.90 or later. -->
+    <PackageReference Include="Microsoft.Maui.Controls" Version="$(MauiVersion)" />
     <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.2" />
     <PackageReference Include="CommunityToolkit.Maui" Version="15.0.1" />
     <PackageReference Include="ZXing.Net.Maui.Controls" Version="0.10.4" />

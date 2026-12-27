@@ -6,7 +6,9 @@ Shell routes with query parameters, Light / Dark / System themes). The decisions
 [DECISIONS.md](DECISIONS.md), written separately.
 
 Packages (no others): `CommunityToolkit.Mvvm` 8.4.2, `CommunityToolkit.Maui` 15.0.1 and one barcode library,
-`ZXing.Net.Maui.Controls` 0.10.4 (D1). `Microsoft.Maui.Controls` is pinned to 10.0.90 because Toolkit 15 needs it.
+`ZXing.Net.Maui.Controls` 0.10.4 (D1). `Microsoft.Maui.Controls` stays on the installed workload's version
+(`$(MauiVersion)`, 10.0.110); Toolkit 15 needs 10.0.90 or later. An earlier attempt pinned 10.0.90, which is older
+than the workload and made the Windows flyout collapse when a page was pushed.
 The API is unchanged.
 
 ## 1. Project structure (new in Week 9)
