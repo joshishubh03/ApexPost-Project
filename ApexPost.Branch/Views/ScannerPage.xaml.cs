@@ -52,8 +52,10 @@ public partial class ScannerPage : ContentPage
         {
             Options = new BarcodeReaderOptions
             {
-                Formats = BarcodeFormats.All,
+                // QR codes and Code 128, the two formats on an ApexPost label; fewer formats decode faster.
+                Formats = BarcodeFormat.QrCode | BarcodeFormat.Code128,
                 AutoRotate = true,
+                TryHarder = true,
                 Multiple = false
             },
             CameraLocation = CameraLocation.Rear

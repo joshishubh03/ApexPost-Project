@@ -25,6 +25,9 @@
          fails the build. -->
     <WarningsAsErrors>$(WarningsAsErrors);XC0022;XC0025</WarningsAsErrors>
     <MauiEnableXamlCBindingWithSourceCompilation>true</MauiEnableXamlCBindingWithSourceCompilation>
+    <!-- -p:BranchSampleData=true: the app uses its built-in sample data instead of the API (for a phone that cannot
+         reach the development API). -->
+    <DefineConstants Condition="'$(BranchSampleData)' == 'true'">$(DefineConstants);SAMPLE_DATA</DefineConstants>
 
     <ApplicationTitle>ApexPost Branch</ApplicationTitle>
     <ApplicationId>com.apexpost.branch</ApplicationId>

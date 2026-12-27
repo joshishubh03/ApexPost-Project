@@ -5,7 +5,7 @@
 | Lines | What happens | Why |
 |---|---|---|
 | 2-7 | Created (201) | valid rows with new tracking numbers |
-| 8 | 409 Conflict | `APX-10000001` already exists (if it doesn't exist in your database, create it first or put any existing tracking number here) |
+| 8 | 409 Conflict | `APX-74307878` already exists in the development database (put any existing tracking number here for another database) |
 | 9 | 400 from the API | phone `98765 43210` is not in E.164 format |
 | 10 | 400 from the API | weight 95 kg is above the API's 70 kg limit |
 | 11 | Invalid on the device | tracking number has 7 digits |
