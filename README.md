@@ -502,10 +502,27 @@ received here" or the branch finder is used. If a permission is refused, the scr
 | Feature | Windows |
 |---|---|
 | UC1 / UC3 scanner | no camera view; the tracking number is typed (manual entry) |
-| UC2 photo | "Choose photo file" instead of the camera |
-| UC2 / UC6 location | Windows location if it is turned on; otherwise a message, the intake is saved without a location, and the branch finder sorts from a chosen city |
+| UC2 photo | "Take photo" opens the Windows camera; on a PC without a webcam (my lab VM: "We can't find your camera") the separate **Choose photo file** button picks an image file instead |
+| UC2 / UC6 location | Windows location if it is turned on (on my lab VM it is a coarse network position, about ±8 km); otherwise a message, the intake is saved without a location. The branch finder can always sort from a chosen city |
 | UC4 label, UC5 CSV import, UC7 report | the same as on Android (Windows file dialogs) |
 | Vibration | not available; the colour flash is shown |
+
+## Phone build used for the screenshots and measurements
+
+The emulator screenshots use the live API. My API runs on the lab VM, which my phone cannot reach, so for the phone
+screenshots and the D1–D3 measurements I installed a build with the app's built-in sample data (the same
+`InMemoryShipmentDataService` as the Weeks 7–8 sample mode; sign in with `demo` / `demo-password`):
+
+```powershell
+dotnet build ApexPost.Branch -f net10.0-android -c Debug -p:BranchSampleData=true -p:EmbedAssembliesIntoApk=true
+```
+
+The Windows app can be started the same way (`-f net10.0-windows10.0.19041.0 -p:BranchSampleData=true`) so that a
+label generated on the laptop (UC4) has the same tracking numbers as the phone. Without `BranchSampleData` both builds
+use the live API as described above.
+
+Personal evidence: as agreed with my trainer, the personal code is one I chose (`APEXPOST-W9-JOSHI-28122026`), and
+normal intake screenshots replace the handwritten parcel label, and screenshots replace the screen recording.
 
 ## Settings that back the decisions
 
@@ -516,7 +533,8 @@ decode time, GPS fix and photo size on the device, and can be exported as CSV.
 ## AI usage note (Week 9)
 
 I used Claude (Anthropic) as an assistant for the code of this assignment: to help draft the C# and XAML, the
-PowerShell build script, WEEK9-DESIGN.md and this README section, and to explain build errors. I reviewed every file
-before adding it, fixed what was needed to build and run on my machine, ran every use case on my own phone and on
-Windows, and took all screenshots and the recording myself. DECISIONS.md, all measurements in it and the handwritten
-summary are my own work, written without an AI tool.
+PowerShell build scripts, WEEK9-DESIGN.md and this README section, and to explain build errors and fix bugs found
+while testing. With my permission it also operated the Android emulator and the Windows app on my lab VM to capture
+the emulator and Windows screenshots. I reviewed every file before adding it, ran the use cases on my own phone and on
+Windows, and took the phone screenshots and the measurements myself. DECISIONS.md and the numbers in
+it are my own work, written without an AI tool.
