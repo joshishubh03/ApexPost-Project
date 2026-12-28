@@ -28,8 +28,11 @@ public sealed class LocationService(AppSettings settings, MeasurementLog measure
             if (location is not null)
             {
                 var fix = ToFix(location, stopwatch.Elapsed, accuracyName, isLastKnown: false);
+                // Android can answer at once with a reading it already had (often a ±100 m network fix);
+                // the age of the reading shows whether this was a new fix or a cached one.
+                var age = DateTimeOffset.Now - location.Timestamp;
                 measurements.Add("GPS", string.Create(CultureInfo.InvariantCulture,
-                    $"{accuracyName}: fix in {fix.Elapsed.TotalSeconds:0.0} s, accuracy {Format(fix.AccuracyMetres)}"));
+                    $"{accuracyName}: fix in {fix.Elapsed.TotalSeconds:0.0} s, accuracy {Format(fix.AccuracyMetres)}, reading {Math.Max(0, age.TotalSeconds):0} s old"));
                 return fix;
             }
 

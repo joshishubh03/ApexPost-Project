@@ -25,7 +25,13 @@ public sealed partial class ShellViewModel(AppServices services) : ViewModelBase
             return;
         }
 
-        Shell.Current.FlyoutIsPresented = false;
+        // Close the slide-out menu on phones only. On Windows the menu is locked open, and setting
+        // FlyoutIsPresented = false there collapses it to a thin rail.
+        if (Shell.Current.FlyoutBehavior == FlyoutBehavior.Flyout)
+        {
+            Shell.Current.FlyoutIsPresented = false;
+        }
+
         await GoToAsync(route);
     }
 }
