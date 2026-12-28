@@ -536,5 +536,6 @@ I used Claude (Anthropic) as an assistant for the code of this assignment: to he
 PowerShell build scripts, WEEK9-DESIGN.md and this README section, and to explain build errors and fix bugs found
 while testing. With my permission it also operated the Android emulator and the Windows app on my lab VM to capture
 the emulator and Windows screenshots. I reviewed every file before adding it, ran the use cases on my own phone and on
-Windows, and took the phone screenshots and the measurements myself. DECISIONS.md and the numbers in
-it are my own work, written without an AI tool.
+Windows, and took the phone screenshots and the measurements myself. The measurements and choices in DECISIONS.md
+are mine; the wording of its explanations was drafted with an AI tool and arranged with Claude, and DECISIONS.md says
+so at the top.
