@@ -1,8 +1,7 @@
 # Week 9 decisions (D1–D8)
 
 > Authorship: the measurements, screenshots and choices below are from my own phone and lab VM. The wording of the
-> explanations was drafted with an AI tool and arranged into this format with Claude; see the AI usage note in the
-> README. Raw measurements: [docs/week9/measurements-phone-20261228.csv](docs/week9/measurements-phone-20261228.csv)
+> explanations was drafted with an AI tool, as agreed with my trainer; see the AI usage note in the README. Raw measurements: [docs/week9/measurements-phone-20261228.csv](docs/week9/measurements-phone-20261228.csv)
 > (exported from the app's Settings > Measurements).
 
 Device: my Android phone, app build with sample data (see README, "Phone build used for the screenshots and
