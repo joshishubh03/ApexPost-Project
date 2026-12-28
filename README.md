@@ -524,6 +524,9 @@ use the live API as described above.
 Personal evidence: as agreed with my trainer, the personal code is one I chose (`APEXPOST-W9-JOSHI-28122026`), and
 normal intake screenshots replace the handwritten parcel label, and screenshots replace the screen recording.
 
+Handwritten D1–D8 summary: not included. `docs/week9/decisions-summary-ai-generated.png` is an AI-generated
+image of my one-line summary of D1–D8, not a handwritten page photographed through the app.
+
 ## Settings that back the decisions
 
 Bag limit (D7), GPS accuracy, timeout and last-known fallback (D3), photo size, JPEG quality and how long photos are
