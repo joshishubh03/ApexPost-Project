@@ -35,3 +35,7 @@ core_*
 coverage.cobertura.xml
 coverage.opencover.xml
 **/coverage.opencover.xml
+
+# Week 10: Firebase config is a secret; commit only google-services.sample.json
+**/google-services.json
+

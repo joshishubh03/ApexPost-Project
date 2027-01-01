@@ -26,6 +26,9 @@ public sealed class PermissionGate
 
     public Task<PermissionOutcome> RequestLocationAsync() => RequestAsync<Permissions.LocationWhenInUse>();
 
+    /// <summary>Week 10 (PN2): POST_NOTIFICATIONS on Android 13+; older versions and Windows answer Granted.</summary>
+    public Task<PermissionOutcome> RequestNotificationsAsync() => RequestAsync<Permissions.PostNotifications>();
+
     /// <summary>The message a screen shows for an outcome; null when the permission was granted.</summary>
     public static string? Explain(PermissionOutcome outcome, string feature) => outcome switch
     {

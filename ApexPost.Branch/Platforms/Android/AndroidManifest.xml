@@ -6,10 +6,18 @@
                android:icon="@mipmap/appicon"
                android:roundIcon="@mipmap/appicon_round"
                android:supportsRtl="true"
-               android:networkSecurityConfig="@xml/network_security_config"></application>
+               android:networkSecurityConfig="@xml/network_security_config">
+    <!-- Week 10 (PN2/PN3): Console messages that arrive while the app is in the background use this channel and
+         icon. SC4: allowBackup="false" keeps SecureStorage (tokens, device id) and the Couchbase file out of
+         Android auto backup. -->
+    <meta-data android:name="com.google.firebase.messaging.default_notification_channel_id" android:value="shipment_updates" />
+    <meta-data android:name="com.google.firebase.messaging.default_notification_icon" android:resource="@mipmap/appicon" />
+  </application>
 
   <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
   <uses-permission android:name="android.permission.INTERNET" />
+  <!-- Week 10 (PN2): asked for at run time (Android 13+) when the user turns alerts on in Settings. -->
+  <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
 
   <!-- Week 9 device features. Camera and location are asked for at run time, when the feature is first used. -->
   <uses-permission android:name="android.permission.CAMERA" />
