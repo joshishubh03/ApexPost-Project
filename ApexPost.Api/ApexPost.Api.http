@@ -285,3 +285,109 @@ X-Api-Key: wrong-key
 ### Partner API - 401 missing key
 GET {{host}}/api/v2/partner/shipments/{{tn2}}
 
+
+######## Week 10: counter intakes, Idempotency-Key and If-Match (offline outbox of the Branch app)
+@tn3 = APX-10000301
+@intakeKey = 3f2a9c1e-7b44-4d2a-9a61-0c5e2b8d1a01
+@deviceId = 0b6f4d2e-1c9a-4e7b-8d3f-5a2c9e1b7d40
+
+### [W10] Create the shipment used below (with an Idempotency-Key, as the outbox sends it) - 201
+POST {{host}}/api/v2/shipments
+Content-Type: application/json
+Authorization: Bearer {{adminToken}}
+Idempotency-Key: 6d1c0f3a-2b7e-4f9d-8a15-93e4c2b7a610
+X-Device-Id: {{deviceId}}
+
+{ "trackingNumber": "{{tn3}}", "weightKg": 1.2, "recipientName": "Avery Sample",
+  "recipientPhone": "+15550100999", "recipientAddress": "4 Pine Court", "city": "Maplewood" }
+
+### [W10] Same request again with the same key - the first 201 is replayed (header Idempotent-Replayed: true), no second row
+POST {{host}}/api/v2/shipments
+Content-Type: application/json
+Authorization: Bearer {{adminToken}}
+Idempotency-Key: 6d1c0f3a-2b7e-4f9d-8a15-93e4c2b7a610
+X-Device-Id: {{deviceId}}
+
+{ "trackingNumber": "{{tn3}}", "weightKg": 1.2, "recipientName": "Avery Sample",
+  "recipientPhone": "+15550100999", "recipientAddress": "4 Pine Court", "city": "Maplewood" }
+
+### [W10] POST intake - 201 Created + Location
+POST {{host}}/api/intakes
+Content-Type: application/json
+Authorization: Bearer {{adminToken}}
+Idempotency-Key: {{intakeKey}}
+X-Device-Id: {{deviceId}}
+
+{ "trackingNumber": "{{tn3}}", "condition": "Good", "notes": "Box dry, tape intact",
+  "latitude": 18.5308, "longitude": 73.8475, "accuracy": 12, "capturedAt": "2027-01-01T10:15:00+05:30" }
+
+### [W10] POST intake - same Idempotency-Key again: 201 replayed, still one row in dbo.Intakes
+POST {{host}}/api/intakes
+Content-Type: application/json
+Authorization: Bearer {{adminToken}}
+Idempotency-Key: {{intakeKey}}
+X-Device-Id: {{deviceId}}
+
+{ "trackingNumber": "{{tn3}}", "condition": "Good", "notes": "Box dry, tape intact",
+  "latitude": 18.5308, "longitude": 73.8475, "accuracy": 12, "capturedAt": "2027-01-01T10:15:00+05:30" }
+
+### [W10] POST intake - 422 the key was already used for a different request path
+POST {{host}}/api/v2/shipments/{{tn3}}/status
+Content-Type: application/json
+Authorization: Bearer {{courierToken}}
+Idempotency-Key: {{intakeKey}}
+
+{ "status": "PickedUp" }
+
+### [W10] POST intake - 400 invalid Idempotency-Key (spaces and more than 64 characters)
+POST {{host}}/api/intakes
+Content-Type: application/json
+Authorization: Bearer {{adminToken}}
+Idempotency-Key: not a valid key because it has spaces and is much longer than sixty-four characters in total
+
+{ "trackingNumber": "{{tn3}}", "condition": "Good" }
+
+### [W10] POST intake - 400 validation (latitude without longitude, notes too long would also fail)
+POST {{host}}/api/intakes
+Content-Type: application/json
+Authorization: Bearer {{adminToken}}
+
+{ "trackingNumber": "{{tn3}}", "condition": "Wet", "latitude": 18.53 }
+
+### [W10] POST intake - 404 unknown tracking number
+POST {{host}}/api/intakes
+Content-Type: application/json
+Authorization: Bearer {{adminToken}}
+
+{ "trackingNumber": "APX-99999999", "condition": "Damaged" }
+
+### [W10] POST intake - 401 without a token
+POST {{host}}/api/intakes
+Content-Type: application/json
+
+{ "trackingNumber": "{{tn3}}", "condition": "Good" }
+
+### [W10] GET intake - 200 (use the id from the Location header of the 201 above)
+GET {{host}}/api/intakes/paste-the-intake-id-here
+Authorization: Bearer {{adminToken}}
+
+### [W10] GET one shipment - 200, note its "version" (the row version, base64)
+GET {{host}}/api/v2/shipments/{{tn3}}
+Authorization: Bearer {{courierToken}}
+
+### [W10] PATCH status with If-Match = the current version - 200 (paste the version from the GET above)
+PATCH {{host}}/api/v2/shipments/{{tn3}}/status
+Content-Type: application/json
+Authorization: Bearer {{courierToken}}
+If-Match: "paste-the-version-here"
+Idempotency-Key: 9a7b2c4d-1e3f-4a5b-8c6d-7e8f9a0b1c2d
+
+{ "status": "PickedUp" }
+
+### [W10] PATCH status with an old If-Match - 409 ProblemDetails with "current" = the server's shipment
+PATCH {{host}}/api/v2/shipments/{{tn3}}/status
+Content-Type: application/json
+Authorization: Bearer {{courierToken}}
+If-Match: "AAAAAAAAB9E="
+
+{ "status": "InTransit" }
