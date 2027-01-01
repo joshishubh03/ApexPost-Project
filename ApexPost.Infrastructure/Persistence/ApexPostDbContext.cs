@@ -37,6 +37,10 @@ public sealed class ApexPostDbContext(DbContextOptions<ApexPostDbContext> option
     public DbSet<CourierShipmentRow> CourierShipments => Set<CourierShipmentRow>();
     public DbSet<ShipmentScanRow> ShipmentScans => Set<ShipmentScanRow>();
 
+    // Week 10: counter intakes from the Branch app's outbox, and processed Idempotency-Keys.
+    public DbSet<CounterIntakeRow> CounterIntakes => Set<CounterIntakeRow>();
+    public DbSet<IdempotencyKeyRow> IdempotencyKeys => Set<IdempotencyKeyRow>();
+
     /// <summary>
     /// Applies to every way the context is created (Web, API, design-time factory, tests): raw SQL in the idempotent
     /// migration script is wrapped in EXEC so the script can be re-run (ADR 0053). Normal migrations are unchanged.
