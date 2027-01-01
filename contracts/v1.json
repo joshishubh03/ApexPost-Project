@@ -16,6 +16,168 @@
     }
   ],
   "paths": {
+    "/api/intakes": {
+      "post": {
+        "tags": [
+          "Intakes"
+        ],
+        "summary": "Stores a counter intake for an existing shipment.",
+        "operationId": "CreateIntake",
+        "requestBody": {
+          "description": "Request abort token.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateIntakeRequest"
+              }
+            },
+            "application/*\u002Bjson": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateIntakeRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "201": {
+            "description": "Stored; the Location header points to the new intake.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IntakeResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation failure.",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Unknown tracking number.",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "A request with the same Idempotency-Key is still running.",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "deprecated": true,
+        "security": [
+          {
+            "Bearer": []
+          }
+        ]
+      }
+    },
+    "/api/intakes/{id}": {
+      "get": {
+        "tags": [
+          "Intakes"
+        ],
+        "summary": "Gets one counter intake.",
+        "operationId": "GetIntake",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "Intake id.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "The intake.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IntakeResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Unknown id.",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "deprecated": true,
+        "security": [
+          {
+            "Bearer": []
+          }
+        ]
+      }
+    },
     "/api/v1/shipments/{trackingNumber}/scans": {
       "post": {
         "tags": [
@@ -815,6 +977,63 @@
           null
         ]
       },
+      "CreateIntakeRequest": {
+        "required": [
+          "trackingNumber",
+          "condition",
+          "capturedAt"
+        ],
+        "type": "object",
+        "properties": {
+          "trackingNumber": {
+            "pattern": "^APX-[0-9]{8}$",
+            "type": "string",
+            "description": "Tracking number of the received parcel, e.g. APX-10000001.",
+            "nullable": true
+          },
+          "condition": {
+            "$ref": "#/components/schemas/ParcelCondition"
+          },
+          "notes": {
+            "maxLength": 500,
+            "minLength": 0,
+            "type": "string",
+            "description": "Optional notes, at most 500 characters.",
+            "nullable": true
+          },
+          "latitude": {
+            "maximum": 90,
+            "minimum": -90,
+            "type": "number",
+            "description": "Latitude of the counter, when the phone had a location.",
+            "format": "double",
+            "nullable": true
+          },
+          "longitude": {
+            "maximum": 180,
+            "minimum": -180,
+            "type": "number",
+            "description": "Longitude of the counter, when the phone had a location.",
+            "format": "double",
+            "nullable": true
+          },
+          "accuracy": {
+            "maximum": 100000,
+            "minimum": 0,
+            "type": "number",
+            "description": "Reported accuracy of the location in metres.",
+            "format": "double",
+            "nullable": true
+          },
+          "capturedAt": {
+            "type": "string",
+            "description": "When the parcel was received on the device (with its UTC offset).",
+            "format": "date-time",
+            "nullable": true
+          }
+        },
+        "description": "Week 10: a counter intake sent by the Branch app (usually from its offline outbox)."
+      },
       "CreateShipmentRequest": {
         "required": [
           "trackingNumber",
@@ -862,6 +1081,77 @@
           }
         },
         "description": "Body of POST /shipments. Never bound to an EF entity - mapped to a command by the controller."
+      },
+      "IntakeResponse": {
+        "required": [
+          "id",
+          "trackingNumber",
+          "condition",
+          "capturedAtUtc",
+          "receivedAtUtc"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Server id of the intake.",
+            "format": "uuid"
+          },
+          "trackingNumber": {
+            "type": "string",
+            "description": "Tracking number of the parcel."
+          },
+          "condition": {
+            "$ref": "#/components/schemas/ParcelCondition"
+          },
+          "notes": {
+            "type": "string",
+            "description": "Notes, if any.",
+            "nullable": true
+          },
+          "latitude": {
+            "type": "number",
+            "description": "Latitude, if the phone had a location.",
+            "format": "double",
+            "nullable": true
+          },
+          "longitude": {
+            "type": "number",
+            "description": "Longitude, if the phone had a location.",
+            "format": "double",
+            "nullable": true
+          },
+          "accuracy": {
+            "type": "number",
+            "description": "Accuracy in metres.",
+            "format": "double",
+            "nullable": true
+          },
+          "capturedAtUtc": {
+            "type": "string",
+            "description": "When the parcel was received on the device (UTC).",
+            "format": "date-time"
+          },
+          "receivedAtUtc": {
+            "type": "string",
+            "description": "When the API stored the intake (UTC).",
+            "format": "date-time"
+          },
+          "deviceId": {
+            "type": "string",
+            "description": "The device that sent it (X-Device-Id).",
+            "nullable": true
+          }
+        },
+        "description": "A stored counter intake."
+      },
+      "ParcelCondition": {
+        "enum": [
+          "Good",
+          "Damaged",
+          "Wet",
+          "Opened"
+        ]
       },
       "ProblemDetails": {
         "type": "object",
@@ -1258,6 +1548,9 @@
     }
   },
   "tags": [
+    {
+      "name": "Intakes"
+    },
     {
       "name": "Scans"
     },
