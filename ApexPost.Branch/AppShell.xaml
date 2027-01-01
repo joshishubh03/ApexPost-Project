@@ -47,6 +47,9 @@
     <MenuItem Text="Nearest branch" Command="{Binding OpenToolCommand}" CommandParameter="branch-finder" />
     <MenuItem Text="End-of-day report" Command="{Binding OpenToolCommand}" CommandParameter="day-report" />
     <MenuItem Text="QR generator" Command="{Binding OpenToolCommand}" CommandParameter="label" />
+    <!-- Week 10: the in-app notification list and the outbox (offline changes, conflicts). -->
+    <MenuItem Text="Notifications" Command="{Binding OpenToolCommand}" CommandParameter="notifications" />
+    <MenuItem Text="Sync (outbox)" Command="{Binding OpenToolCommand}" CommandParameter="outbox" />
 
     <Shell.FlyoutFooter>
         <VerticalStackLayout Padding="16" Spacing="8">

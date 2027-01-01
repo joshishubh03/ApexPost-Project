@@ -57,6 +57,12 @@
 
             <!-- Row 2: messages -->
             <VerticalStackLayout Grid.Row="2" Spacing="6">
+                <!-- Week 10 (OF2/OF3): cache time and the outbox count; tapping the count opens the outbox. -->
+                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                    <Label Grid.Column="0" Text="{Binding LastUpdatedText}" Style="{StaticResource CaptionLabel}" VerticalOptions="Center" />
+                    <Button Grid.Column="1" Text="{Binding WaitingText}" Style="{StaticResource ChipButton}" Margin="0"
+                            IsVisible="{Binding HasWaiting}" Command="{Binding OpenOutboxCommand}" />
+                </Grid>
                 <Label Text="{Binding FilterText}" Style="{StaticResource CaptionLabel}" />
                 <controls:MessageBanner Message="{Binding ErrorMessage}"
                                         ShowRetry="{Binding CanRetry}"
@@ -95,9 +101,11 @@
                                                 </FormattedString>
                                             </Label.FormattedText>
                                         </Label>
-                                        <Label Grid.Row="2" Grid.Column="0" Grid.ColumnSpan="2"
+                                        <Label Grid.Row="2" Grid.Column="0"
                                                Text="{Binding LatestScan, TargetNullValue='No scans yet', StringFormat='Latest: {0}'}"
                                                Style="{StaticResource CaptionLabel}" />
+                                        <Label Grid.Row="2" Grid.Column="1" Text="{Binding SyncText}" TextColor="{StaticResource StatInTransit}"
+                                               FontSize="12" IsVisible="{Binding IsPendingSync}" />
                                     </Grid>
                                 </Border>
                             </Grid>
@@ -127,6 +135,9 @@
                 AbsoluteLayout.LayoutBounds="1,1,56,56"
                 AbsoluteLayout.LayoutFlags="PositionProportional"
                 Margin="0,0,20,90" />
+
+        <controls:NotificationBanner AbsoluteLayout.LayoutBounds="0,0,1,AutoSize"
+                                     AbsoluteLayout.LayoutFlags="XProportional,YProportional,WidthProportional" />
 
         <controls:BottomBar ActiveRoute="shipments"
                             AbsoluteLayout.LayoutBounds="0.5,1,AutoSize,AutoSize"

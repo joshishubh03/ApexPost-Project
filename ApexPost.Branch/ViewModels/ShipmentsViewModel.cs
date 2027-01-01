@@ -11,6 +11,8 @@ namespace ApexPost.Branch.ViewModels;
 /// Shipments list: search, status filter chips and paging, all done by the API (page, pageSize, status, city).
 /// The API has no free-text search, so the search box takes either a full tracking number (opens that shipment)
 /// or a city (exact match, the API's city filter). Selecting a row opens shipment-details?trackingNumber=...
+/// Week 10 (OF2, OF3, OF7): offline the page comes from the Couchbase cache with "Last updated"; "Waiting to send (n)"
+/// opens the outbox. Both follow Couchbase change listeners that exist only while the page is on screen.
 /// </summary>
 public sealed partial class ShipmentsViewModel : ViewModelBase
 {
@@ -21,6 +23,8 @@ public sealed partial class ShipmentsViewModel : ViewModelBase
     private int page = 1;
     private int totalPages;
     private int totalCount;
+    private IDisposable? cacheListener;
+    private IDisposable? outboxListener;
 
     public ShipmentsViewModel(AppServices services)
         : base(services)
@@ -58,9 +62,93 @@ public sealed partial class ShipmentsViewModel : ViewModelBase
 
     public string FilterText => appliedCity is null ? "All cities" : $"City: {appliedCity}";
 
+    [ObservableProperty]
+    public partial string LastUpdatedText { get; private set; } = string.Empty;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasWaiting))]
+    public partial int WaitingCount { get; private set; }
+
+    public bool HasWaiting => WaitingCount > 0;
+
+    public string WaitingText => $"Waiting to send ({WaitingCount})";
+
+    /// <summary>Page Appearing: start the Couchbase change listeners (OF7).</summary>
+    public void Start()
+    {
+        cacheListener ??= Services.Offline.ListenForChanges(RefreshFromCache);
+        outboxListener ??= Services.Outbox.Listen(UpdateWaiting);
+        UpdateWaiting();
+    }
+
+    /// <summary>Page Disappearing: remove the listeners.</summary>
+    public void Stop()
+    {
+        cacheListener?.Dispose();
+        cacheListener = null;
+        outboxListener?.Dispose();
+        outboxListener = null;
+    }
+
+    [RelayCommand]
+    private Task OpenOutboxAsync() => GoToAsync(Routes.Outbox);
+
+    private void UpdateWaiting()
+    {
+        WaitingCount = Services.Outbox.WaitingCount;
+        OnPropertyChanged(nameof(WaitingText));
+    }
+
+    /// <summary>
+    /// A cached shipment changed (the sender saved the server's answer, or a local change): update the rows on screen
+    /// from Couchbase, without calling the API (so a refresh never triggers another refresh).
+    /// </summary>
+    private void RefreshFromCache()
+    {
+        if (!Services.Network.IsOnline)
+        {
+            var page = Services.Offline.GetCachedShipments(CurrentQuery());
+            ShowPage(page);
+            return;
+        }
+
+        var cached = Services.Offline.GetCachedShipments(new ShipmentQuery { Page = 1, PageSize = 1000 }).Items
+            .ToDictionary(shipment => shipment.TrackingNumber, StringComparer.OrdinalIgnoreCase);
+        for (var i = 0; i < Shipments.Count; i++)
+        {
+            if (cached.TryGetValue(Shipments[i].TrackingNumber, out var fresh) &&
+                (fresh.Status != Shipments[i].Status || fresh.IsPendingSync != Shipments[i].IsPendingSync))
+            {
+                Shipments[i] = fresh;
+            }
+        }
+    }
+
+    private ShipmentQuery CurrentQuery() => new() { Page = page, PageSize = PageSize, Status = selectedChip.Status, City = appliedCity };
+
+    private void ShowPage(ShipmentPage result)
+    {
+        Shipments.Clear();
+        foreach (var shipment in result.Items)
+        {
+            Shipments.Add(shipment);
+        }
+
+        SetPaging(result.Page, result.TotalPages, result.TotalCount);
+        LastUpdatedText = result.LastUpdated is { } updated
+            ? $"{(result.FromCache ? "Offline · saved on this phone · " : string.Empty)}Last updated {updated.LocalDateTime:dd MMM HH:mm}"
+            : result.FromCache ? "Offline · nothing saved on this phone yet" : string.Empty;
+    }
+
     [RelayCommand(AllowConcurrentExecutions = false)]
     private Task LoadAsync() => RunAsync(async () =>
     {
+        // OF2: Couchbase first, so the list is never empty while the API answers (or when it can't).
+        if (Shipments.Count == 0)
+        {
+            ShowPage(Services.Offline.GetCachedShipments(CurrentQuery()));
+        }
+
         var result = await Data.GetShipmentsAsync(new ShipmentQuery
         {
             Page = page,
@@ -76,13 +164,8 @@ public sealed partial class ShipmentsViewModel : ViewModelBase
             result = await Data.GetShipmentsAsync(new ShipmentQuery { Page = page, PageSize = PageSize, Status = selectedChip.Status, City = appliedCity });
         }
 
-        Shipments.Clear();
-        foreach (var shipment in result.Items)
-        {
-            Shipments.Add(shipment);
-        }
-
-        SetPaging(result.Page, result.TotalPages, result.TotalCount);
+        ShowPage(result);
+        UpdateWaiting();
         EmptyText = appliedCity is null ? "No shipments match these filters." : $"No shipments for city \"{appliedCity}\".";
     });
 

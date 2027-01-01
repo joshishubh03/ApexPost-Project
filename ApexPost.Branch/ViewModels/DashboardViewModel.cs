@@ -41,8 +41,13 @@ public sealed partial class DashboardViewModel : ViewModelBase
         InTransit = stats.InTransit.ToString(CultureInfo.CurrentCulture);
         Delivered = stats.Delivered.ToString(CultureInfo.CurrentCulture);
         Failed = stats.Failed.ToString(CultureInfo.CurrentCulture);
-        LastUpdated = DateTime.Now;
+        // Week 10: offline the numbers are counted from the Couchbase cache; "Updated" then shows the cache time.
+        LastUpdated = stats.FromCache ? Services.Offline.LastUpdated?.LocalDateTime : DateTime.Now;
+        SourceText = stats.FromCache ? "Offline: counted from shipments saved on this phone" : string.Empty;
     });
+
+    [ObservableProperty]
+    public partial string SourceText { get; private set; } = string.Empty;
 
     [RelayCommand]
     private Task GoToShipmentsAsync() => GoToAsync($"//{Routes.Shipments}");

@@ -23,6 +23,10 @@ public static class Routes
     public const string BranchFinder = "branch-finder";
     public const string DayReport = "day-report";
 
+    // Week 10
+    public const string Notifications = "notifications";
+    public const string Outbox = "outbox";
+
     /// <summary>Query parameter names.</summary>
     public static class Query
     {

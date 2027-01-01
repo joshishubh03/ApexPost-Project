@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- Week 10 (PN5): notifications received on this device, newest first. Unread ones are bold with a dot. -->
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:controls="clr-namespace:ApexPost.Branch.Controls"
+             xmlns:vm="clr-namespace:ApexPost.Branch.ViewModels"
+             xmlns:models="clr-namespace:ApexPost.Branch.Models"
+             x:Class="ApexPost.Branch.Views.NotificationsPage"
+             x:DataType="vm:NotificationsViewModel"
+             Title="Notifications">
+    <AbsoluteLayout>
+        <Grid AbsoluteLayout.LayoutBounds="0,0,1,1"
+              AbsoluteLayout.LayoutFlags="All"
+              Style="{StaticResource PageContent}"
+              RowDefinitions="Auto,Auto,Auto,*"
+              RowSpacing="10">
+            <Grid Grid.Row="0" ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8">
+                <Label Grid.Column="0" Text="{Binding UnreadText}" Style="{StaticResource SectionLabel}" VerticalOptions="Center" />
+                <Button Grid.Column="1" Text="Mark all read" Style="{StaticResource SecondaryButton}" Command="{Binding MarkAllReadCommand}" />
+                <Button Grid.Column="2" Text="Clear" Style="{StaticResource SecondaryButton}" Command="{Binding ClearCommand}" />
+            </Grid>
+            <Label Grid.Row="1" Text="{Binding FirebaseNote}" IsVisible="{Binding ShowFirebaseNote}" Style="{StaticResource CaptionLabel}" />
+            <controls:MessageBanner Grid.Row="2" Message="{Binding ErrorMessage}" />
+            <CollectionView Grid.Row="3" ItemsSource="{Binding Items}" SelectionMode="None">
+                <CollectionView.EmptyView>
+                    <VerticalStackLayout Padding="24" Spacing="6" HorizontalOptions="Center">
+                        <Label Text="No notifications" Style="{StaticResource SectionLabel}" HorizontalOptions="Center" />
+                        <Label Text="Firebase messages and the app's own alerts appear here." Style="{StaticResource CaptionLabel}" HorizontalOptions="Center" />
+                    </VerticalStackLayout>
+                </CollectionView.EmptyView>
+                <CollectionView.ItemTemplate>
+                    <DataTemplate x:DataType="models:AppNotification">
+                        <Grid Padding="0,5">
+                            <Border Style="{StaticResource CardBorder}">
+                                <Border.GestureRecognizers>
+                                    <TapGestureRecognizer Command="{Binding OpenCommand, Source={RelativeSource AncestorType={x:Type vm:NotificationsViewModel}}, x:DataType=vm:NotificationsViewModel}"
+                                                          CommandParameter="{Binding .}" />
+                                </Border.GestureRecognizers>
+                                <Grid ColumnDefinitions="Auto,*,Auto" RowDefinitions="Auto,Auto,Auto" ColumnSpacing="10" RowSpacing="2">
+                                    <Ellipse Grid.RowSpan="3" WidthRequest="10" HeightRequest="10" VerticalOptions="Start" Margin="0,6,0,0"
+                                             Fill="{StaticResource Brand}" IsVisible="{Binding IsUnread}" />
+                                    <Label Grid.Column="1" Text="{Binding Title}" FontSize="15">
+                                        <Label.Triggers>
+                                            <DataTrigger TargetType="Label" Binding="{Binding IsUnread}" Value="True">
+                                                <Setter Property="FontFamily" Value="OpenSansSemibold" />
+                                            </DataTrigger>
+                                        </Label.Triggers>
+                                    </Label>
+                                    <Label Grid.Column="2" Text="{Binding ReceivedText}" Style="{StaticResource CaptionLabel}" />
+                                    <Label Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="2" Text="{Binding Body}" LineBreakMode="WordWrap" />
+                                    <Label Grid.Row="2" Grid.Column="1" Grid.ColumnSpan="2" Style="{StaticResource CaptionLabel}">
+                                        <Label.FormattedText>
+                                            <FormattedString>
+                                                <Span Text="{Binding SourceText}" />
+                                                <Span Text="{Binding TrackingNumber, StringFormat=' · {0}'}" />
+                                            </FormattedString>
+                                        </Label.FormattedText>
+                                    </Label>
+                                </Grid>
+                            </Border>
+                        </Grid>
+                    </DataTemplate>
+                </CollectionView.ItemTemplate>
+            </CollectionView>
+        </Grid>
+
+        <controls:NotificationBanner AbsoluteLayout.LayoutBounds="0,0,1,AutoSize"
+                                     AbsoluteLayout.LayoutFlags="XProportional,YProportional,WidthProportional" />
+    </AbsoluteLayout>
+</ContentPage>

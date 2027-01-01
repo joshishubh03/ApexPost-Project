@@ -22,7 +22,12 @@
         <!-- Row 0: title, status badge, actions (edit, Week 9: receive at counter, label) -->
         <VerticalStackLayout Grid.Row="0" Spacing="8">
             <Label Text="{Binding TrackingNumber}" Style="{StaticResource PageTitleLabel}" />
-            <controls:StatusBadge Status="{Binding Shipment.Status}" IsVisible="{Binding HasShipment}" />
+            <HorizontalStackLayout Spacing="10">
+                <controls:StatusBadge Status="{Binding Shipment.Status}" IsVisible="{Binding HasShipment}" />
+                <!-- Week 10 (OF3): a change made on this phone that the outbox has not sent yet. -->
+                <Label Text="{Binding Shipment.SyncText}" IsVisible="{Binding Shipment.IsPendingSync}"
+                       TextColor="{StaticResource StatInTransit}" VerticalOptions="Center" />
+            </HorizontalStackLayout>
             <FlexLayout Wrap="Wrap" Direction="Row" JustifyContent="Start">
                 <Button Text="Receive at counter" Command="{Binding ReceiveCommand}" Margin="0,0,8,8" />
                 <Button Text="Label" Command="{Binding ShowLabelCommand}" Style="{StaticResource SecondaryButton}" Margin="0,0,8,8" />
@@ -58,5 +63,7 @@
 
         <!-- Row 2: content host; the code-behind puts the overview or the scan history in it. -->
         <ContentView x:Name="SectionHost" Grid.Row="2" />
+        <!-- Week 10 (PN4): in-app banner over the page. -->
+        <controls:NotificationBanner Grid.RowSpan="3" />
     </Grid>
 </ContentPage>

@@ -47,6 +47,9 @@ public partial class AppShell : Shell
         Register(Routes.CsvImport, () => new CsvImportPage(new CsvImportViewModel(services)));
         Register(Routes.BranchFinder, () => new BranchFinderPage(new BranchFinderViewModel(services)));
         Register(Routes.DayReport, () => new DayReportPage(new DayReportViewModel(services)));
+        // Week 10
+        Register(Routes.Notifications, () => new NotificationsPage(new NotificationsViewModel(services)));
+        Register(Routes.Outbox, () => new OutboxPage(new OutboxViewModel(services)));
     }
 
     private static void Register(string route, Func<Page> create) =>

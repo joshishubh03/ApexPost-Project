@@ -28,7 +28,8 @@
             <ScrollView>
                 <VerticalStackLayout Style="{StaticResource PageContent}" Spacing="16" Margin="0,0,0,90">
                     <Label Text="{Binding Greeting}" Style="{StaticResource PageTitleLabel}" />
-                    <Label Text="{Binding LastUpdated, StringFormat='Updated {0:t}'}" Style="{StaticResource CaptionLabel}" />
+                    <Label Text="{Binding LastUpdated, StringFormat='Updated {0:dd MMM HH:mm}'}" Style="{StaticResource CaptionLabel}" />
+                    <Label Text="{Binding SourceText}" Style="{StaticResource CaptionLabel}" />
 
                     <controls:MessageBanner Message="{Binding ErrorMessage}"
                                             ShowRetry="{Binding CanRetry}"
@@ -73,6 +74,9 @@
                 </VerticalStackLayout>
             </ScrollView>
         </RefreshView>
+
+        <controls:NotificationBanner AbsoluteLayout.LayoutBounds="0,0,1,AutoSize"
+                                     AbsoluteLayout.LayoutFlags="XProportional,YProportional,WidthProportional" />
 
         <controls:BottomBar ActiveRoute="dashboard"
                             AbsoluteLayout.LayoutBounds="0.5,1,AutoSize,AutoSize"
