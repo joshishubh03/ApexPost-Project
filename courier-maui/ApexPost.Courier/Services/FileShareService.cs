@@ -1,7 +1,7 @@
 namespace ApexPost.Courier.Services;
 
 /// <summary>
-/// Legacy: Xamarin.Essentials Share in the Android project. Now the .NET MAUI Share API. The folder the file is written
+/// Legacy: Essentials Share in the Android project. Now the .NET MAUI Share API. The folder the file is written
 /// to is platform specific (partial member in Platforms/).
 /// </summary>
 public sealed partial class FileShareService(IShare share) : IFileShareService

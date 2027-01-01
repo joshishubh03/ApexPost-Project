@@ -4,7 +4,7 @@ using Android.Content.PM;
 namespace ApexPost.Courier;
 
 /// <summary>
-/// Legacy: FormsAppCompatActivity with Xamarin.Essentials.Platform.Init, UserDialogs.Init, Forms.Init and
+/// Legacy: FormsAppCompatActivity with Essentials Platform.Init, UserDialogs.Init, Forms.Init and
 /// LoadApplication(new App()), plus an OnRequestPermissionsResult override for Essentials. .NET MAUI's
 /// MauiAppCompatActivity does all of that; the app itself is built in MauiProgram.
 /// </summary>

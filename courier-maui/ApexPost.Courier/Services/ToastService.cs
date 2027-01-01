@@ -4,7 +4,7 @@ using CommunityToolkit.Maui.Core;
 namespace ApexPost.Courier.Services;
 
 /// <summary>
-/// Legacy: Android.Widget.Toast in the Android project, found through [assembly: Dependency]. Now the
+/// Legacy: Android.Widget.Toast in the Android project, found through an assembly attribute. Now the
 /// CommunityToolkit.Maui toast, which has an Android and a Windows implementation. The platform part
 /// (<see cref="Duration"/>) is a partial member in Platforms/Android and Platforms/Windows.
 /// </summary>

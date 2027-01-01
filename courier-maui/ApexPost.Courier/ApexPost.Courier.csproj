@@ -1,8 +1,8 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
   <!--
-    Week 10 E-4: ApexPost Courier migrated by hand from Xamarin.Forms 5 to a .NET 10 MAUI single project.
-    Replaces the legacy ApexPost.Courier (.NET Standard 2.0) + ApexPost.Courier.Android (Xamarin.Android) pair.
+    Week 10 E-4: ApexPost Courier migrated by hand from XF 5 (Forms) to a .NET 10 MAUI single project.
+    Replaces the legacy ApexPost.Courier (.NET Standard 2.0) + ApexPost.Courier.Android (the old Android project format) pair.
     The Android target is what couriers use; Windows is built as well so the shared code is checked on a second platform.
   -->
   <PropertyGroup>
@@ -50,9 +50,9 @@
 
   <ItemGroup>
     <PackageReference Include="Microsoft.Maui.Controls" Version="$(MauiVersion)" />
-    <!-- Replaces Xamarin.CommunityToolkit (behaviors, converters, toast) and Acr.UserDialogs (toast). -->
+    <!-- Replaces the old community toolkit (behaviors, converters, toast) and Acr.UserDialogs (toast). -->
     <PackageReference Include="CommunityToolkit.Maui" Version="15.0.1" />
-    <!-- Replaces MessagingCenter (WeakReferenceMessenger) and the hand-written INotifyPropertyChanged base class. -->
+    <!-- Replaces the old message centre (WeakReferenceMessenger) and the hand-written INotifyPropertyChanged base class. -->
     <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.2" />
   </ItemGroup>
 

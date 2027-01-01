@@ -10,7 +10,7 @@ using CommunityToolkit.Mvvm.Messaging;
 namespace ApexPost.Courier.ViewModels;
 
 /// <summary>
-/// Today's deliveries. Legacy: DependencyService.Get for the device text, MessagingCenter for "delivery completed",
+/// Today's deliveries. Legacy: a service-locator lookup for the device text, the old message centre for "delivery completed",
 /// Device.StartTimer for the clock and Acr.UserDialogs for the loading dialog. Now everything arrives through the
 /// constructor, the clock is an <see cref="IDispatcherTimer"/>, the message is a <see cref="DeliveryCompletedMessage"/>
 /// and the spinner is the RefreshView bound to <see cref="IsRefreshing"/>.
@@ -37,7 +37,7 @@ public sealed partial class DeliveriesViewModel : ObservableObject, IRecipient<D
 
         DeviceDescription = deviceInfo.GetDeviceDescription();
 
-        // Replaces MessagingCenter.Subscribe; unregistered in Dispose when the page is torn down.
+        // Replaces the old message-centre Subscribe; unregistered in Dispose when the page is torn down.
         messenger.Register(this);
         connectivity.ConnectivityChanged += OnConnectivityChanged;
         UpdateConnectionText();
@@ -107,7 +107,7 @@ public sealed partial class DeliveriesViewModel : ObservableObject, IRecipient<D
         }
     }
 
-    /// <summary>Replaces the MessagingCenter callback: mark the row delivered and update the header.</summary>
+    /// <summary>Replaces the the old message centre callback: mark the row delivered and update the header.</summary>
     public void Receive(DeliveryCompletedMessage message)
     {
         var delivery = Deliveries.FirstOrDefault(d => d.TrackingNumber == message.Value);

@@ -9,8 +9,8 @@ using CommunityToolkit.Mvvm.Messaging;
 namespace ApexPost.Courier.ViewModels;
 
 /// <summary>
-/// One delivery. Legacy: created with <c>new DeliveryDetailsViewModel(delivery)</c> in the page's code-behind, with
-/// DependencyService for the toast and the file share. Now created by DI; the delivery arrives as a Shell navigation
+/// One delivery. Legacy: created by the page's code-behind with the delivery passed in, with
+/// service-locator lookups for the toast and the file share. Now created by DI; the delivery arrives as a Shell navigation
 /// parameter (<see cref="IQueryAttributable"/>).
 /// </summary>
 public sealed partial class DeliveryDetailsViewModel(
@@ -46,7 +46,7 @@ public sealed partial class DeliveryDetailsViewModel(
         OnPropertyChanged(nameof(CanMarkDelivered));
         MarkDeliveredCommand.NotifyCanExecuteChanged();
 
-        // Replaces MessagingCenter.Send: the list updates its header (the row itself observes Status).
+        // Replaces the old message-centre Send: the list updates its header (the row itself observes Status).
         messenger.Send(new DeliveryCompletedMessage(Delivery.TrackingNumber));
         toast.Show($"{Delivery.TrackingNumber} marked as delivered");
 

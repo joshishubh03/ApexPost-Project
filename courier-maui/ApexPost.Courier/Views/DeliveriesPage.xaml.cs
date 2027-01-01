@@ -3,7 +3,7 @@ using ApexPost.Courier.ViewModels;
 namespace ApexPost.Courier.Views;
 
 /// <summary>
-/// Legacy: <c>BindingContext = new DeliveriesViewModel()</c> and a Device.RuntimePlatform check for iOS padding.
+/// Legacy: the code-behind created its own view model and checked the runtime platform for iOS padding.
 /// Now the view model comes from DI and the iOS check is gone (Android and Windows only; Shell handles the status bar).
 /// </summary>
 public partial class DeliveriesPage : ContentPage
