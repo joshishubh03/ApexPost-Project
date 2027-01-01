@@ -79,4 +79,32 @@ public sealed class AppSettings
         get => Store.Get("csv_stop_on_first_error", false);
         set => Store.Set("csv_stop_on_first_error", value);
     }
+
+    /// <summary>Week 10 (PN1): this counter's branch code; the Firebase topic is branch-&lt;code&gt;.</summary>
+    public string BranchCode
+    {
+        get => Store.Get("branch_code", "PNQ-01");
+        set => Store.Set("branch_code", string.IsNullOrWhiteSpace(value) ? "PNQ-01" : value.Trim().ToUpperInvariant());
+    }
+
+    /// <summary>Week 10 (PN2): push alerts turned on in Settings (the permission is asked for at that moment).</summary>
+    public bool AlertsEnabled
+    {
+        get => Store.Get("alerts_enabled", false);
+        set => Store.Set("alerts_enabled", value);
+    }
+
+    /// <summary>Week 10 (PN1): subscribed to the branch topic.</summary>
+    public bool BranchTopicEnabled
+    {
+        get => Store.Get("branch_topic_enabled", true);
+        set => Store.Set("branch_topic_enabled", value);
+    }
+
+    /// <summary>Week 10 (D3): cached shipments not refreshed for this many days are removed at start-up.</summary>
+    public int KeepCacheDays
+    {
+        get => Store.Get("cache_keep_days", 7);
+        set => Store.Set("cache_keep_days", Math.Clamp(value, 1, 30));
+    }
 }

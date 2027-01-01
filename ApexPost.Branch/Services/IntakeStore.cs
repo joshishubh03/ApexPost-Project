@@ -1,48 +1,89 @@
 using ApexPost.Branch.Models;
+using ApexPost.Branch.Offline;
 
 namespace ApexPost.Branch.Services;
 
 /// <summary>
-/// Intake records (UC2) kept on the device in AppDataDirectory/intake-records.json; the photos are files in
-/// AppDataDirectory/intake-photos. The API has no endpoint for them (WEEK9-DESIGN.md, "API gaps").
+/// Intake records (UC2). Week 10 (OF3): each record is saved in the Couchbase intakes collection first and an outbox
+/// entry sends it to POST api/intakes (tracking number, condition, notes, location, captured time). The photo stays
+/// on the device in AppDataDirectory/intake-photos. Records saved by the Week 9 version (intake-records.json) are moved
+/// into Couchbase once, without sending them.
 /// </summary>
-public sealed class IntakeStore
+public sealed class IntakeStore(IIntakeRepository repository, OutboxService outbox)
 {
-    private readonly JsonFileStore<IntakeRecord> store = new("intake-records.json");
+    private const string OldFileName = "intake-records.json";
 
-    public async Task<IntakeRecord?> GetLatestForAsync(string trackingNumber) =>
-        (await store.GetAllAsync())
-            .Where(record => string.Equals(record.TrackingNumber, trackingNumber, StringComparison.OrdinalIgnoreCase))
+    public Task<IntakeRecord?> GetLatestForAsync(string trackingNumber) =>
+        Task.FromResult(repository.GetFor(trackingNumber.ToUpperInvariant())
             .OrderByDescending(record => record.ReceivedAtLocal)
-            .FirstOrDefault();
+            .FirstOrDefault());
 
-    public async Task<IReadOnlyList<IntakeRecord>> GetForDateAsync(DateTime date) =>
-        (await store.GetAllAsync())
+    public Task<IReadOnlyList<IntakeRecord>> GetForDateAsync(DateTime date) =>
+        Task.FromResult<IReadOnlyList<IntakeRecord>>(repository.GetAll()
             .Where(record => record.ReceivedAtLocal.Date == date.Date)
             .OrderBy(record => record.ReceivedAtLocal)
-            .ToList();
+            .ToList());
 
-    public Task AddAsync(IntakeRecord record) => store.UpdateAsync(list => list.Add(record));
+    /// <summary>Saves locally, then queues the API call (the same GUID is the record id and, later, the outbox key).</summary>
+    public Task AddAsync(IntakeRecord record)
+    {
+        record.TrackingNumber = record.TrackingNumber.ToUpperInvariant();
+        repository.Save(record);
+        outbox.Enqueue(OutboxOperation.CreateIntake, record.TrackingNumber, new
+        {
+            trackingNumber = record.TrackingNumber,
+            condition = record.Condition.ToString(),
+            notes = record.Notes,
+            latitude = record.Latitude,
+            longitude = record.Longitude,
+            accuracy = record.AccuracyMetres,
+            capturedAt = new DateTimeOffset(record.ReceivedAtLocal)
+        }, $"Counter intake ({record.Condition})", id: record.Id.ToString());
+        return Task.CompletedTask;
+    }
 
-    /// <summary>D2: deletes photo files older than the kept period; the records stay, without a photo.</summary>
-    public async Task DeleteOldPhotosAsync(int keepDays)
+    /// <summary>Moves Week 9 records from intake-records.json into Couchbase once, then renames the old file.</summary>
+    public async Task ImportWeek9RecordsAsync()
+    {
+        try
+        {
+            var path = Path.Combine(FileSystem.AppDataDirectory, OldFileName);
+            if (!File.Exists(path))
+            {
+                return;
+            }
+
+            foreach (var record in await new JsonFileStore<IntakeRecord>(OldFileName).GetAllAsync())
+            {
+                repository.Save(record);
+            }
+
+            File.Move(path, path + ".imported", overwrite: true);
+        }
+        catch (Exception)
+        {
+            // The old file stays; the import is tried again at the next start.
+        }
+    }
+
+    /// <summary>D2 (Week 9): deletes photo files older than the kept period; the records stay, without a photo.</summary>
+    public Task DeleteOldPhotosAsync(int keepDays)
     {
         try
         {
             var cutoff = DateTime.Now.AddDays(-keepDays);
-            await store.UpdateAsync(list =>
+            var all = repository.GetAll();
+            foreach (var record in all.Where(record => record.ReceivedAtLocal < cutoff && record.PhotoPath is not null))
             {
-                foreach (var record in list.Where(record => record.ReceivedAtLocal < cutoff && record.PhotoPath is not null))
-                {
-                    PhotoService.Delete(record.PhotoPath);
-                    record.PhotoPath = null;
-                }
-            });
+                PhotoService.Delete(record.PhotoPath);
+                record.PhotoPath = null;
+                repository.Save(record);
+            }
 
             // Photos that were taken but never saved with a record.
             if (Directory.Exists(PhotoService.PhotoFolder))
             {
-                var kept = (await store.GetAllAsync()).Select(record => record.PhotoPath).OfType<string>().ToHashSet(StringComparer.OrdinalIgnoreCase);
+                var kept = all.Select(record => record.PhotoPath).OfType<string>().ToHashSet(StringComparer.OrdinalIgnoreCase);
                 foreach (var file in Directory.EnumerateFiles(PhotoService.PhotoFolder))
                 {
                     if (!kept.Contains(file) && File.GetLastWriteTime(file) < DateTime.Now.AddDays(-1))
@@ -56,5 +97,7 @@ public sealed class IntakeStore
         {
             // Clean-up must never stop the app from starting.
         }
+
+        return Task.CompletedTask;
     }
 }
