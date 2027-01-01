@@ -71,6 +71,7 @@ public sealed class ShipmentsController(CourierShipmentService shipments) : Cont
     /// <summary>Replaces the editable details (weight and recipient).</summary>
     /// <param name="trackingNumber">APX-######## tracking number.</param>
     /// <param name="request">The new details.</param>
+    /// <param name="ifMatch">Optional version from a previous response; a different current version gives 409.</param>
     /// <param name="cancellationToken">Request abort token.</param>
     /// <response code="401">Missing, invalid or expired token.</response>
     /// <response code="403">Admin role required.</response>
@@ -89,12 +90,24 @@ public sealed class ShipmentsController(CourierShipmentService shipments) : Cont
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound, "application/problem+json")]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status409Conflict, "application/problem+json")]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status415UnsupportedMediaType, "application/problem+json")]
-    public async Task<ActionResult<ShipmentResponseV2>> Replace(string trackingNumber, UpdateShipmentRequest request, CancellationToken cancellationToken) =>
-        Ok((await shipments.ReplaceAsync(trackingNumber, request.ToCommand(), cancellationToken)).ToResponseV2());
+    public async Task<ActionResult<ShipmentResponseV2>> Replace(
+        string trackingNumber,
+        UpdateShipmentRequest request,
+        [FromHeader(Name = "If-Match")] string? ifMatch,
+        CancellationToken cancellationToken)
+    {
+        if (await VersionConflictAsync(trackingNumber, ifMatch, cancellationToken) is { } conflict)
+        {
+            return conflict;
+        }
+
+        return Ok((await shipments.ReplaceAsync(trackingNumber, request.ToCommand(), cancellationToken)).ToResponseV2());
+    }
 
     /// <summary>Changes the status only; must follow Created → PickedUp → InTransit → OutForDelivery → Delivered/Failed.</summary>
     /// <param name="trackingNumber">APX-######## tracking number.</param>
     /// <param name="request">The new status.</param>
+    /// <param name="ifMatch">Optional version from a previous response; a different current version gives 409.</param>
     /// <param name="cancellationToken">Request abort token.</param>
     /// <response code="401">Missing, invalid or expired token.</response>
     /// <response code="403">Courier role required.</response>
@@ -113,8 +126,48 @@ public sealed class ShipmentsController(CourierShipmentService shipments) : Cont
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound, "application/problem+json")]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status409Conflict, "application/problem+json")]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status415UnsupportedMediaType, "application/problem+json")]
-    public async Task<ActionResult<ShipmentResponseV2>> UpdateStatus(string trackingNumber, UpdateStatusRequest request, CancellationToken cancellationToken) =>
-        Ok((await shipments.ChangeStatusAsync(trackingNumber, request.Status!.Value, cancellationToken)).ToResponseV2());
+    public async Task<ActionResult<ShipmentResponseV2>> UpdateStatus(
+        string trackingNumber,
+        UpdateStatusRequest request,
+        [FromHeader(Name = "If-Match")] string? ifMatch,
+        CancellationToken cancellationToken)
+    {
+        // Week 10 (OF6): a change made offline carries the version the device last saw. If the server row changed
+        // since then, answer 409 with the current shipment so the app can show both versions.
+        if (await VersionConflictAsync(trackingNumber, ifMatch, cancellationToken) is { } conflict)
+        {
+            return conflict;
+        }
+
+        return Ok((await shipments.ChangeStatusAsync(trackingNumber, request.Status!.Value, cancellationToken)).ToResponseV2());
+    }
+
+    /// <summary>Null when If-Match is absent or matches; otherwise a 409 Problem Details with the current shipment.</summary>
+    private async Task<ObjectResult?> VersionConflictAsync(string trackingNumber, string? ifMatch, CancellationToken cancellationToken)
+    {
+        var expected = ifMatch?.Trim().Trim('"');
+        if (string.IsNullOrEmpty(expected) || expected == "*")
+        {
+            return null;
+        }
+
+        var current = await shipments.GetAsync(trackingNumber, cancellationToken);
+        if (string.Equals(current.Version, expected, StringComparison.Ordinal))
+        {
+            return null;
+        }
+
+        var problem = new ProblemDetails
+        {
+            Status = StatusCodes.Status409Conflict,
+            Title = "The shipment was changed by someone else.",
+            Detail = $"Shipment {current.TrackingNumber} is now {current.Status}. Keep the server's version or send your change again.",
+            Type = "https://tools.ietf.org/html/rfc9110#section-15.5.10",
+            Instance = HttpContext.Request.Path
+        };
+        problem.Extensions["current"] = current.ToResponseV2();
+        return new ObjectResult(problem) { StatusCode = StatusCodes.Status409Conflict, ContentTypes = { "application/problem+json" } };
+    }
 
     /// <summary>Deletes a shipment; only allowed while its status is Created.</summary>
     /// <param name="trackingNumber">APX-######## tracking number.</param>

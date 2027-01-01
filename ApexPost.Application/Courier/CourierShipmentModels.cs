@@ -10,7 +10,14 @@ public sealed record CourierShipmentDetails(
     Recipient Recipient,
     DateTimeOffset CreatedAtUtc,
     DateTimeOffset UpdatedAtUtc,
-    LatestScanSummary? LatestScan);
+    LatestScanSummary? LatestScan)
+{
+    /// <summary>
+    /// Week 10: the row version (SQL Server rowversion, base64). Clients send it back in If-Match on a status change;
+    /// a different value means someone else changed the shipment first (409 with the current version).
+    /// </summary>
+    public string? Version { get; init; }
+}
 
 public sealed record LatestScanSummary(CourierScanType ScanType, string Location, DateTimeOffset ScannedAtUtc);
 
