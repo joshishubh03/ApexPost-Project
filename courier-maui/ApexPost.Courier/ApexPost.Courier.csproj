@@ -1,0 +1,59 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    Week 10 E-4: ApexPost Courier migrated by hand from Xamarin.Forms 5 to a .NET 10 MAUI single project.
+    Replaces the legacy ApexPost.Courier (.NET Standard 2.0) + ApexPost.Courier.Android (Xamarin.Android) pair.
+    The Android target is what couriers use; Windows is built as well so the shared code is checked on a second platform.
+  -->
+  <PropertyGroup>
+    <!-- The repository's Directory.Build.props sets one TargetFramework for the API projects; clear it here. -->
+    <TargetFramework></TargetFramework>
+    <TargetFrameworks>net10.0-android</TargetFrameworks>
+    <TargetFrameworks Condition="$([MSBuild]::IsOSPlatform('windows'))">$(TargetFrameworks);net10.0-windows10.0.19041.0</TargetFrameworks>
+    <OutputType>Exe</OutputType>
+    <RootNamespace>ApexPost.Courier</RootNamespace>
+    <UseMaui>true</UseMaui>
+    <SingleProject>true</SingleProject>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <!-- Compiled bindings for x:Bind-style {Binding} with x:DataType, as in the Branch app. -->
+    <MauiEnableXamlCBindingWithSourceCompilation>true</MauiEnableXamlCBindingWithSourceCompilation>
+    <LangVersion>preview</LangVersion>
+    <!-- MAUI's Android build prints tooling warnings we can't fix; a binding without x:DataType still fails the build. -->
+    <TreatWarningsAsErrors>false</TreatWarningsAsErrors>
+    <WarningsAsErrors>$(WarningsAsErrors);XC0022;XC0025</WarningsAsErrors>
+
+    <!-- Same app identity as the legacy app (package="com.apexpost.courier"), so it updates the installed app. -->
+    <ApplicationTitle>ApexPost Courier</ApplicationTitle>
+    <ApplicationId>com.apexpost.courier</ApplicationId>
+    <!-- Legacy: versionName 1.4.2, versionCode 12. The MAUI release is 2.0.0, build 13. -->
+    <ApplicationDisplayVersion>2.0.0</ApplicationDisplayVersion>
+    <ApplicationVersion>13</ApplicationVersion>
+
+    <SupportedOSPlatformVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'android'">24.0</SupportedOSPlatformVersion>
+    <SupportedOSPlatformVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'windows'">10.0.17763.0</SupportedOSPlatformVersion>
+    <TargetPlatformMinVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'windows'">10.0.17763.0</TargetPlatformMinVersion>
+    <!-- Unpackaged Windows app (dotnet run / -t:Run), like the Branch app. -->
+    <WindowsPackageType>None</WindowsPackageType>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- App icon and splash screen (replace the legacy mipmap-*/icon.png and the MainTheme splash). -->
+    <MauiIcon Include="Resources\AppIcon\appicon.svg" ForegroundFile="Resources\AppIcon\appiconfg.svg" Color="#1F3A5F" />
+    <MauiSplashScreen Include="Resources\Splash\splash.svg" Color="#1F3A5F" BaseSize="128,128" />
+    <MauiImage Include="Resources\Images\*" />
+    <MauiFont Include="Resources\Fonts\*" />
+
+    <!-- The 6 deliveries, embedded as in the legacy app (same resource name). -->
+    <EmbeddedResource Include="Data\deliveries.json" LogicalName="ApexPost.Courier.Data.deliveries.json" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Maui.Controls" Version="$(MauiVersion)" />
+    <!-- Replaces Xamarin.CommunityToolkit (behaviors, converters, toast) and Acr.UserDialogs (toast). -->
+    <PackageReference Include="CommunityToolkit.Maui" Version="15.0.1" />
+    <!-- Replaces MessagingCenter (WeakReferenceMessenger) and the hand-written INotifyPropertyChanged base class. -->
+    <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.2" />
+  </ItemGroup>
+
+</Project>
