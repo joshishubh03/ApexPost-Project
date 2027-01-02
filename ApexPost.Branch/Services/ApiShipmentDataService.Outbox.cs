@@ -76,7 +76,7 @@ public sealed partial class ApiShipmentDataService
                 case HttpStatusCode.Conflict:
                     var current = ReadCurrentShipment(body);
                     // A 409 without the server's shipment and with Retry-After means "this key is still being processed".
-                    if (current is null && response.Headers.RetryAfter?.Delta is { } wait && entry.Operation != OutboxOperation.CreateShipment)
+                    if (current is null && response.Headers.RetryAfter?.Delta is { } wait)
                     {
                         return new SendResult(SendOutcome.RetryLater, "Still being processed", null, status, wait);
                     }

@@ -35,7 +35,7 @@ public sealed class AppServices : IDisposable
         var transport = api as IOutboxTransport
                         ?? throw new InvalidOperationException("The data service must be able to send outbox entries.");
         Sender = new OutboxSender(Outbox, shipmentCache, transport, DeviceId, Notifications, () => Network.IsOnline);
-        Network.CameOnline += (_, _) => Sender.Trigger("after reconnecting");
+        Network.CameOnline += (_, _) => Sender.Trigger("after reconnecting", ignoreWait: true);
         Push = new PushService(Notifications, Settings);
 
         Location = new LocationService(Settings, Measurements);

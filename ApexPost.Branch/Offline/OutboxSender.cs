@@ -22,6 +22,7 @@ public sealed class OutboxSender
     private readonly NotificationCenter notifications;
     private readonly Func<bool> isOnline;
     private CancellationTokenSource? retryTimer;
+    private int triggeredWhileSending;
 
     public OutboxSender(OutboxService outbox, IShipmentCacheRepository cache, IOutboxTransport transport,
         DeviceIdentity device, NotificationCenter notifications, Func<bool> isOnline)
@@ -46,14 +47,17 @@ public sealed class OutboxSender
     /// <summary>Raised when a 401 paused sending: App ends the session so the user signs in again.</summary>
     public event EventHandler? SessionExpired;
 
-    /// <summary>Starts a send in the background (never throws).</summary>
-    public void Trigger(string reason) => _ = SendPendingAsync(reason);
+    /// <summary>
+    /// Starts a send in the background (never throws). <paramref name="ignoreWait"/> is for events that make an old
+    /// wait pointless (connection back, app resumed, signed in): the next try happens now, not up to 5 minutes later.
+    /// </summary>
+    public void Trigger(string reason, bool ignoreWait = false) => _ = SendPendingAsync(reason, ignoreWait);
 
     public void Resume()
     {
         IsPaused = false;
         RaiseStateChanged();
-        Trigger("signed in");
+        Trigger("signed in", ignoreWait: true);
     }
 
     /// <summary>Sends every waiting entry whose next-try time has come. Returns how many were sent.</summary>
@@ -64,9 +68,11 @@ public sealed class OutboxSender
             return 0;
         }
 
-        // Never two sends at once: a second trigger while one runs simply returns.
+        // Never two sends at once: a trigger that arrives while one runs is remembered, so an entry added just as the
+        // running send finishes is not left behind.
         if (!await gate.WaitAsync(0))
         {
+            Interlocked.Exchange(ref triggeredWhileSending, 1);
             return 0;
         }
 
@@ -79,12 +85,10 @@ public sealed class OutboxSender
 
             while (!IsPaused && isOnline())
             {
-                var next = outbox.GetAll()
-                    .Where(entry => entry.State == OutboxState.Waiting)
-                    .Where(entry => ignoreWait || entry.NextAttemptAt is null || entry.NextAttemptAt <= DateTimeOffset.Now)
-                    .OrderBy(entry => entry.CreatedAt)
-                    .FirstOrDefault();
-                if (next is null)
+                // The oldest entry decides: if it is still waiting for its next try, newer ones wait behind it.
+                // Otherwise a status change could reach the API before the shipment it belongs to.
+                var next = OldestWaiting();
+                if (next is null || (!ignoreWait && next.NextAttemptAt > DateTimeOffset.Now))
                 {
                     break;
                 }
@@ -111,6 +115,10 @@ public sealed class OutboxSender
             gate.Release();
             RaiseStateChanged();
             ScheduleNextRetry();
+            if (Interlocked.Exchange(ref triggeredWhileSending, 0) == 1)
+            {
+                Trigger(reason);
+            }
         }
 
         if (sent > 0)
@@ -205,21 +213,19 @@ public sealed class OutboxSender
         outbox.GetAll().Where(entry => entry.Id != sent.Id && entry.TrackingNumber == sent.TrackingNumber &&
                                        entry.Operation != OutboxOperation.CreateIntake).ToList();
 
-    /// <summary>One timer for the earliest waiting entry, so a retry happens without polling the outbox.</summary>
+    private OutboxEntry? OldestWaiting() =>
+        outbox.GetAll().Where(entry => entry.State == OutboxState.Waiting).OrderBy(entry => entry.CreatedAt).FirstOrDefault();
+
+    /// <summary>One timer for the oldest waiting entry, so a retry happens without polling the outbox.</summary>
     private void ScheduleNextRetry()
     {
         retryTimer?.Cancel();
-        var earliest = outbox.GetAll()
-            .Where(entry => entry.State == OutboxState.Waiting && entry.NextAttemptAt is not null)
-            .Select(entry => entry.NextAttemptAt!.Value)
-            .DefaultIfEmpty(DateTimeOffset.MaxValue)
-            .Min();
-        if (earliest == DateTimeOffset.MaxValue || IsPaused)
+        if (IsPaused || OldestWaiting()?.NextAttemptAt is not { } nextAttempt)
         {
             return;
         }
 
-        var delay = earliest - DateTimeOffset.Now;
+        var delay = nextAttempt - DateTimeOffset.Now;
         if (delay < TimeSpan.Zero)
         {
             delay = TimeSpan.Zero;

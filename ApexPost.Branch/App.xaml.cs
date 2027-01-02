@@ -88,13 +88,13 @@ public partial class App : Application
         // Firebase is initialised in the Android OnCreate lifecycle hook, which runs after the window is created:
         // posting to the main thread runs this after that hook.
         MainThread.BeginInvokeOnMainThread(async () => await services.Push.InitializeAsync());
-        services.Sender.Trigger("app started");
+        services.Sender.Trigger("app started", ignoreWait: true);
     }
 
     protected override void OnResume()
     {
         services.Notifications.IsForeground = true;
-        services.Sender.Trigger("app resumed");
+        services.Sender.Trigger("app resumed", ignoreWait: true);
     }
 
     protected override void OnSleep() => services.Notifications.IsForeground = false;
