@@ -44,7 +44,12 @@ What the sender does with each answer:
 | 401 | sending pauses (`IsPaused`), the session ends, the user signs in again, sending resumes | sign-in page "Session expired" |
 
 **One sender at a time.** `OutboxSender` holds a `SemaphoreSlim(1,1)` and uses `WaitAsync(0)`. A trigger that
-arrives while a send is running simply returns, so two sends never overlap.
+arrives while a send is running returns at once and is remembered, so the sender looks again when it finishes. Two
+sends never overlap, and no entry is left behind.
+
+**Order.** The oldest waiting entry decides. While it waits for its next try, newer entries wait behind it, so a status
+change can't reach the API before the shipment it belongs to. When the connection returns, the app starts or resumes,
+or the user signs in, that wait is skipped.
 
 **Exactly once.** Every request carries `Idempotency-Key` = the outbox entry's GUID (for an intake it is also the
 intake record's id). `IdempotencyMiddleware` inserts the key into `IdempotencyKeys` before the controller runs:
@@ -58,6 +63,9 @@ version the phone last saw and sent as `If-Match`. If someone changed the shipme
 answers `409` with the server's shipment in the ProblemDetails `current` extension. The Sync page offers:
 - **Keep server's version:** drop my change and cache the server copy;
 - **Send mine again:** back to Waiting with `If-Match` = the server's version.
+
+"Send mine again" and "Try again" (Failed) replace the entry with a new one that has a new id. The API stored its first
+answer for the old key and would replay that `409` or `4xx` for ever. Automatic retries keep the old key.
 
 ### Couchbase Lite data layer (OF1, OF7)
 
@@ -87,7 +95,7 @@ flowchart TD
     FCM --> Q{"App state on the phone"}
     Q -- "closed or in the background" --> SH["Android shows it in the notification shade<br/>(channel shipment_updates / branch_announcements)"]
     SH -- "tap" --> MA["MainActivity (SingleTop)<br/>OnCreate / OnNewIntent → FirebaseCloudMessagingImplementation.OnNewIntent"]
-    MA --> NT["NotificationTapped → PushService.OnNotificationTapped<br/>saved (read) in Couchbase notifications"]
+    MA --> NT["NotificationTapped → PushService.OnNotificationTapped<br/>saved (read) in Couchbase notifications;<br/>title and text only if sent as custom data"]
     NT --> R{"trackingNumber?"}
     R -- "yes" --> D["Shell: //shipments/shipment-details?trackingNumber=…<br/>(after the saved session resumes)"]
     R -- "no" --> NP["Notifications page"]
@@ -119,7 +127,7 @@ flowchart TD
 | SC1 token storage | `Security/TokenStorageService.cs`: the only class that stores tokens, in `SecureStorage` under one key (access token, refresh-token slot, expiry, user). `AuthTokenHandler` (a `DelegatingHandler` on the app's one `HttpClient`) adds `Authorization: Bearer` from it. `MigrateFromPreferencesAsync` runs once at start-up: any token found in Preferences (Weeks 7–9 kept it in memory only, so normally none) is moved, then the Preferences keys are deleted |
 | SC2 failure handling | `LoadAsync`: if `SecureStorage` throws or returns unreadable data, the stored values are removed and the sign-in page shows "Your saved sign-in could not be read…"; nothing crashes |
 | SC3 device id | `Security/DeviceIdentity.cs`: a GUID created on first launch, kept in SecureStorage, sent as `X-Device-Id` with every outbox request and stored in `dbo.Intakes.DeviceId`; Settings shows `…` + the last 6 characters |
-| SC4 Android backup | `android:allowBackup="false"` (kept from Week 8) |
+| SC4 Android backup | `android:allowBackup="false"` (kept from Week 8), and `Resources/xml/data_extraction_rules.xml`, which also excludes everything from a phone-to-phone transfer on Android 12 and later |
 
 **SC4 choice.** I kept `android:allowBackup="false"` rather than writing backup rules that exclude single files.
 
@@ -132,7 +140,7 @@ flowchart TD
 | OWASP risk | What it means here | Where the code deals with it |
 |---|---|---|
 | **M1 Improper Credential Usage** | Tokens, passwords and keys must not be hard-coded, logged or stored in plain files | `TokenStorageService` (SecureStorage only), `AuthTokenHandler` (token never in a message or log), `SignInViewModel` clears the password after sign-in; the integration test `Source_code_contains_no_hardcoded_credentials` (the sample-mode password is now built from the user name); `google-services.json` git-ignored, only `google-services.sample.json` committed; the FCM token is kept in memory and shown as its last 6 characters |
-| **M9 Insecure Data Storage** | Data at rest on the device | Couchbase Lite Community Edition is not encrypted, so it holds no secret: `CouchbaseShipmentCacheRepository.MaskPhone` stores the recipient phone masked, old cache is pruned after `KeepCacheDays` (D3), notifications are capped at 50, intake photos are deleted after the kept period (Week 9 D2); `allowBackup="false"` |
+| **M9 Insecure Data Storage** | Data at rest on the device | Couchbase Lite Community Edition is not encrypted, so it holds no secret: `PhoneMask` stores the recipient phone masked in the shipments cache (a waiting new shipment keeps the full number in the outbox until it is sent), old cache is pruned after `KeepCacheDays` (D3), notifications are capped at 50, intake photos are deleted after the kept period (Week 9 D2); `allowBackup="false"` |
 | **M10 Insufficient Cryptography** | Home-made or weak crypto, keys kept next to the data | No custom crypto: SecureStorage uses the Android Keystore (AES-GCM through EncryptedSharedPreferences) and DPAPI on Windows; the API uses HTTPS and signed JWTs; the row version and idempotency keys are identifiers, not secrets |
 
 Nothing in logs or messages: the outbox shows the API's reason text only, never headers; `SendResult` carries no
