@@ -30,6 +30,9 @@ public sealed class Shipment
     /// <summary>Week 10: created or changed on this device and not yet confirmed by the API (outbox entry waiting).</summary>
     public bool IsPendingSync { get; init; }
 
+    /// <summary>Week 10 (OF2): when this phone last got the shipment from the API ("Last updated").</summary>
+    public DateTimeOffset? RefreshedAt { get; init; }
+
     public string SyncText => IsPendingSync ? "Waiting to send" : string.Empty;
 
     public DateTime CreatedLocal => CreatedAtUtc.LocalDateTime;
@@ -40,7 +43,7 @@ public sealed class Shipment
 
     /// <summary>A copy with some values changed (the model is immutable).</summary>
     public static Shipment CopyOf(Shipment source, bool? pending = null, ShipmentStatus? status = null, string? phone = null,
-        DateTimeOffset? updatedAtUtc = null) => new()
+        DateTimeOffset? updatedAtUtc = null, DateTimeOffset? refreshedAt = null) => new()
     {
         TrackingNumber = source.TrackingNumber,
         Status = status ?? source.Status,
@@ -53,6 +56,7 @@ public sealed class Shipment
         CreatedAtUtc = source.CreatedAtUtc,
         UpdatedAtUtc = updatedAtUtc ?? source.UpdatedAtUtc,
         Version = source.Version,
-        IsPendingSync = pending ?? source.IsPendingSync
+        IsPendingSync = pending ?? source.IsPendingSync,
+        RefreshedAt = refreshedAt ?? source.RefreshedAt
     };
 }

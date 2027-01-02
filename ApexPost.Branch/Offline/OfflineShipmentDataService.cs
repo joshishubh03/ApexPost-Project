@@ -146,7 +146,7 @@ public sealed class OfflineShipmentDataService : IShipmentDataService
             {
                 var shipment = await inner.GetShipmentAsync(trackingNumber, cancellationToken);
                 SaveToCache([shipment]);
-                return shipment;
+                return Shipment.CopyOf(shipment, refreshedAt: DateTimeOffset.Now);
             }
             catch (DataServiceException exception) when (exception.Kind == DataErrorKind.Network && cached is not null)
             {
@@ -372,7 +372,7 @@ public sealed class OfflineShipmentDataService : IShipmentDataService
             {
                 if (cache.Get(shipment.TrackingNumber) is not { IsPendingSync: true })
                 {
-                    cache.Save(shipment);
+                    cache.Save(Shipment.CopyOf(shipment, refreshedAt: DateTimeOffset.Now));
                 }
             }
         }

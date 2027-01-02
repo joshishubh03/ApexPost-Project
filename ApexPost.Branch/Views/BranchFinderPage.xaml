@@ -26,6 +26,7 @@
                 <Label Text="{Binding OriginText}" VerticalOptions="Center" LineBreakMode="WordWrap" />
                 <Button Grid.Column="1" Text="Use my location" Command="{Binding FindNearestCommand}" />
             </Grid>
+            <Label Text="{Binding LastUpdatedText}" Style="{StaticResource CaptionLabel}" />
             <ActivityIndicator IsRunning="{Binding IsLocating}" IsVisible="{Binding IsLocating}" HorizontalOptions="Start" />
             <Label Text="{Binding Origin, Converter={StaticResource CoordinatesToTextConverter}}" Style="{StaticResource CaptionLabel}"
                    IsVisible="{Binding Origin, Converter={StaticResource IsNotNullConverter}}" />

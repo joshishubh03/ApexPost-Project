@@ -22,6 +22,7 @@
         <!-- Row 0: title, status badge, actions (edit, Week 9: receive at counter, label) -->
         <VerticalStackLayout Grid.Row="0" Spacing="8">
             <Label Text="{Binding TrackingNumber}" Style="{StaticResource PageTitleLabel}" />
+            <Label Text="{Binding LastUpdatedText}" Style="{StaticResource CaptionLabel}" />
             <HorizontalStackLayout Spacing="10">
                 <controls:StatusBadge Status="{Binding Shipment.Status}" IsVisible="{Binding HasShipment}" />
                 <!-- Week 10 (OF3): a change made on this phone that the outbox has not sent yet. -->

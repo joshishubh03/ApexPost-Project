@@ -149,8 +149,9 @@ public sealed class OutboxSender
             case SendOutcome.Sent:
                 outbox.Remove(entry.Id);
                 var others = OtherEntriesFor(entry);
-                if (result.Shipment is { } server)
+                if (result.Shipment is { } answered)
                 {
+                    var server = Shipment.CopyOf(answered, refreshedAt: DateTimeOffset.Now);
                     // Later changes of the same shipment were made on top of this one: they now expect the new version.
                     foreach (var later in others.Where(other => other.Operation == OutboxOperation.ChangeStatus))
                     {
