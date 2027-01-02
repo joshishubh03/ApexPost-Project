@@ -20,6 +20,24 @@ public abstract partial class ViewModelBase : ObservableObject
 
     protected IShipmentDataService Data => Services.Data;
 
+    /// <summary>
+    /// Runs <paramref name="changed"/> after shipment changes until the session ends. The data service lives as long as
+    /// the app, so without the removal every sign-in would leave the previous pages loading in the background.
+    /// </summary>
+    protected void ListenForShipmentChanges(Action changed)
+    {
+        void OnChanged(object? sender, EventArgs e) => changed();
+
+        void OnEnded(object? sender, string? message)
+        {
+            Data.ShipmentsChanged -= OnChanged;
+            Services.Session.Ended -= OnEnded;
+        }
+
+        Data.ShipmentsChanged += OnChanged;
+        Services.Session.Ended += OnEnded;
+    }
+
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(IsNotBusy))]
     public partial bool IsBusy { get; protected set; }

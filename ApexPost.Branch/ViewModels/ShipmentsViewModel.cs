@@ -35,7 +35,7 @@ public sealed partial class ShipmentsViewModel : ViewModelBase
         selectedChip = StatusChips[0];
         selectedChip.IsSelected = true;
 
-        Data.ShipmentsChanged += (_, _) => LoadCommand.Execute(null);
+        ListenForShipmentChanges(() => LoadCommand.Execute(null));
         LoadCommand.Execute(null);
     }
 

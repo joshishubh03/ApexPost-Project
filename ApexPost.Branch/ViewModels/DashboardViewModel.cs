@@ -13,7 +13,7 @@ public sealed partial class DashboardViewModel : ViewModelBase
     public DashboardViewModel(AppServices services)
         : base(services)
     {
-        Data.ShipmentsChanged += (_, _) => LoadCommand.Execute(null);
+        ListenForShipmentChanges(() => LoadCommand.Execute(null));
     }
 
     public string Greeting => $"Hello, {Services.Session.User?.UserName ?? "colleague"}";
