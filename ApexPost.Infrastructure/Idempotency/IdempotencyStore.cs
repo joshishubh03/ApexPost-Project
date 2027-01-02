@@ -84,15 +84,14 @@ public sealed class SqlIdempotencyStore(DbContextOptions<ApexPostDbContext> opti
         {
             if (row.CreatedAtUtc < now - StaleAfter)
             {
-                row.CreatedAtUtc = now;
-                try
+                // Only one caller can change the row it saw; for the others the created time no longer matches.
+                var startedAt = row.CreatedAtUtc;
+                var taken = await read.IdempotencyKeys
+                    .Where(x => x.Key == request.Key && x.StatusCode == 0 && x.CreatedAtUtc == startedAt)
+                    .ExecuteUpdateAsync(set => set.SetProperty(x => x.CreatedAtUtc, now), cancellationToken);
+                if (taken == 1)
                 {
-                    await read.SaveChangesAsync(cancellationToken);
                     return new IdempotencyBegin(IdempotencyOutcome.Started);
-                }
-                catch (DbUpdateException)
-                {
-                    // Someone else took it over first.
                 }
             }
 
