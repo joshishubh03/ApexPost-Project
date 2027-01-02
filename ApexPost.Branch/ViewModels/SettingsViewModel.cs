@@ -120,6 +120,7 @@ public sealed partial class SettingsViewModel : ViewModelBase
         Services.Push.StateChanged -= OnPushChanged;
         outboxListener?.Dispose();
         outboxListener = null;
+        _ = Services.Push.ApplyBranchCodeAsync();
     }
 
     [RelayCommand]

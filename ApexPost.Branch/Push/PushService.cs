@@ -15,13 +15,21 @@ namespace ApexPost.Branch.Push;
 public sealed partial class PushService
 {
     public const string TrackingNumberKey = "trackingNumber";
+    private const string MessageIdKey = "google.message_id";
     public const string ShipmentChannelId = "shipment_updates";
     public const string AnnouncementChannelId = "branch_announcements";
 
     private readonly NotificationCenter notifications;
     private readonly AppSettings settings;
     private string? token;
-    private string? subscribedTopic;
+    private readonly SemaphoreSlim topicGate = new(1, 1);
+
+    /// <summary>Saved, not only in memory: Firebase keeps the subscription when the app restarts.</summary>
+    private string? SubscribedTopic
+    {
+        get => settings.SubscribedTopic;
+        set => settings.SubscribedTopic = value;
+    }
 
     public PushService(NotificationCenter notifications, AppSettings settings)
     {
@@ -48,7 +56,7 @@ public sealed partial class PushService
 
     public string Topic => "branch-" + settings.BranchCode;
 
-    public string TopicText => subscribedTopic is null ? "Not subscribed" : $"Subscribed to {subscribedTopic}";
+    public string TopicText => SubscribedTopic is { } topic ? $"Subscribed to {topic}" : "Not subscribed";
 
     /// <summary>Called once at start-up: channels, events, and (if alerts were turned on before) the token.</summary>
     public async Task InitializeAsync()
@@ -65,6 +73,10 @@ public sealed partial class PushService
             if (settings.AlertsEnabled)
             {
                 await RefreshTokenAsync();
+            }
+            else
+            {
+                await ApplyTopicAsync(); // alerts were turned off while offline: finish the unsubscribe now
             }
         }
         catch (Exception exception)
@@ -90,11 +102,7 @@ public sealed partial class PushService
     public async Task DisableAlertsAsync()
     {
         settings.AlertsEnabled = false;
-        if (IsSupported && subscribedTopic is not null)
-        {
-            await UnsubscribeAsync();
-        }
-
+        await ApplyTopicAsync();
         RaiseStateChanged();
     }
 
@@ -129,6 +137,16 @@ public sealed partial class PushService
         RaiseStateChanged();
     }
 
+    /// <summary>Settings closed: if the branch code was changed there, move the subscription to the new topic.</summary>
+    public async Task ApplyBranchCodeAsync()
+    {
+        if (SubscribedTopic is { } topic && topic != Topic)
+        {
+            await ApplyTopicAsync();
+            RaiseStateChanged();
+        }
+    }
+
     public async Task<bool> CopyTokenAsync()
     {
         if (token is null)
@@ -142,40 +160,43 @@ public sealed partial class PushService
 
     private async Task ApplyTopicAsync()
     {
-        if (!IsSupported || token is null)
+        if (!IsSupported)
         {
             return;
         }
 
+        await topicGate.WaitAsync();
         try
         {
-            if (settings.BranchTopicEnabled && settings.AlertsEnabled)
-            {
-                if (subscribedTopic is not null && subscribedTopic != Topic)
-                {
-                    await UnsubscribeAsync();
-                }
-
-                await PlatformSubscribeAsync(Topic);
-                subscribedTopic = Topic;
-            }
-            else if (subscribedTopic is not null)
+            var wanted = settings.BranchTopicEnabled && settings.AlertsEnabled ? Topic : null;
+            if (SubscribedTopic is not null && SubscribedTopic != wanted)
             {
                 await UnsubscribeAsync();
+            }
+
+            // Repeated even when already subscribed: a new token (reinstall, rotation) starts without topics.
+            if (wanted is not null && token is not null)
+            {
+                await PlatformSubscribeAsync(wanted);
+                SubscribedTopic = wanted;
             }
         }
         catch (Exception exception)
         {
             SetError("Topic change failed: " + exception.GetType().Name);
         }
+        finally
+        {
+            topicGate.Release();
+        }
     }
 
     private async Task UnsubscribeAsync()
     {
-        if (subscribedTopic is { } topic)
+        if (SubscribedTopic is { } topic)
         {
             await PlatformUnsubscribeAsync(topic);
-            subscribedTopic = null;
+            SubscribedTopic = null;
         }
     }
 
@@ -207,13 +228,16 @@ public sealed partial class PushService
             ? value.Trim().ToUpperInvariant()
             : null;
 
-        // A notification message tapped in the shade never went through OnMessageReceived, so save it now; a data
-        // message shown by the app was saved when it arrived. Either way it is read, since it was opened.
-        var shownTitle = string.IsNullOrWhiteSpace(title) ? "ApexPost message" : title;
-        var existing = notifications.GetAll().FirstOrDefault(item => item.Source == NotificationSource.Firebase &&
-            item.Title == shownTitle && item.Body == (body ?? string.Empty) && item.ReceivedAt > DateTimeOffset.Now.AddHours(-12));
-        var saved = existing ?? notifications.Add(shownTitle, body ?? string.Empty, NotificationSource.Firebase, trackingNumber, showBanner: false);
-        notifications.MarkRead(saved.Id);
+        var messageId = data is not null && data.TryGetValue(MessageIdKey, out var id) ? id : null;
+        try
+        {
+            notifications.AddOpened(title, body, trackingNumber, messageId);
+        }
+        catch (Exception)
+        {
+            // The shipment still opens even if the list could not be saved.
+        }
+
         MainThread.BeginInvokeOnMainThread(() => OpenRequested?.Invoke(this, trackingNumber));
     }
 

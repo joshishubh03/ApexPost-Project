@@ -42,13 +42,15 @@ public sealed class NotificationCenter
     /// <summary>True while the app is in front (set by App on resume/stop); a banner only makes sense then.</summary>
     public bool IsForeground { get; set; } = true;
 
-    public AppNotification Add(string title, string body, NotificationSource source, string? trackingNumber = null, bool showBanner = true)
+    public AppNotification Add(string title, string body, NotificationSource source, string? trackingNumber = null, bool showBanner = true,
+        string? messageId = null)
     {
         var notification = new AppNotification
         {
             Title = title,
             Body = body,
             Source = source,
+            MessageId = messageId,
             TrackingNumber = string.IsNullOrWhiteSpace(trackingNumber) ? null : trackingNumber.Trim().ToUpperInvariant(),
             ReceivedAt = DateTimeOffset.Now
         };
@@ -68,6 +70,28 @@ public sealed class NotificationCenter
         }
 
         return notification;
+    }
+
+    /// <summary>
+    /// PN3: saves a message that was opened from the notification shade, as read. For a message Android displayed itself
+    /// the title and text are not passed to the app (only its custom data), so a plain title is used then. A message the
+    /// app already listed when it arrived is found again instead of being added twice.
+    /// </summary>
+    public AppNotification AddOpened(string? title, string? body, string? trackingNumber, string? messageId)
+    {
+        var number = string.IsNullOrWhiteSpace(trackingNumber) ? null : trackingNumber.Trim().ToUpperInvariant();
+        var hasTitle = !string.IsNullOrWhiteSpace(title);
+        var shownTitle = hasTitle ? title! : number is null ? "Message opened" : $"Update for {number}";
+        var shownBody = string.IsNullOrWhiteSpace(body) ? "Opened from the notification shade." : body;
+        var oldest = DateTimeOffset.Now.AddHours(-12);
+
+        var existing = repository.GetAll().FirstOrDefault(item => item.Source == NotificationSource.Firebase &&
+            (messageId is not null && item.MessageId is not null
+                ? item.MessageId == messageId
+                : hasTitle && item.Title == title && item.Body == (body ?? string.Empty) && item.TrackingNumber == number && item.ReceivedAt > oldest));
+        var saved = existing ?? Add(shownTitle, shownBody, NotificationSource.Firebase, number, showBanner: false, messageId);
+        MarkRead(saved.Id);
+        return saved;
     }
 
     public IReadOnlyList<AppNotification> GetAll() => repository.GetAll();

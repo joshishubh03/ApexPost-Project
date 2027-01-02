@@ -101,6 +101,13 @@ public sealed class AppSettings
         set => Store.Set("branch_topic_enabled", value);
     }
 
+    /// <summary>Week 10 (PN1): the topic Firebase has this phone subscribed to, or null.</summary>
+    public string? SubscribedTopic
+    {
+        get => Store.Get("subscribed_topic", string.Empty) is { Length: > 0 } topic ? topic : null;
+        set => Store.Set("subscribed_topic", value ?? string.Empty);
+    }
+
     /// <summary>Week 10 (D3): cached shipments not refreshed for this many days are removed at start-up.</summary>
     public int KeepCacheDays
     {

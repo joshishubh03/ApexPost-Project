@@ -24,6 +24,9 @@ public sealed class AppNotification
     /// <summary>The message's trackingNumber data key, when it has one: tapping opens that shipment.</summary>
     public string? TrackingNumber { get; set; }
 
+    /// <summary>Firebase's own id, when Android passed it with a tapped message: tapping it again adds no second entry.</summary>
+    public string? MessageId { get; set; }
+
     public NotificationSource Source { get; set; }
 
     public DateTimeOffset ReceivedAt { get; set; }
