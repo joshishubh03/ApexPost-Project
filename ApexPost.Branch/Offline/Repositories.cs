@@ -6,15 +6,8 @@ namespace ApexPost.Branch.Offline;
 
 public sealed class CouchbaseShipmentCacheRepository(CouchbaseDatabase db) : IShipmentCacheRepository
 {
-    /// <summary>
-    /// D3: the database file is not encrypted (Community Edition), so the recipient's phone number is kept masked
-    /// ("•••••••4567"); the full number is only shown when the shipment is loaded from the API.
-    /// </summary>
-    public static string MaskPhone(string phone) =>
-        phone.Length <= 4 || phone.StartsWith('•') ? phone : new string('•', phone.Length - 4) + phone[^4..];
-
     public void Save(Shipment shipment) =>
-        db.Save(db.Shipments, shipment.TrackingNumber, Shipment.CopyOf(shipment, phone: MaskPhone(shipment.RecipientPhone)), new Dictionary<string, object?>
+        db.Save(db.Shipments, shipment.TrackingNumber, Shipment.CopyOf(shipment, phone: PhoneMask.Mask(shipment.RecipientPhone)), new Dictionary<string, object?>
         {
             ["trackingNumber"] = shipment.TrackingNumber,
             ["status"] = shipment.Status.ToString(),

@@ -213,7 +213,7 @@ public sealed partial class ShipmentEditViewModel : ViewModelBase, IQueryAttribu
             // goes through the outbox, so it also works offline (OF3).
             var detailsChanged = draft.WeightKg != original.WeightKg ||
                                  draft.RecipientName != original.RecipientName ||
-                                 (draft.RecipientPhone != original.RecipientPhone && !original.RecipientPhone.StartsWith('•')) ||
+                                 draft.RecipientPhone != original.RecipientPhone ||
                                  draft.RecipientAddress != original.RecipientAddress ||
                                  draft.City != original.City;
             if (detailsChanged)

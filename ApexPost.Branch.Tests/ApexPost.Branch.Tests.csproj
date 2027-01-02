@@ -39,6 +39,7 @@
     <Compile Include="..\ApexPost.Branch\Offline\OutboxSender.cs" Link="App\OutboxSender.cs" />
     <Compile Include="..\ApexPost.Branch\Offline\OutboxService.cs" Link="App\OutboxService.cs" />
     <Compile Include="..\ApexPost.Branch\Offline\OutboxTransport.cs" Link="App\OutboxTransport.cs" />
+    <Compile Include="..\ApexPost.Branch\Offline\PhoneMask.cs" Link="App\PhoneMask.cs" />
     <Compile Include="..\ApexPost.Branch\Offline\RepositoryInterfaces.cs" Link="App\RepositoryInterfaces.cs" />
     <Compile Include="..\ApexPost.Branch\Security\DeviceIdentity.cs" Link="App\DeviceIdentity.cs" />
     <Compile Include="..\ApexPost.Branch\Services\DataServiceException.cs" Link="App\DataServiceException.cs" />

@@ -30,6 +30,7 @@ public sealed partial class CsvRowItem : ObservableObject
         CsvRowState.Ready => "Ready",
         CsvRowState.Importing => "Sending…",
         CsvRowState.Created => "Created",
+        CsvRowState.Queued => "Waiting to send",
         CsvRowState.Rejected => "400 Rejected",
         CsvRowState.Conflict => "409 Exists",
         CsvRowState.Failed => "Failed",

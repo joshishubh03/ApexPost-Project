@@ -211,10 +211,31 @@ public sealed class OfflineShipmentDataService : IShipmentDataService
         return Task.FromResult(shipment);
     }
 
+    /// <summary>
+    /// UC5 CSV import: online the row goes straight to the API, so its 400 or 409 can be shown against the row. Offline
+    /// it is queued like any other new shipment (the result then has IsPendingSync).
+    /// </summary>
+    public async Task<Shipment> ImportShipmentAsync(ShipmentDraft draft, CancellationToken cancellationToken = default)
+    {
+        if (!isOnline() || cache.Get(draft.TrackingNumber) is { IsPendingSync: true })
+        {
+            return await CreateShipmentAsync(draft, cancellationToken);
+        }
+
+        var created = await inner.CreateShipmentAsync(draft, cancellationToken);
+        SaveToCache([created]);
+        return created;
+    }
+
     /// <summary>Editing details needs the server (validation and the Created-only rule): online only.</summary>
     public async Task<Shipment> UpdateShipmentAsync(string trackingNumber, ShipmentDraft draft, CancellationToken cancellationToken = default)
     {
         RequireOnline("Editing shipment details needs a connection. Status changes and counter intakes work offline.");
+        if (PhoneMask.IsMasked(draft.RecipientPhone))
+        {
+            draft = await WithRealPhoneAsync(trackingNumber, draft, cancellationToken);
+        }
+
         var updated = await inner.UpdateShipmentAsync(trackingNumber, draft, cancellationToken);
         SaveToCache([updated]);
         return updated;
@@ -307,6 +328,31 @@ public sealed class OfflineShipmentDataService : IShipmentDataService
     {
         var server = entry.ServerShipmentJson is null ? null : System.Text.Json.JsonSerializer.Deserialize<Shipment>(entry.ServerShipmentJson);
         outbox.Retry(entry, server?.Version);
+    }
+
+    /// <summary>
+    /// The edit form was filled from the cache, where the phone is masked. An untouched mask means "phone not changed",
+    /// so the server's number is sent; the mask itself must never reach the server.
+    /// </summary>
+    private async Task<ShipmentDraft> WithRealPhoneAsync(string trackingNumber, ShipmentDraft draft, CancellationToken cancellationToken)
+    {
+        var server = await inner.GetShipmentAsync(trackingNumber, cancellationToken);
+        if (draft.RecipientPhone != PhoneMask.Mask(server.RecipientPhone))
+        {
+            const string message = "Enter the full phone number.";
+            throw new DataServiceException(DataErrorKind.Validation, DataServiceException.Messages.Validation,
+                new Dictionary<string, string[]> { ["recipientphone"] = [message] });
+        }
+
+        return new ShipmentDraft
+        {
+            TrackingNumber = draft.TrackingNumber,
+            WeightKg = draft.WeightKg,
+            RecipientName = draft.RecipientName,
+            RecipientPhone = server.RecipientPhone,
+            RecipientAddress = draft.RecipientAddress,
+            City = draft.City
+        };
     }
 
     private void RequireOnline(string message)
