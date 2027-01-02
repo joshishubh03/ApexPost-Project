@@ -30,6 +30,54 @@
                     </VerticalStackLayout>
                 </Border>
 
+                <!-- Week 10 (PN1/PN2): Firebase push alerts. On Windows only the note is shown. -->
+                <Border Style="{StaticResource CardBorder}">
+                    <VerticalStackLayout Spacing="{StaticResource SpaceS}">
+                        <Label Text="Alerts (Firebase messages)" Style="{StaticResource SectionLabel}" />
+                        <Label Text="{Binding FirebaseNote}" IsVisible="{Binding PushNotSupported}" Style="{StaticResource CaptionLabel}" />
+                        <VerticalStackLayout Spacing="{StaticResource SpaceS}" IsVisible="{Binding PushSupported}">
+                            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{StaticResource SpaceM}">
+                                <Label Text="Show alerts for shipment updates and branch announcements" VerticalOptions="Center" LineBreakMode="WordWrap" />
+                                <Switch Grid.Column="1" IsToggled="{Binding AlertsEnabled, Mode=TwoWay}" />
+                            </Grid>
+                            <controls:MessageBanner Message="{Binding PermissionMessage}"
+                                                    ShowRetry="{Binding CanOpenSettings}"
+                                                    ActionText="Open settings"
+                                                    RetryCommand="{Binding OpenSettingsCommand}" />
+                            <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="{StaticResource SpaceS}">
+                                <Label Text="{Binding TokenText}" VerticalOptions="Center" />
+                                <Button Grid.Column="1" Text="Copy token" Style="{StaticResource SecondaryButton}" Command="{Binding CopyTokenCommand}" />
+                                <Button Grid.Column="2" Text="Refresh" Style="{StaticResource SecondaryButton}" Command="{Binding RefreshTokenCommand}" />
+                            </Grid>
+                            <Label Text="Branch code" Style="{StaticResource FieldLabel}" />
+                            <Border Style="{StaticResource FieldBorder}">
+                                <Entry Text="{Binding BranchCode, Mode=TwoWay}" Placeholder="PNQ-01" />
+                            </Border>
+                            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{StaticResource SpaceM}">
+                                <Label Text="{Binding TopicText}" VerticalOptions="Center" LineBreakMode="WordWrap" />
+                                <Switch Grid.Column="1" IsToggled="{Binding TopicEnabled, Mode=TwoWay}" />
+                            </Grid>
+                        </VerticalStackLayout>
+                        <Button Text="Open notifications" Style="{StaticResource SecondaryButton}" Command="{Binding OpenNotificationsCommand}" HorizontalOptions="Start" />
+                    </VerticalStackLayout>
+                </Border>
+
+                <!-- Week 10 (OF3/OF4, SC3): offline data, outbox and this device's id. -->
+                <Border Style="{StaticResource CardBorder}">
+                    <VerticalStackLayout Spacing="{StaticResource SpaceS}">
+                        <Label Text="Offline and sync" Style="{StaticResource SectionLabel}" />
+                        <Label Text="{Binding WaitingText}" />
+                        <Label Text="{Binding CacheText}" Style="{StaticResource CaptionLabel}" />
+                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{StaticResource SpaceM}">
+                            <Label Text="{Binding KeepCacheDays, StringFormat='Keep cached shipments for {0} days'}" VerticalOptions="Center" />
+                            <Stepper Grid.Column="1" Minimum="1" Maximum="30" Increment="1" Value="{Binding KeepCacheDays, Mode=TwoWay}" />
+                        </Grid>
+                        <Label Text="{Binding DeviceIdText}" />
+                        <Label Text="{Binding SecureStorageText}" Style="{StaticResource CaptionLabel}" />
+                        <Button Text="Open sync (outbox)" Style="{StaticResource SecondaryButton}" Command="{Binding OpenOutboxCommand}" HorizontalOptions="Start" />
+                    </VerticalStackLayout>
+                </Border>
+
                 <!-- Dispatch bag (D7) -->
                 <Border Style="{StaticResource CardBorder}">
                     <VerticalStackLayout Spacing="{StaticResource SpaceS}">
@@ -164,6 +212,9 @@
                 </Border>
             </VerticalStackLayout>
         </ScrollView>
+
+        <controls:NotificationBanner AbsoluteLayout.LayoutBounds="0,0,1,AutoSize"
+                                     AbsoluteLayout.LayoutFlags="XProportional,YProportional,WidthProportional" />
 
         <controls:BottomBar ActiveRoute="settings"
                             AbsoluteLayout.LayoutBounds="0.5,1,AutoSize,AutoSize"

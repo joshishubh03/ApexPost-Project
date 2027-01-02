@@ -159,7 +159,10 @@
         <Setter Property="BackgroundColor" Value="Transparent" />
         <Setter Property="TextColor" Value="{DynamicResource TextSecondary}" />
         <Setter Property="CornerRadius" Value="20" />
-        <Setter Property="FontSize" Value="13" />
+        <!-- Week 10: five buttons (Alerts added) must fit a phone's width. -->
+        <Setter Property="FontSize" Value="12" />
+        <Setter Property="Padding" Value="9,6" />
+        <Setter Property="MinimumWidthRequest" Value="0" />
     </Style>
 
     <Style x:Key="BottomBarActiveButton" TargetType="Button" BasedOn="{StaticResource BottomBarButton}">

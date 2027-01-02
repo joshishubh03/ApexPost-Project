@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<svg width="456" height="456" viewBox="0 0 456 456" version="1.1" xmlns="http://www.w3.org/2000/svg">
+    <!-- A parcel (box) with an amber band: the courier app's icon. -->
+    <path d="M228 120 L330 170 L330 290 L228 340 L126 290 L126 170 Z" fill="#FFFFFF" />
+    <path d="M126 170 L228 220 L330 170" fill="none" stroke="#1F3A5F" stroke-width="10" />
+    <path d="M228 220 L228 340" fill="none" stroke="#1F3A5F" stroke-width="10" />
+    <path d="M177 145 L279 195 L279 240 L262 232 L262 203 L160 153 Z" fill="#F2A900" />
+</svg>

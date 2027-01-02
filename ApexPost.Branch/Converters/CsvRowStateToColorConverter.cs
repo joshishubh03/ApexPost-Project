@@ -12,6 +12,7 @@ public sealed class CsvRowStateToColorConverter : IValueConverter
         CsvRowState.Ready => Color.FromArgb("#5F6B7A"),
         CsvRowState.Importing => Color.FromArgb("#1F6FB2"),
         CsvRowState.Created => Color.FromArgb("#2E7D32"),
+        CsvRowState.Queued => Color.FromArgb("#1F6FB2"),
         CsvRowState.Rejected => Color.FromArgb("#B26A00"),
         CsvRowState.Conflict => Color.FromArgb("#6A4FB3"),
         CsvRowState.Failed => Color.FromArgb("#8C1D18"),

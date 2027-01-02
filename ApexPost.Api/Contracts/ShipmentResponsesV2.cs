@@ -29,6 +29,12 @@ public sealed class ShipmentResponseV2
 
     /// <summary>When the shipment last changed (UTC).</summary>
     public required DateTimeOffset UpdatedAtUtc { get; init; }
+
+    /// <summary>
+    /// Week 10: the row version. Send it back in the If-Match header when changing the status or details; if the
+    /// shipment changed in the meantime the API answers 409 with the current shipment.
+    /// </summary>
+    public string? Version { get; init; }
 }
 
 /// <summary>Recipient details (v2).</summary>
@@ -98,7 +104,8 @@ public static class ContractMappingsV2
             ? new LatestScanResponse { ScanType = latest.ScanType, Location = latest.Location, ScannedAtUtc = latest.ScannedAtUtc }
             : null,
         CreatedAtUtc = shipment.CreatedAtUtc,
-        UpdatedAtUtc = shipment.UpdatedAtUtc
+        UpdatedAtUtc = shipment.UpdatedAtUtc,
+        Version = shipment.Version
     };
 
     public static ShipmentPageResponseV2 ToResponseV2(this PagedResult<CourierShipmentDetails> page) => new()

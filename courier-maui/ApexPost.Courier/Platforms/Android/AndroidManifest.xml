@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Legacy: Properties/AndroidManifest.xml with package, versionCode/versionName and uses-sdk. In a MAUI project the
+     package name and version come from ApplicationId / ApplicationVersion / ApplicationDisplayVersion in the csproj,
+     and the SDK levels from the target framework (API 36) and SupportedOSPlatformVersion (24). -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+  <application android:allowBackup="true"
+               android:icon="@mipmap/appicon"
+               android:roundIcon="@mipmap/appicon_round"
+               android:supportsRtl="true"></application>
+  <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+  <uses-permission android:name="android.permission.INTERNET" />
+</manifest>

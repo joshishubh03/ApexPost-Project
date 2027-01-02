@@ -24,9 +24,39 @@ public sealed class Shipment
 
     public DateTimeOffset UpdatedAtUtc { get; init; }
 
+    /// <summary>Week 10: the API's row version, sent back as If-Match with an offline status change.</summary>
+    public string? Version { get; init; }
+
+    /// <summary>Week 10: created or changed on this device and not yet confirmed by the API (outbox entry waiting).</summary>
+    public bool IsPendingSync { get; init; }
+
+    /// <summary>Week 10 (OF2): when this phone last got the shipment from the API ("Last updated").</summary>
+    public DateTimeOffset? RefreshedAt { get; init; }
+
+    public string SyncText => IsPendingSync ? "Waiting to send" : string.Empty;
+
     public DateTime CreatedLocal => CreatedAtUtc.LocalDateTime;
 
     public DateTime UpdatedLocal => UpdatedAtUtc.LocalDateTime;
 
     public string StatusText => ShipmentStatusInfo.ToDisplayText(Status);
+
+    /// <summary>A copy with some values changed (the model is immutable).</summary>
+    public static Shipment CopyOf(Shipment source, bool? pending = null, ShipmentStatus? status = null, string? phone = null,
+        DateTimeOffset? updatedAtUtc = null, DateTimeOffset? refreshedAt = null) => new()
+    {
+        TrackingNumber = source.TrackingNumber,
+        Status = status ?? source.Status,
+        WeightKg = source.WeightKg,
+        RecipientName = source.RecipientName,
+        RecipientPhone = phone ?? source.RecipientPhone,
+        RecipientAddress = source.RecipientAddress,
+        City = source.City,
+        LatestScan = source.LatestScan,
+        CreatedAtUtc = source.CreatedAtUtc,
+        UpdatedAtUtc = updatedAtUtc ?? source.UpdatedAtUtc,
+        Version = source.Version,
+        IsPendingSync = pending ?? source.IsPendingSync,
+        RefreshedAt = refreshedAt ?? source.RefreshedAt
+    };
 }

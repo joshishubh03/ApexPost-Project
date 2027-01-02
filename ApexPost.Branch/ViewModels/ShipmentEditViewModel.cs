@@ -209,7 +209,18 @@ public sealed partial class ShipmentEditViewModel : ViewModelBase, IQueryAttribu
 
         var saved = await RunAsync(async () =>
         {
-            await Data.UpdateShipmentAsync(original.TrackingNumber, draft);
+            // Week 10: details are saved only when they changed (that needs the server); a status change alone
+            // goes through the outbox, so it also works offline (OF3).
+            var detailsChanged = draft.WeightKg != original.WeightKg ||
+                                 draft.RecipientName != original.RecipientName ||
+                                 draft.RecipientPhone != original.RecipientPhone ||
+                                 draft.RecipientAddress != original.RecipientAddress ||
+                                 draft.City != original.City;
+            if (detailsChanged)
+            {
+                await Data.UpdateShipmentAsync(original.TrackingNumber, draft);
+            }
+
             if (SelectedStatus != original.Status)
             {
                 await Data.ChangeStatusAsync(original.TrackingNumber, SelectedStatus);

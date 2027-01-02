@@ -1,18 +1,20 @@
 using System.Net;
-using System.Net.Http.Headers;
 using System.Net.Http.Json;
 using System.Text.Json;
 using ApexPost.Branch.Models;
+using ApexPost.Branch.Offline;
+using ApexPost.Branch.Security;
 using ApexPost.Client;
 
 namespace ApexPost.Branch.Services;
 
 /// <summary>
 /// Week 8: the live ApexPost API through the Week 4 typed client (<see cref="ApexPostApiClient"/>). One HttpClient
-/// for the whole app; after sign-in the JWT is put on it, so every typed-client call carries "Authorization: Bearer".
-/// The token lives only in this object's memory. Every API error becomes a <see cref="DataServiceException"/>.
+/// for the whole app. Week 10 (SC1): the token is kept by <see cref="TokenStorageService"/> (SecureStorage) and added
+/// to every request by <see cref="AuthTokenHandler"/>. This class also sends outbox entries (partial file
+/// ApiShipmentDataService.Outbox.cs). Every API error becomes a <see cref="DataServiceException"/>.
 /// </summary>
-public sealed class ApiShipmentDataService : IShipmentDataService, IDisposable
+public sealed partial class ApiShipmentDataService : IShipmentDataService, IOutboxTransport, IDisposable
 {
     // POST /api/auth/token is not in the OpenAPI contract the typed client was generated from (it was kept out of
     // the partner contract in Week 6), so sign-in is the one call made with the HttpClient directly. MAUI-DESIGN.md.
@@ -21,10 +23,12 @@ public sealed class ApiShipmentDataService : IShipmentDataService, IDisposable
 
     private readonly HttpClient http;
     private readonly ApexPostApiClient client;
+    private readonly TokenStorageService tokens;
 
-    public ApiShipmentDataService(Uri baseAddress, TimeSpan timeout)
+    public ApiShipmentDataService(Uri baseAddress, TimeSpan timeout, TokenStorageService tokens)
     {
-        http = new HttpClient { BaseAddress = baseAddress, Timeout = timeout };
+        this.tokens = tokens;
+        http = new HttpClient(new AuthTokenHandler(tokens)) { BaseAddress = baseAddress, Timeout = timeout };
         // ReadResponseAsString keeps the error body (ProblemDetails) on ApexPostApiException.Response; without it the
         // typed client streams the body and the field errors (400) and conflict messages (409) are lost.
         client = new ApexPostApiClient(http) { ReadResponseAsString = true };
@@ -65,15 +69,21 @@ public sealed class ApiShipmentDataService : IShipmentDataService, IDisposable
                 throw new DataServiceException(DataErrorKind.Server, "The server sent an empty sign-in answer.");
             }
 
-            http.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", token.AccessToken);
+            // SC1: kept through TokenStorageService only (SecureStorage), so the session can resume offline.
+            await tokens.SaveAsync(new StoredSession
+            {
+                AccessToken = token.AccessToken,
+                ExpiresAtUtc = token.ExpiresAtUtc,
+                UserName = token.UserName,
+                Roles = token.Roles ?? []
+            });
             return new SignedInUser { UserName = token.UserName, Roles = token.Roles ?? [], ExpiresAtUtc = token.ExpiresAtUtc };
         }
     }
 
-    public void SignOut() => http.DefaultRequestHeaders.Authorization = null;
+    public void SignOut() => _ = tokens.ClearAsync();
 
-    public void InvalidateSessionForTesting() =>
-        http.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", "not.a.valid-token");
+    public void InvalidateSessionForTesting() => tokens.BreakTokenForTesting();
 
     public Task<DashboardStats> GetDashboardStatsAsync(CancellationToken cancellationToken = default) =>
         CallAsync(async token =>
@@ -144,7 +154,7 @@ public sealed class ApiShipmentDataService : IShipmentDataService, IDisposable
             RecipientPhone = draft.RecipientPhone,
             RecipientAddress = draft.RecipientAddress,
             City = draft.City
-        }, token)), cancellationToken);
+        }, cancellationToken: token)), cancellationToken);
         RaiseShipmentsChanged();
         return updated;
     }
@@ -152,7 +162,7 @@ public sealed class ApiShipmentDataService : IShipmentDataService, IDisposable
     public async Task<Shipment> ChangeStatusAsync(string trackingNumber, ShipmentStatus status, CancellationToken cancellationToken = default)
     {
         var updated = await CallAsync(async token => ToModel(await client.UpdateShipmentStatusAsync(
-            trackingNumber, new UpdateStatusRequest { Status = ToApi(status) }, token)), cancellationToken);
+            trackingNumber, new UpdateStatusRequest { Status = ToApi(status) }, cancellationToken: token)), cancellationToken);
         RaiseShipmentsChanged();
         return updated;
     }
@@ -251,7 +261,8 @@ public sealed class ApiShipmentDataService : IShipmentDataService, IDisposable
         City = shipment.Recipient?.City ?? string.Empty,
         LatestScan = shipment.LatestScan is { } scan ? $"{scan.ScanType} at {scan.Location}" : null,
         CreatedAtUtc = shipment.CreatedAtUtc,
-        UpdatedAtUtc = shipment.UpdatedAtUtc
+        UpdatedAtUtc = shipment.UpdatedAtUtc,
+        Version = shipment.Version
     };
 
     private static ScanEntry ToModel(ScanResponse scan) => new()

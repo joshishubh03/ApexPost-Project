@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:converters="clr-namespace:ApexPost.Courier.Converters"
+             xmlns:vm="clr-namespace:ApexPost.Courier.ViewModels"
+             x:Class="ApexPost.Courier.Views.DeliveryDetailsPage"
+             x:DataType="vm:DeliveryDetailsViewModel"
+             Title="{Binding Delivery.TrackingNumber}"
+             BackgroundColor="{StaticResource PageBackground}">
+
+    <ContentPage.Resources>
+        <converters:StatusToColorConverter x:Key="StatusToColor" />
+    </ContentPage.Resources>
+
+    <ScrollView>
+        <VerticalStackLayout Padding="16" Spacing="12">
+
+            <!-- Legacy: Frame (obsolete) with the CardFrame style; now Border with the Card style. -->
+            <Border Style="{StaticResource Card}">
+                <VerticalStackLayout Spacing="6">
+                    <Image Source="parcel.png" HeightRequest="48" WidthRequest="48" HorizontalOptions="Start" />
+                    <Label Text="{Binding Delivery.RecipientName}" FontSize="20" FontAttributes="Bold" />
+                    <Label Text="{Binding Delivery.Address}" />
+                    <Label Text="{Binding Delivery.City}" />
+                    <Label Text="{Binding Delivery.WeightKg, StringFormat='{0:0.0} kg'}" TextColor="Gray" />
+                    <Label Text="{Binding Delivery.DueBy, StringFormat='Due by {0:HH:mm}'}" TextColor="Gray" />
+                </VerticalStackLayout>
+            </Border>
+
+            <Border Style="{StaticResource Card}"
+                    BackgroundColor="{Binding Delivery.Status, Converter={StaticResource StatusToColor}}">
+                <Label Text="{Binding Delivery.Status, StringFormat='Status: {0}'}"
+                       TextColor="White"
+                       FontAttributes="Bold"
+                       HorizontalOptions="Center" />
+            </Border>
+
+            <!-- IsEnabled follows the command's CanExecute (CanMarkDelivered). -->
+            <Button Text="Mark as delivered"
+                    Command="{Binding MarkDeliveredCommand}"
+                    BackgroundColor="{StaticResource ApexNavy}"
+                    TextColor="White" />
+
+            <Button Text="Share summary"
+                    Command="{Binding ShareCommand}"
+                    BackgroundColor="{StaticResource ApexAmber}"
+                    TextColor="{StaticResource ApexNavy}" />
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

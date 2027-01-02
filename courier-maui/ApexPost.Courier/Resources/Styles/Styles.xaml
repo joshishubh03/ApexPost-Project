@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<ResourceDictionary xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml">
+
+    <!-- Colours from the legacy App.xaml and Android colors.xml. -->
+    <Color x:Key="ApexNavy">#1F3A5F</Color>
+    <Color x:Key="ApexAmber">#F2A900</Color>
+    <Color x:Key="PageBackground">#F4F6F9</Color>
+
+    <!-- Legacy "CardFrame" (Frame, CornerRadius 10, HasShadow, Padding 14, white). -->
+    <Style x:Key="Card" TargetType="Border">
+        <Setter Property="StrokeShape" Value="RoundRectangle 10" />
+        <Setter Property="StrokeThickness" Value="0" />
+        <Setter Property="Padding" Value="14" />
+        <Setter Property="BackgroundColor" Value="White" />
+        <Setter Property="Shadow">
+            <Shadow Brush="Black" Offset="0,2" Radius="6" Opacity="0.15" />
+        </Setter>
+    </Style>
+
+    <!-- Legacy status badge (Frame, CornerRadius 12, Padding 10,4, no shadow). -->
+    <Style x:Key="Badge" TargetType="Border">
+        <Setter Property="StrokeShape" Value="RoundRectangle 12" />
+        <Setter Property="StrokeThickness" Value="0" />
+        <Setter Property="Padding" Value="10,4" />
+    </Style>
+
+    <Style TargetType="Label">
+        <Setter Property="FontFamily" Value="OpenSansRegular" />
+        <Setter Property="TextColor" Value="#1B1B1F" />
+    </Style>
+
+    <Style TargetType="Button">
+        <Setter Property="FontFamily" Value="OpenSansSemibold" />
+        <Setter Property="CornerRadius" Value="8" />
+        <Setter Property="Padding" Value="14,10" />
+    </Style>
+
+    <Style TargetType="Page" ApplyToDerivedTypes="True">
+        <Setter Property="BackgroundColor" Value="{StaticResource PageBackground}" />
+    </Style>
+</ResourceDictionary>

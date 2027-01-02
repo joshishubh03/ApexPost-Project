@@ -10,4 +10,7 @@ public sealed class DashboardStats
     public int Delivered { get; init; }
 
     public int Failed { get; init; }
+
+    /// <summary>Week 10: counted from the Couchbase cache because the API could not be reached.</summary>
+    public bool FromCache { get; init; }
 }

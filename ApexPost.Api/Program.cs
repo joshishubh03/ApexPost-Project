@@ -3,6 +3,7 @@ using System.Text.Json.Serialization;
 using System.Threading.RateLimiting;
 using Microsoft.AspNetCore.RateLimiting;
 using ApexPost.Api.ErrorHandling;
+using ApexPost.Api.Idempotency;
 using ApexPost.Api.OpenApi;
 using ApexPost.Api.Routing;
 using ApexPost.Api.Security;
@@ -204,6 +205,9 @@ app.UseRateLimiter();
 app.UseAuthentication();
 app.UseMiddleware<UserLogContextMiddleware>();
 app.UseAuthorization();
+// Week 10 (OF5): repeated POST/PUT/PATCH with the same Idempotency-Key get the first response back instead of
+// running again. After authorization, so only authorised requests are remembered.
+app.UseMiddleware<IdempotencyMiddleware>();
 
 if (app.Environment.IsDevelopment())
 {

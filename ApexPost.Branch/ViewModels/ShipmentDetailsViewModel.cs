@@ -28,6 +28,10 @@ public sealed partial class ShipmentDetailsViewModel(AppServices services) : Vie
     [NotifyCanExecuteChangedFor(nameof(EditCommand), nameof(ReceiveCommand), nameof(ShowLabelCommand))]
     public partial Shipment? Shipment { get; private set; }
 
+    /// <summary>OF2: how old the shown data is, also when it came from the cache.</summary>
+    [ObservableProperty]
+    public partial string LastUpdatedText { get; private set; } = string.Empty;
+
     public bool HasShipment => Shipment is not null;
 
     public string Title => string.IsNullOrEmpty(TrackingNumber) ? "Shipment" : TrackingNumber;
@@ -80,6 +84,9 @@ public sealed partial class ShipmentDetailsViewModel(AppServices services) : Vie
             await Task.WhenAll(current, history);
 
             Shipment = await current;
+            LastUpdatedText = Shipment.RefreshedAt is { } refreshed
+                ? $"{(Services.Network.IsOnline ? string.Empty : "Offline · saved on this phone · ")}Last updated {refreshed.LocalDateTime:dd MMM HH:mm}"
+                : string.Empty;
             Scans.Clear();
             foreach (var scan in await history)
             {

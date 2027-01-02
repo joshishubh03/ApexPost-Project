@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<Shell xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+       xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+       xmlns:views="clr-namespace:ApexPost.Courier.Views"
+       x:Class="ApexPost.Courier.AppShell"
+       FlyoutBehavior="Disabled"
+       Shell.BackgroundColor="#1F3A5F"
+       Shell.ForegroundColor="White"
+       Shell.TitleColor="White">
+
+    <!-- Legacy: a NavigationPage around DeliveriesPage. Shell creates the page through DI (F-3).
+         Colours are literal here: AppShell is created by DI before App has loaded its resources. -->
+    <ShellContent Title="Today's deliveries"
+                  Route="deliveries"
+                  ContentTemplate="{DataTemplate views:DeliveriesPage}" />
+
+</Shell>

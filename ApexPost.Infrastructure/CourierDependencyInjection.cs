@@ -1,4 +1,6 @@
 using ApexPost.Application.Courier;
+using ApexPost.Application.Intakes;
+using ApexPost.Infrastructure.Idempotency;
 using ApexPost.Infrastructure.Persistence.Repositories;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
@@ -16,6 +18,11 @@ public static class CourierDependencyInjection
         services.TryAddSingleton(TimeProvider.System);
         services.AddScoped<ICourierShipmentRepository, EfCourierShipmentRepository>();
         services.AddScoped<CourierShipmentService>();
+        // Week 10: counter intakes (POST /api/intakes).
+        services.AddScoped<ICounterIntakeRepository, EfCounterIntakeRepository>();
+        services.AddScoped<CounterIntakeService>();
+        // Week 10: Idempotency-Key storage for POST/PATCH (used by the API middleware).
+        services.AddScoped<IIdempotencyStore, SqlIdempotencyStore>();
         return services;
     }
 }

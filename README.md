@@ -542,3 +542,131 @@ the emulator and Windows screenshots. I reviewed every file before adding it, ra
 Windows, and took the phone screenshots and the measurements myself. The measurements and choices in DECISIONS.md
 are mine; the wording of its explanations was drafted with an AI tool and arranged with Claude, and DECISIONS.md says
 so at the top.
+
+# Week 10: Offline counter, push alerts and legacy migration
+
+Repository: https://github.com/joshishubh03/ApexPost-Project (branch `week10-offline-push-migration`, not merged
+into `main` yet; the Upgrade Assistant run is on branch `week10-ua-automated`).
+
+| Document | What |
+|---|---|
+| [WEEK10-DESIGN.md](WEEK10-DESIGN.md) | Outbox → SQL Server diagram, Firebase → phone → Notifications page diagram, OWASP M1/M9/M10 table, service lifetimes |
+| [MIGRATION-ASSESSMENT.md](MIGRATION-ASSESSMENT.md) | ApexPost Courier: inventory, dependency audit, breaking changes, mapping, Upgrade Assistant vs manual, greps |
+| [DECISIONS-W10.md](DECISIONS-W10.md) | D1–D8 with my own measurements |
+| [docs/week10/](docs/week10/) | Screenshots, `upgrade-assistant-log.txt`, `build-automated.txt`, `build-final.txt` |
+| [legacy/apexpost-courier-legacy/](legacy/apexpost-courier-legacy/) | The trainer's Xamarin.Forms app, unchanged |
+| [courier-maui/](courier-maui/) | The migrated .NET 10 MAUI single-project Courier app |
+
+## Packages (Branch app)
+
+- `Couchbase.Lite` 4.1.3, and on Android `Couchbase.Lite.Support.Android` 4.1.3.
+- Android only: `Plugin.Firebase.Core` 4.2.0 and `Plugin.Firebase.CloudMessaging` 4.0.1. The Firebase packages are referenced for the Android target only, because the plugin has no Windows support.
+- The API has no Firebase package or key: all push messages are sent by hand from the Firebase Console.
+
+## Add your own google-services.json (Firebase)
+
+`google-services.json` is a secret and is never committed (`.gitignore` has `**/google-services.json`).
+`ApexPost.Branch/Platforms/Android/google-services.sample.json` shows its shape with placeholder values.
+
+1. In the [Firebase Console](https://console.firebase.google.com) create a project (or use yours), then
+   **Add app → Android** with the package name **`com.apexpost.branch`** (the app's `ApplicationId`).
+2. Download `google-services.json` and copy it to `ApexPost.Branch/Platforms/Android/google-services.json`.
+   The project file includes it as `GoogleServicesJson` only when the file exists, so a clone without it still
+   builds (the app then runs without push, and Settings shows "No token").
+3. Build and run on the phone (below). In the app: **Settings → Alerts** on (Android asks for notification
+   permission), then **Copy token**.
+4. Firebase Console → **Messaging → New campaign → Notifications → Send test message** → paste the token. To open a
+   shipment when the notification is tapped, add **Additional options → Custom data**: key `trackingNumber`, value
+   e.g. `APX-10000301`. Messages can also go to the topic `branch-<branch code>` (default `branch-PNQ-01`).
+   When Android shows the message itself (app in the background or closed), it passes only the custom data to the app,
+   not the title and text. To see them in the app's list too, add custom data keys `title` and `body` with the same text.
+
+## Database migration (Intakes and IdempotencyKeys)
+
+The migration `20270101165209_Week10IntakesAndIdempotency` adds the tables `dbo.Intakes` (counter intakes from
+`POST /api/intakes`) and `dbo.IdempotencyKeys` (processed `Idempotency-Key` values and their first answer):
+
+```powershell
+dotnet tool restore
+sqllocaldb start MSSQLLocalDB
+dotnet ef database update --project ApexPost.Infrastructure --startup-project ApexPost.Web
+```
+
+The same change as a script: `sql/week10-intakes-idempotency.sql`. The full idempotent script
+`sql/ApexPostDb_schema.sql` was regenerated. To check that a replay created no second row:
+
+```sql
+SELECT TOP (20) [Key], Method, Path, StatusCode, DeviceId, CreatedAtUtc FROM dbo.IdempotencyKeys ORDER BY CreatedAtUtc DESC;
+SELECT TOP (20) Id, TrackingNumber, Condition, IdempotencyKey, DeviceId, CapturedAtUtc FROM dbo.Intakes ORDER BY ReceivedAtUtc DESC;
+```
+
+## New endpoints and headers
+
+- `POST /api/intakes` and `GET /api/intakes/{id}` (version-neutral, bearer token).
+- `Idempotency-Key` on POST/PUT/PATCH: a repeat gets the first answer again with `Idempotent-Replayed: true`.
+- `If-Match` on `PUT`/`PATCH /api/v2/shipments/...`: a different version gives `409` with the server's shipment in `current`.
+- `ShipmentResponseV2.version`.
+
+Every new request, success and failure, is in [ApexPost.Api/ApexPost.Api.http](ApexPost.Api/ApexPost.Api.http)
+(section "Week 10"). Change log: [VERSIONING.md](VERSIONING.md).
+
+## Run the Branch app on the phone against the live API
+
+The phone reaches the API on the PC it is plugged into, through USB and `adb reverse` (see "Run on an Android phone" in Week 9):
+
+```powershell
+$env:ASPNETCORE_ENVIRONMENT = "Development"
+dotnet run --project ApexPost.Api --no-launch-profile --urls http://localhost:5302
+adb reverse tcp:5302 tcp:5302
+dotnet build ApexPost.Branch -f net10.0-android -t:Run
+```
+
+Status changes need a user with the **Courier** role (the v2 status endpoint is Courier-only), and creating a shipment
+needs **Admin**. This gives one user both:
+
+```powershell
+./scripts/set-admin-user.ps1 -UserName admin -CourierId courier-007
+```
+
+The phone must also have Wi-Fi or mobile data on: the app counts as online only when Android reports internet access.
+
+Tests of the app's outbox and offline logic (no phone needed): `dotnet test ApexPost.Branch.Tests`.
+
+## Offline behaviour in short
+
+- **Saved locally first.** Creating a shipment, changing a status and saving a counter intake are saved in Couchbase Lite first, then queued in the outbox.
+- **Outbox count.** The Shipments page shows **Waiting to send (n)**, which opens the **Sync** page. Entries survive closing the app.
+- **When sending starts:** when the connection comes back, when the app starts or resumes, after signing in, from **Send now**, after each new entry, and after the growing wait that follows a failed try.
+- **Shipments list.** It reads the cache first and shows "Last updated"; in airplane mode it shows the cached data, also after a restart. The saved sign-in is resumed from SecureStorage without the network.
+- **Alerts page.** The bottom bar has **Alerts (n)** (unread count), which opens the Notifications page.
+- **Windows.** Settings says Firebase is Android only; offline storage and in-app notifications work the same.
+
+## Migration of ApexPost Courier
+
+```powershell
+dotnet build courier-maui\ApexPost.Courier\ApexPost.Courier.csproj -f net10.0-android     # 0 errors, no Xamarin packages
+dotnet build courier-maui\ApexPost.Courier\ApexPost.Courier.csproj -f net10.0-android -t:Run
+```
+
+## AI usage note (Week 10)
+
+The assignment brief asks for a signed statement that no AI tools were used. **I can't sign that statement, because
+it would not be true.** My trainer told our group (in front of our manager) that the restriction was added by
+mistake and that AI tools may be used this week. Written confirmation from the trainer: pending.
+
+What the AI assistant did:
+- helped write the code (API changes, Branch app, migrated Courier app);
+- helped write the design and migration documents and this README section;
+- helped fix build errors;
+- with my permission, ran the build and Git commands on my lab VM;
+- reviewed the finished code on 2 January 2027, fixed the defects it found and added the tests in
+  `ApexPost.Branch.Tests` and `IdempotencyStoreTests` (those commits say "AI-assisted").
+
+What I did myself:
+- created the Firebase project and kept my `google-services.json` out of Git;
+- reviewed the changes.
+
+Still to be done by me, and not in the repository yet:
+- run and test the app on my own phone;
+- take the screenshots and the recording;
+- take the measurements and write DECISIONS-W10.md.

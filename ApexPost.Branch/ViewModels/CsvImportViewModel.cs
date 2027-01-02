@@ -9,7 +9,7 @@ namespace ApexPost.Branch.ViewModels;
 /// <summary>
 /// UC5 CSV bulk import. Pick a .csv (FilePicker with a filter per platform), preview valid and invalid rows in a
 /// grouped list with the reason for each, then create the valid rows through the API one by one with progress and
-/// Cancel (CancellationToken). Each 400 or 409 is shown against its row. Continue-or-stop and the row limit are
+/// Cancel (CancellationToken). Each 400 or 409 is shown against its row; offline, rows are queued in the outbox. Continue-or-stop and the row limit are
 /// Settings (decision D5).
 /// </summary>
 public sealed partial class CsvImportViewModel(AppServices services) : ViewModelBase(services)
@@ -170,6 +170,7 @@ public sealed partial class CsvImportViewModel(AppServices services) : ViewModel
         }
 
         var stoppedReason = string.Empty;
+        var queued = 0;
         try
         {
             foreach (var row in rows)
@@ -180,9 +181,16 @@ public sealed partial class CsvImportViewModel(AppServices services) : ViewModel
                 var failed = false;
                 try
                 {
-                    await Data.CreateShipmentAsync(row.Draft!, cancellationToken);
-                    row.State = CsvRowState.Created;
-                    CreatedCount++;
+                    var created = await Services.Offline.ImportShipmentAsync(row.Draft!, cancellationToken);
+                    row.State = created.IsPendingSync ? CsvRowState.Queued : CsvRowState.Created;
+                    if (created.IsPendingSync)
+                    {
+                        queued++;
+                    }
+                    else
+                    {
+                        CreatedCount++;
+                    }
                 }
                 catch (DataServiceException exception) when (exception.Kind == DataErrorKind.SessionExpired)
                 {
@@ -236,7 +244,8 @@ public sealed partial class CsvImportViewModel(AppServices services) : ViewModel
             IsImporting = false;
         }
 
-        ResultText = $"{CreatedCount} created, {RejectedCount} rejected by the API, {InvalidCount} invalid in the file. {stoppedReason}".Trim();
+        var queuedText = queued > 0 ? $"{queued} saved on this phone and waiting to send, " : string.Empty;
+        ResultText = $"{CreatedCount} created, {queuedText}{RejectedCount} rejected by the API, {InvalidCount} invalid in the file. {stoppedReason}".Trim();
     }
 
     private static string FieldErrorText(DataServiceException exception) =>

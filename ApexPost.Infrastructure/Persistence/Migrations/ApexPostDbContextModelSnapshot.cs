@@ -199,6 +199,69 @@ namespace ApexPost.Infrastructure.Persistence.Migrations
                         });
                 });
 
+            modelBuilder.Entity("ApexPost.Infrastructure.Persistence.Entities.CounterIntakeRow", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<double?>("AccuracyMetres")
+                        .HasColumnType("float");
+
+                    b.Property<DateTime>("CapturedAtUtc")
+                        .HasColumnType("datetime2(3)");
+
+                    b.Property<string>("Condition")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(16)");
+
+                    b.Property<string>("DeviceId")
+                        .HasMaxLength(64)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(64)");
+
+                    b.Property<string>("IdempotencyKey")
+                        .HasMaxLength(64)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(64)");
+
+                    b.Property<double?>("Latitude")
+                        .HasColumnType("float");
+
+                    b.Property<double?>("Longitude")
+                        .HasColumnType("float");
+
+                    b.Property<string>("Notes")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<DateTime>("ReceivedAtUtc")
+                        .HasColumnType("datetime2(3)");
+
+                    b.Property<string>("TrackingNumber")
+                        .IsRequired()
+                        .HasMaxLength(12)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(12)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("IdempotencyKey")
+                        .IsUnique()
+                        .HasFilter("[IdempotencyKey] IS NOT NULL");
+
+                    b.HasIndex("TrackingNumber", "CapturedAtUtc");
+
+                    b.ToTable("Intakes", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_Intakes_Condition", "[Condition] IN ('Good','Damaged','Wet','Opened')");
+
+                            t.HasCheckConstraint("CK_Intakes_TrackingNumber", "[TrackingNumber] LIKE 'APX-[0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9]'");
+                        });
+                });
+
             modelBuilder.Entity("ApexPost.Infrastructure.Persistence.Entities.CounterTerminalRow", b =>
                 {
                     b.Property<Guid>("Id")
@@ -443,56 +506,59 @@ namespace ApexPost.Infrastructure.Persistence.Migrations
                         });
                 });
 
-            modelBuilder.Entity("ApexPost.Infrastructure.Persistence.Entities.ShipmentScanRow", b =>
+            modelBuilder.Entity("ApexPost.Infrastructure.Persistence.Entities.IdempotencyKeyRow", b =>
                 {
-                    b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("uniqueidentifier");
-
-                    b.Property<string>("CourierId")
-                        .IsRequired()
-                        .HasMaxLength(40)
+                    b.Property<string>("Key")
+                        .HasMaxLength(64)
                         .IsUnicode(false)
-                        .HasColumnType("varchar(40)");
+                        .HasColumnType("varchar(64)");
 
-                    b.Property<Guid>("CourierShipmentId")
-                        .HasColumnType("uniqueidentifier");
+                    b.Property<DateTime?>("CompletedAtUtc")
+                        .HasColumnType("datetime2(3)");
+
+                    b.Property<string>("ContentType")
+                        .HasMaxLength(100)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(100)");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("datetime2(3)");
+
+                    b.Property<string>("DeviceId")
+                        .HasMaxLength(64)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(64)");
 
                     b.Property<string>("Location")
+                        .HasMaxLength(256)
+                        .HasColumnType("nvarchar(256)");
+
+                    b.Property<string>("Method")
                         .IsRequired()
-                        .HasMaxLength(120)
-                        .HasColumnType("nvarchar(120)");
-
-                    b.Property<string>("Notes")
-                        .HasMaxLength(500)
-                        .HasColumnType("nvarchar(500)");
-
-                    b.Property<DateTime>("ReceivedAtUtc")
-                        .HasColumnType("datetime2(3)");
-
-                    b.Property<string>("ScanType")
-                        .IsRequired()
-                        .HasMaxLength(16)
+                        .HasMaxLength(8)
                         .IsUnicode(false)
-                        .HasColumnType("varchar(16)");
+                        .HasColumnType("varchar(8)");
 
-                    b.Property<DateTime>("ScannedAtUtc")
-                        .HasColumnType("datetime2(3)");
+                    b.Property<string>("Path")
+                        .IsRequired()
+                        .HasMaxLength(256)
+                        .HasColumnType("nvarchar(256)");
 
-                    b.Property<string>("SignatureName")
-                        .HasMaxLength(120)
-                        .HasColumnType("nvarchar(120)");
+                    b.Property<string>("ResponseBody")
+                        .HasColumnType("nvarchar(max)");
 
-                    b.HasKey("Id");
+                    b.Property<int>("StatusCode")
+                        .HasColumnType("int");
 
-                    b.HasIndex("CourierShipmentId", "ScannedAtUtc");
+                    b.Property<string>("UserName")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
 
-                    b.ToTable("ShipmentScans", null, t =>
-                        {
-                            t.HasCheckConstraint("CK_ShipmentScans_DeliveredSignature", "[ScanType] <> 'Delivered' OR [SignatureName] IS NOT NULL");
+                    b.HasKey("Key");
 
-                            t.HasCheckConstraint("CK_ShipmentScans_ScanType", "[ScanType] IN ('Pickup', 'InTransit', 'Delivered', 'Failed')");
-                        });
+                    b.HasIndex("CreatedAtUtc");
+
+                    b.ToTable("IdempotencyKeys", (string)null);
                 });
 
             modelBuilder.Entity("ApexPost.Infrastructure.Persistence.Entities.IdentityVerificationRow", b =>
@@ -1007,6 +1073,58 @@ namespace ApexPost.Infrastructure.Persistence.Migrations
                             t.HasCheckConstraint("CK_Shipments_Status", "[Status] IN ('Booked', 'Cancelled')");
 
                             t.HasCheckConstraint("CK_Shipments_Weight", "[WeightKilograms] > 0 AND [WeightKilograms] <= 30");
+                        });
+                });
+
+            modelBuilder.Entity("ApexPost.Infrastructure.Persistence.Entities.ShipmentScanRow", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("CourierId")
+                        .IsRequired()
+                        .HasMaxLength(40)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(40)");
+
+                    b.Property<Guid>("CourierShipmentId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("Location")
+                        .IsRequired()
+                        .HasMaxLength(120)
+                        .HasColumnType("nvarchar(120)");
+
+                    b.Property<string>("Notes")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<DateTime>("ReceivedAtUtc")
+                        .HasColumnType("datetime2(3)");
+
+                    b.Property<string>("ScanType")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(16)");
+
+                    b.Property<DateTime>("ScannedAtUtc")
+                        .HasColumnType("datetime2(3)");
+
+                    b.Property<string>("SignatureName")
+                        .HasMaxLength(120)
+                        .HasColumnType("nvarchar(120)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CourierShipmentId", "ScannedAtUtc");
+
+                    b.ToTable("ShipmentScans", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_ShipmentScans_DeliveredSignature", "[ScanType] <> 'Delivered' OR [SignatureName] IS NOT NULL");
+
+                            t.HasCheckConstraint("CK_ShipmentScans_ScanType", "[ScanType] IN ('Pickup', 'InTransit', 'Delivered', 'Failed')");
                         });
                 });
 
@@ -1574,6 +1692,15 @@ namespace ApexPost.Infrastructure.Persistence.Migrations
                     b.Navigation("Dimensions");
                 });
 
+            modelBuilder.Entity("ApexPost.Infrastructure.Persistence.Entities.ShipmentScanRow", b =>
+                {
+                    b.HasOne("ApexPost.Infrastructure.Persistence.Entities.CourierShipmentRow", null)
+                        .WithMany("Scans")
+                        .HasForeignKey("CourierShipmentId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("ApexPost.Infrastructure.Persistence.Entities.ShippingRateRow", b =>
                 {
                     b.HasOne("ApexPost.Infrastructure.Persistence.Entities.ShippingZoneRow", null)
@@ -1653,14 +1780,6 @@ namespace ApexPost.Infrastructure.Persistence.Migrations
                     b.Navigation("Payment");
 
                     b.Navigation("Shipment");
-                });
-            modelBuilder.Entity("ApexPost.Infrastructure.Persistence.Entities.ShipmentScanRow", b =>
-                {
-                    b.HasOne("ApexPost.Infrastructure.Persistence.Entities.CourierShipmentRow", null)
-                        .WithMany("Scans")
-                        .HasForeignKey("CourierShipmentId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
                 });
 
             modelBuilder.Entity("ApexPost.Infrastructure.Persistence.Entities.CourierShipmentRow", b =>

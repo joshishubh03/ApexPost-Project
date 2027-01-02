@@ -1,0 +1,49 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Week 10: tests of the Branch app's outbox and offline logic. The app itself targets Android and Windows only, so
+       the platform-free source files are linked in and compiled here against the small stand-ins in TestPlatform.cs.
+       Same test packages and versions as ApexPost.UnitTests. -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <RootNamespace>ApexPost.BranchTests</RootNamespace>
+    <IsPackable>false</IsPackable>
+    <IsTestProject>true</IsTestProject>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="coverlet.collector" Version="6.0.4" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.14.1" />
+    <PackageReference Include="xunit" Version="2.9.3" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="3.1.4" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Using Include="Xunit" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Compile Include="..\ApexPost.Branch\Models\AppNotification.cs" Link="App\AppNotification.cs" />
+    <Compile Include="..\ApexPost.Branch\Models\DashboardStats.cs" Link="App\DashboardStats.cs" />
+    <Compile Include="..\ApexPost.Branch\Models\GeoPoint.cs" Link="App\GeoPoint.cs" />
+    <Compile Include="..\ApexPost.Branch\Models\IntakeRecord.cs" Link="App\IntakeRecord.cs" />
+    <Compile Include="..\ApexPost.Branch\Models\OutboxEntry.cs" Link="App\OutboxEntry.cs" />
+    <Compile Include="..\ApexPost.Branch\Models\ParcelCondition.cs" Link="App\ParcelCondition.cs" />
+    <Compile Include="..\ApexPost.Branch\Models\ScanEntry.cs" Link="App\ScanEntry.cs" />
+    <Compile Include="..\ApexPost.Branch\Models\Shipment.cs" Link="App\Shipment.cs" />
+    <Compile Include="..\ApexPost.Branch\Models\ShipmentDraft.cs" Link="App\ShipmentDraft.cs" />
+    <Compile Include="..\ApexPost.Branch\Models\ShipmentPage.cs" Link="App\ShipmentPage.cs" />
+    <Compile Include="..\ApexPost.Branch\Models\ShipmentStatus.cs" Link="App\ShipmentStatus.cs" />
+    <Compile Include="..\ApexPost.Branch\Models\SignedInUser.cs" Link="App\SignedInUser.cs" />
+    <Compile Include="..\ApexPost.Branch\Offline\NotificationCenter.cs" Link="App\NotificationCenter.cs" />
+    <Compile Include="..\ApexPost.Branch\Offline\OfflineShipmentDataService.cs" Link="App\OfflineShipmentDataService.cs" />
+    <Compile Include="..\ApexPost.Branch\Offline\OutboxSender.cs" Link="App\OutboxSender.cs" />
+    <Compile Include="..\ApexPost.Branch\Offline\OutboxService.cs" Link="App\OutboxService.cs" />
+    <Compile Include="..\ApexPost.Branch\Offline\OutboxTransport.cs" Link="App\OutboxTransport.cs" />
+    <Compile Include="..\ApexPost.Branch\Offline\PhoneMask.cs" Link="App\PhoneMask.cs" />
+    <Compile Include="..\ApexPost.Branch\Offline\RepositoryInterfaces.cs" Link="App\RepositoryInterfaces.cs" />
+    <Compile Include="..\ApexPost.Branch\Security\DeviceIdentity.cs" Link="App\DeviceIdentity.cs" />
+    <Compile Include="..\ApexPost.Branch\Services\DataServiceException.cs" Link="App\DataServiceException.cs" />
+    <Compile Include="..\ApexPost.Branch\Services\IShipmentDataService.cs" Link="App\IShipmentDataService.cs" />
+  </ItemGroup>
+
+</Project>

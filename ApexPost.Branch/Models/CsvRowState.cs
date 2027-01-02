@@ -14,6 +14,9 @@ public enum CsvRowState
     /// <summary>201 from the API.</summary>
     Created,
 
+    /// <summary>Saved on this phone while offline; the outbox sends it later.</summary>
+    Queued,
+
     /// <summary>400 from the API (its field errors are shown on the row).</summary>
     Rejected,
 

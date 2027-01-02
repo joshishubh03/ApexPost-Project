@@ -25,6 +25,10 @@ public sealed partial class BranchFinderViewModel(AppServices services) : ViewMo
     [ObservableProperty]
     public partial string? OriginText { get; private set; }
 
+    /// <summary>OF2: when the branch list was saved on this phone.</summary>
+    [ObservableProperty]
+    public partial string LastUpdatedText { get; private set; } = string.Empty;
+
     [ObservableProperty]
     public partial bool IsLocating { get; private set; }
 
@@ -65,6 +69,10 @@ public sealed partial class BranchFinderViewModel(AppServices services) : ViewMo
             ErrorMessage = $"branches.json could not be read: {exception.Message}";
             return;
         }
+
+        LastUpdatedText = Services.Branches.LastUpdated is { } updated
+            ? $"Branch list saved on this phone · Last updated {updated.LocalDateTime:dd MMM HH:mm}"
+            : string.Empty;
 
         Cities.Clear();
         foreach (var city in all.Select(branch => branch.City).Distinct().Order())

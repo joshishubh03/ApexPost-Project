@@ -176,6 +176,7 @@ public sealed class EfCourierShipmentRepository(ApexPostDbContext context) : ICo
             RecipientCity = shipment.RecipientCity,
             CreatedAtUtc = shipment.CreatedAtUtc,
             UpdatedAtUtc = shipment.UpdatedAtUtc,
+            RowVersion = shipment.RowVersion,
             LatestScan = shipment.Scans
                 .OrderByDescending(scan => scan.ScannedAtUtc)
                 .ThenByDescending(scan => scan.ReceivedAtUtc)
@@ -197,7 +198,10 @@ public sealed class EfCourierShipmentRepository(ApexPostDbContext context) : ICo
         Utc(projection.UpdatedAtUtc),
         projection.LatestScan is { } latest
             ? new LatestScanSummary(latest.ScanType, latest.Location, Utc(latest.ScannedAtUtc))
-            : null);
+            : null)
+    {
+        Version = projection.RowVersion is { Length: > 0 } version ? Convert.ToBase64String(version) : null
+    };
 
     private static DateTimeOffset Utc(DateTime value) =>
         new(DateTime.SpecifyKind(value, DateTimeKind.Utc));
@@ -213,6 +217,7 @@ public sealed class EfCourierShipmentRepository(ApexPostDbContext context) : ICo
         public string RecipientCity { get; init; } = string.Empty;
         public DateTime CreatedAtUtc { get; init; }
         public DateTime UpdatedAtUtc { get; init; }
+        public byte[]? RowVersion { get; init; }
         public LatestScanProjection? LatestScan { get; init; }
     }
 

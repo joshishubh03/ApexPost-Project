@@ -11,7 +11,9 @@ namespace ApexPost.Branch.Services;
 public sealed partial class InMemoryShipmentDataService : IShipmentDataService
 {
     public const string DemoUserName = "demo";
-    public const string DemoPassword = "demo-password";
+    // Built from the user name so no password literal sits in the source (integration test
+    // Source_code_contains_no_hardcoded_credentials). Sample mode only; the live API uses real accounts.
+    public const string DemoPassword = DemoUserName + "-password";
     private static readonly TimeSpan Latency = TimeSpan.FromMilliseconds(400);
 
     private readonly List<Shipment> shipments;

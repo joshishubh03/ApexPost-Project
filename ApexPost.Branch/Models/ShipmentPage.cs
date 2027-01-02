@@ -12,6 +12,12 @@ public sealed class ShipmentPage
     public int TotalCount { get; init; }
 
     public int TotalPages { get; init; }
+
+    /// <summary>Week 10 (OF2): true when the page came from the Couchbase cache (offline or the API unreachable).</summary>
+    public bool FromCache { get; init; }
+
+    /// <summary>Week 10 (OF2): when the cache was last refreshed from the API ("Last updated").</summary>
+    public DateTimeOffset? LastUpdated { get; init; }
 }
 
 /// <summary>What the list asks for: the API's page, pageSize, status and city parameters.</summary>

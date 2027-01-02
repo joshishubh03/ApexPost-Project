@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
+             xmlns:converters="clr-namespace:ApexPost.Courier.Converters"
+             xmlns:models="clr-namespace:ApexPost.Courier.Models"
+             xmlns:vm="clr-namespace:ApexPost.Courier.ViewModels"
+             x:Class="ApexPost.Courier.Views.DeliveriesPage"
+             x:DataType="vm:DeliveriesViewModel"
+             Title="Today's deliveries"
+             BackgroundColor="{StaticResource PageBackground}">
+
+    <ContentPage.Resources>
+        <converters:StatusToColorConverter x:Key="StatusToColor" />
+        <toolkit:InvertedBoolConverter x:Key="InvertedBool" />
+    </ContentPage.Resources>
+
+    <!-- Legacy: a StackLayout with a RelativeLayout header, a ListView and a hint label. -->
+    <Grid RowDefinitions="Auto,*,Auto">
+
+        <!-- Header. Legacy: RelativeLayout with ConstraintExpressions; now a 2 x 2 Grid. -->
+        <Grid Grid.Row="0"
+              BackgroundColor="{StaticResource ApexNavy}"
+              Padding="16,10"
+              ColumnDefinitions="*,Auto"
+              RowDefinitions="Auto,Auto"
+              ColumnSpacing="12"
+              RowSpacing="4">
+            <Label Text="{Binding DeviceDescription}" TextColor="White" FontSize="13" />
+            <Label Grid.Row="1"
+                   Text="{Binding RemainingText}"
+                   TextColor="{StaticResource ApexAmber}"
+                   FontAttributes="Bold" />
+            <Label Grid.Column="1"
+                   Text="{Binding ClockText}"
+                   TextColor="White"
+                   FontSize="16"
+                   HorizontalOptions="End" />
+            <Label Grid.Row="1"
+                   Grid.Column="1"
+                   Text="{Binding ConnectionText}"
+                   TextColor="White"
+                   FontSize="12"
+                   HorizontalOptions="End" />
+        </Grid>
+
+        <!-- Legacy: ListView with IsPullToRefreshEnabled, RefreshCommand, ItemTapped and ViewCell/Frame rows. -->
+        <RefreshView Grid.Row="1"
+                     Command="{Binding LoadCommand}"
+                     IsRefreshing="{Binding IsRefreshing}">
+            <CollectionView ItemsSource="{Binding Deliveries}" SelectionMode="None">
+                <CollectionView.ItemTemplate>
+                    <DataTemplate x:DataType="models:Delivery">
+                        <Border Style="{StaticResource Card}" Margin="12,6">
+                            <!-- Legacy: ListView.ItemTapped through xct:EventToCommandBehavior + ItemTappedEventArgsConverter. -->
+                            <Border.GestureRecognizers>
+                                <TapGestureRecognizer Command="{Binding OpenDeliveryCommand, Source={RelativeSource AncestorType={x:Type vm:DeliveriesViewModel}}, x:DataType=vm:DeliveriesViewModel}"
+                                                      CommandParameter="{Binding .}" />
+                            </Border.GestureRecognizers>
+                            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                                <VerticalStackLayout Spacing="2">
+                                    <Label Text="{Binding TrackingNumber}" FontAttributes="Bold" FontSize="16" />
+                                    <Label Text="{Binding RecipientName}" />
+                                    <Label Text="{Binding DueBy, StringFormat='Due by {0:HH:mm}'}" FontSize="12" TextColor="Gray" />
+                                </VerticalStackLayout>
+                                <Border Grid.Column="1"
+                                        Style="{StaticResource Badge}"
+                                        BackgroundColor="{Binding Status, Converter={StaticResource StatusToColor}}"
+                                        VerticalOptions="Center">
+                                    <Label Text="{Binding Status}" TextColor="White" FontSize="12" />
+                                </Border>
+                            </Grid>
+                        </Border>
+                    </DataTemplate>
+                </CollectionView.ItemTemplate>
+            </CollectionView>
+        </RefreshView>
+
+        <Label Grid.Row="2"
+               Text="Pull down to load today's deliveries."
+               HorizontalOptions="Center"
+               Margin="0,0,0,16"
+               IsVisible="{Binding IsRefreshing, Converter={StaticResource InvertedBool}}" />
+    </Grid>
+</ContentPage>

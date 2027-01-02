@@ -1,0 +1,12 @@
+﻿dotnet build courier-maui\ApexPost.Courier\ApexPost.Courier.csproj -f net10.0-android   (2027-01-01 22:46)
+  Determining projects to restore...
+  Restored E:\Lab_Project2_Assignment\courier-maui\ApexPost.Courier\ApexPost.Courier.csproj (in 597 ms).
+  Sonar: (ApexPost.Courier.csproj) The analysis targets file not found: E:\Lab_Project2_Assignment\.sonarqube\bin\targets\SonarQube.Integration.targets
+  ApexPost.Courier -> E:\Lab_Project2_Assignment\courier-maui\ApexPost.Courier\bin\Debug\net10.0-android\ApexPost.Courier.dll
+
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:01:58.78
+

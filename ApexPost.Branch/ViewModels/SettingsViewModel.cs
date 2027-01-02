@@ -2,6 +2,7 @@ using System.Collections.ObjectModel;
 using System.Text;
 using ApexPost.Branch.Config;
 using ApexPost.Branch.Models;
+using ApexPost.Branch.Navigation;
 using ApexPost.Branch.Services;
 using CommunityToolkit.Maui.Storage;
 using CommunityToolkit.Mvvm.ComponentModel;
@@ -12,10 +13,14 @@ namespace ApexPost.Branch.ViewModels;
 /// <summary>
 /// Theme (Light / Dark / System, remembered), the device feature settings behind decisions D2, D3, D5 and D7 (all
 /// two-way bound and saved in Preferences), the measurements list, the API address and Sign out.
+/// Week 10: Firebase alerts (PN1/PN2: token tail, Copy token, topic switch; on Windows a note that Firebase is
+/// Android only), the device id's last 6 characters (SC3), the outbox and the offline cache.
 /// </summary>
 public sealed partial class SettingsViewModel : ViewModelBase
 {
     private readonly AppSettings settings;
+    private bool applyingAlerts;
+    private IDisposable? outboxListener;
 
     public SettingsViewModel(AppServices services)
         : base(services)
@@ -37,7 +42,140 @@ public sealed partial class SettingsViewModel : ViewModelBase
         CsvMaxRows = settings.CsvMaxRows;
         CsvStopOnFirstError = settings.CsvStopOnFirstError;
         _ = services.Measurements.LoadAsync();
+
+        AlertsEnabled = settings.AlertsEnabled;
+        TopicEnabled = settings.BranchTopicEnabled;
+        BranchCode = settings.BranchCode;
+        KeepCacheDays = settings.KeepCacheDays;
     }
+
+    // ---- Week 10 -----------------------------------------------------------------------------------------------
+
+    public bool PushSupported => Services.Push.IsSupported;
+
+    public bool PushNotSupported => !Services.Push.IsSupported;
+
+    public string FirebaseNote => Services.Push.UnsupportedReason;
+
+    public string TokenText => $"FCM token: {Services.Push.TokenTail}";
+
+    public string TopicText => $"{Services.Push.TopicText} (topic {Services.Push.Topic})";
+
+    [ObservableProperty]
+    public partial string DeviceIdText { get; private set; } = "Device id: …";
+
+    [ObservableProperty]
+    public partial string WaitingText { get; private set; } = string.Empty;
+
+    public string CacheText => $"{Services.Offline.CachedCount} shipments saved on this phone" +
+                               (Services.Offline.LastUpdated is { } updated ? $", last updated {updated.LocalDateTime:dd MMM HH:mm}" : string.Empty);
+
+    public string SecureStorageText => Services.Tokens.LastProblem ??
+                                       "Your sign-in is kept in the system's secure storage (Android Keystore / Windows DPAPI), never in the local database.";
+
+    /// <summary>PN2: turning this on asks for the notification permission (Android 13+), not at launch.</summary>
+    [ObservableProperty]
+    public partial bool AlertsEnabled { get; set; }
+
+    partial void OnAlertsEnabledChanged(bool value)
+    {
+        if (!applyingAlerts)
+        {
+            _ = ApplyAlertsAsync(value);
+        }
+    }
+
+    [ObservableProperty]
+    public partial bool TopicEnabled { get; set; }
+
+    partial void OnTopicEnabledChanged(bool value) => _ = Services.Push.SetTopicEnabledAsync(value);
+
+    [ObservableProperty]
+    public partial string BranchCode { get; set; } = string.Empty;
+
+    partial void OnBranchCodeChanged(string value)
+    {
+        settings.BranchCode = value;
+        OnPropertyChanged(nameof(TopicText));
+    }
+
+    [ObservableProperty]
+    public partial int KeepCacheDays { get; set; }
+
+    partial void OnKeepCacheDaysChanged(int value) => settings.KeepCacheDays = value;
+
+    /// <summary>Page Appearing: listen to Firebase and outbox changes while the page is on screen.</summary>
+    public void Start()
+    {
+        Services.Push.StateChanged += OnPushChanged;
+        outboxListener ??= Services.Outbox.Listen(UpdateWaiting);
+        UpdateWaiting();
+        OnPushChanged(this, EventArgs.Empty);
+        OnPropertyChanged(nameof(CacheText));
+        _ = LoadDeviceIdAsync();
+    }
+
+    public void Stop()
+    {
+        Services.Push.StateChanged -= OnPushChanged;
+        outboxListener?.Dispose();
+        outboxListener = null;
+        _ = Services.Push.ApplyBranchCodeAsync();
+    }
+
+    [RelayCommand]
+    private async Task CopyTokenAsync()
+    {
+        InfoMessage = await Services.Push.CopyTokenAsync()
+            ? "Token copied. Paste it into Firebase Console > Messaging > Send test message."
+            : "There is no token yet. Turn alerts on first.";
+    }
+
+    [RelayCommand]
+    private Task RefreshTokenAsync() => Services.Push.RefreshTokenAsync();
+
+    [RelayCommand]
+    private Task OpenOutboxAsync() => GoToAsync(Routes.Outbox);
+
+    [RelayCommand]
+    private Task OpenNotificationsAsync() => GoToAsync(Routes.Notifications);
+
+    private async Task ApplyAlertsAsync(bool turnOn)
+    {
+        if (!turnOn)
+        {
+            await Services.Push.DisableAlertsAsync();
+            PermissionMessage = null;
+            return;
+        }
+
+        var outcome = await Services.Push.EnableAlertsAsync(Services.PermissionGate);
+        if (!ApplyPermission(outcome, "Notifications"))
+        {
+            // PN2: after a refusal the switch goes back off and the message explains why, with "Open settings".
+            applyingAlerts = true;
+            AlertsEnabled = false;
+            applyingAlerts = false;
+            PermissionMessage = outcome == PermissionOutcome.DeniedPermanently
+                ? "Notifications are turned off for ApexPost Branch and Android won't ask again. Open settings > Notifications to allow them, or use the Notifications page in the app."
+                : "Without this permission, messages about shipments can't appear in the notification shade. The Notifications page in the app still lists them.";
+        }
+    }
+
+    private void OnPushChanged(object? sender, EventArgs e)
+    {
+        OnPropertyChanged(nameof(TokenText));
+        OnPropertyChanged(nameof(TopicText));
+    }
+
+    private void UpdateWaiting()
+    {
+        var waiting = Services.Outbox.WaitingCount;
+        var attention = Services.Outbox.NeedsAttentionCount;
+        WaitingText = attention > 0 ? $"Waiting to send ({waiting}) · {attention} need attention" : $"Waiting to send ({waiting})";
+    }
+
+    private async Task LoadDeviceIdAsync() => DeviceIdText = $"Device id: {await Services.DeviceId.GetShortAsync()}";
 
     public ObservableCollection<string> Themes { get; }
 
