@@ -21,6 +21,7 @@
         <Project Path="ApexPost.Courier/ApexPost.Courier.csproj" />
     </Folder>
     <Folder Name="/Tests/">
+        <Project Path="ApexPost.Branch.Tests/ApexPost.Branch.Tests.csproj" />
         <Project Path="ApexPost.UnitTests/ApexPost.UnitTests.csproj" />
         <Project Path="ApexPost.IntegrationTests/ApexPost.IntegrationTests.csproj" />
         <Project Path="ApexPost.Specs/ApexPost.Specs.csproj" />

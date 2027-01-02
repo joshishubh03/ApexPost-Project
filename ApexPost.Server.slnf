@@ -15,6 +15,7 @@
       "ApexPost.Courier.Offline/ApexPost.Courier.Offline.csproj",
       "ApexPost.Courier.Offline.Harness/ApexPost.Courier.Offline.Harness.csproj",
       "ApexPost.Courier.Core/ApexPost.Courier.Core.csproj",
+      "ApexPost.Branch.Tests/ApexPost.Branch.Tests.csproj",
       "ApexPost.UnitTests/ApexPost.UnitTests.csproj",
       "ApexPost.IntegrationTests/ApexPost.IntegrationTests.csproj",
       "ApexPost.Specs/ApexPost.Specs.csproj"

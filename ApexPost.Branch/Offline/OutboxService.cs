@@ -48,20 +48,29 @@ public sealed class OutboxService(IOutboxRepository repository)
 
     public void Remove(string id) => repository.Delete(id);
 
-    /// <summary>"Send mine again" (OF6) or "Try again" on a Failed entry: back to Waiting with a fresh attempt count.</summary>
-    public void Retry(OutboxEntry entry, string? newExpectedVersion = null)
+    /// <summary>
+    /// "Send mine again" (OF6) or "Try again" on a Failed entry. The API already answered the old Idempotency-Key with
+    /// a 4xx and would replay that answer for ever, so the user's new decision goes out as a new entry with a new id.
+    /// The created time is kept, so the entry keeps its place in the queue. Automatic retries after a lost answer never
+    /// come through here: they must keep the same key.
+    /// </summary>
+    public OutboxEntry Retry(OutboxEntry entry, string? newExpectedVersion = null)
     {
-        entry.State = OutboxState.Waiting;
-        entry.Attempts = 0;
-        entry.NextAttemptAt = null;
-        entry.LastError = null;
-        if (newExpectedVersion is not null)
+        var retried = new OutboxEntry
         {
-            entry.ExpectedVersion = newExpectedVersion;
-        }
+            Operation = entry.Operation,
+            TrackingNumber = entry.TrackingNumber,
+            Payload = entry.Payload,
+            Summary = entry.Summary,
+            ExpectedVersion = newExpectedVersion ?? entry.ExpectedVersion,
+            CreatedAt = entry.CreatedAt
+        };
 
-        repository.Save(entry);
+        // Saved before the old one is removed: if the app stops in between, the change is still there.
+        repository.Save(retried);
+        repository.Delete(entry.Id);
         EntryAdded?.Invoke(this, EventArgs.Empty);
+        return retried;
     }
 
     public static T? ReadPayload<T>(OutboxEntry entry) => JsonSerializer.Deserialize<T>(entry.Payload, JsonOptions);
