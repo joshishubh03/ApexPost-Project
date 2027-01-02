@@ -23,7 +23,7 @@ public sealed partial class PushService
     private partial void PlatformCreateChannels()
     {
         FirebaseCloudMessagingImplementation.ChannelId = ShipmentChannelId;
-        FirebaseCloudMessagingImplementation.SmallIconRef = Resource.Mipmap.appicon;
+        FirebaseCloudMessagingImplementation.SmallIconRef = Resource.Drawable.ic_notification;
         // Foreground messages become the in-app banner (PN4) instead of a second notification in the shade;
         // data-only messages that arrive in the background still get a notification.
         FirebaseCloudMessagingImplementation.ShowLocalNotificationAction = ShowLocalNotification;
@@ -88,7 +88,7 @@ public sealed partial class PushService
         var pending = PendingIntent.GetActivity(context, id, intent, PendingIntentFlags.UpdateCurrent | PendingIntentFlags.Immutable);
         var channel = message.Data is not null && message.Data.ContainsKey(TrackingNumberKey) ? ShipmentChannelId : AnnouncementChannelId;
         var builder = new NotificationCompat.Builder(context, channel);
-        builder.SetSmallIcon(Resource.Mipmap.appicon);
+        builder.SetSmallIcon(Resource.Drawable.ic_notification);
         builder.SetContentTitle(message.Title ?? "ApexPost");
         builder.SetContentText(message.Body ?? string.Empty);
         builder.SetAutoCancel(true);

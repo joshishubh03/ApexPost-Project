@@ -20,7 +20,14 @@ public class MainActivity : MauiAppCompatActivity
     protected override void OnCreate(Bundle? savedInstanceState)
     {
         base.OnCreate(savedInstanceState);
-        HandleNotificationIntent(Intent);
+
+        // Android hands the old intent over again when the app is reopened from Recents or the activity is recreated;
+        // that notification was already opened once.
+        var fromRecents = Intent is not null && Intent.Flags.HasFlag(ActivityFlags.LaunchedFromHistory);
+        if (savedInstanceState is null && !fromRecents)
+        {
+            HandleNotificationIntent(Intent);
+        }
     }
 
     protected override void OnNewIntent(Intent? intent)
